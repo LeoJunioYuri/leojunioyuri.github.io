@@ -1,6 +1,14 @@
 {
-  "updatedAt": "2026-11-29T23:28:44.853Z",
+  "updatedAt": "2026-11-30T05:01:42.515Z",
   "recent": [
+    {
+      "name": "Mafia II: Definitive Edition",
+      "titleId": "1973259339",
+      "lastPlayed": "2026-11-30T02:15:07.689921Z",
+      "image": null,
+      "gamerscore": 0,
+      "url": "https://www.xbox.com/games/store/-/1973259339"
+    },
     {
       "name": "Overwatch",
       "titleId": "1635723607",
@@ -56,14 +64,6 @@
       "image": "https://images-eds-ssl.xboxlive.com/image?url=z951ykn43p4FqWbbFvR2Ec.8vbDhj8G2Xe7JngaTToBAInhxUS6pI0HjtmvshPyKl7ukqMtB8ocJOttJZMS2WvkiZYqF3kZuMmsKqFkMfNsvWqiMyaCXZfSt1ThXsbfT.T2Zozs5.9PW.PD9B1TBfQ--",
       "gamerscore": 0,
       "url": "https://www.xbox.com/games/store/-/1759230317"
-    },
-    {
-      "name": "It Takes Two",
-      "titleId": "1918682910",
-      "lastPlayed": "2026-06-17T00:32:41.8101601Z",
-      "image": null,
-      "gamerscore": 0,
-      "url": "https://www.xbox.com/games/store/-/1918682910"
     }
   ],
   "topGamerscore": [

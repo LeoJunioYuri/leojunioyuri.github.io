@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T23:28:42.202Z",
+  "updatedAt": "2026-11-30T05:01:38.522Z",
   "games": [
     {
       "name": "God of War",
@@ -8,6 +8,14 @@
       "minutesTotal": 1799,
       "image": "https://media.steampowered.com/steamcommunity/public/images/apps/1593500/8aa5e7e0e55cad682c7f2e65e075c3bc04dfc1cb.jpg",
       "url": "https://store.steampowered.com/app/1593500"
+    },
+    {
+      "name": "Mafia II: Definitive Edition",
+      "appid": 1030830,
+      "minutes2weeks": 91,
+      "minutesTotal": 91,
+      "image": "https://media.steampowered.com/steamcommunity/public/images/apps/1030830/f80e173ad5c242ca0d41e30af1f6358d1e64d9b4.jpg",
+      "url": "https://store.steampowered.com/app/1030830"
     }
   ],
   "topGames": [

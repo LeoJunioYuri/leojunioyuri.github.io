@@ -1,6 +1,48 @@
 {
-  "updatedAt": "2026-11-30T05:01:36.968Z",
+  "updatedAt": "2026-11-30T17:44:29.027Z",
   "tracks": [
+    {
+      "name": "Crazy For You",
+      "artist": "Lana Del Rey",
+      "url": "https://open.spotify.com/track/7atOpwxr1aIeRlyGEPNn0C",
+      "image": "https://i.scdn.co/image/ab67616d000048510fe676a1c4dec35eb9b84dca",
+      "playedAt": "2026-11-30T16:56:10.336Z"
+    },
+    {
+      "name": "Arno's Return",
+      "artist": "Chris Tilton, Assassin's Creed",
+      "url": "https://open.spotify.com/track/0279XVD67CYsdiCLQdIHtt",
+      "image": "https://i.scdn.co/image/ab67616d00004851c91a14852cfa16c79969dc71",
+      "playedAt": "2026-11-30T13:37:05.984Z"
+    },
+    {
+      "name": "Put Your Mind at Elise",
+      "artist": "Chris Tilton, Assassin's Creed",
+      "url": "https://open.spotify.com/track/4lEQDasGPJgND6TxiQdsd9",
+      "image": "https://i.scdn.co/image/ab67616d00004851c91a14852cfa16c79969dc71",
+      "playedAt": "2026-11-30T05:10:35.125Z"
+    },
+    {
+      "name": "A Leap of Faith",
+      "artist": "Chris Tilton, Jesper Kyd, Assassin's Creed",
+      "url": "https://open.spotify.com/track/0qTI7wMT4UpeA3vjzENpTz",
+      "image": "https://i.scdn.co/image/ab67616d00004851c91a14852cfa16c79969dc71",
+      "playedAt": "2026-11-30T05:08:36.355Z"
+    },
+    {
+      "name": "Versailles for Sore Eyes",
+      "artist": "Chris Tilton, Assassin's Creed",
+      "url": "https://open.spotify.com/track/4P3kn4CkN2Zbwl3l1AdjWQ",
+      "image": "https://i.scdn.co/image/ab67616d00004851c91a14852cfa16c79969dc71",
+      "playedAt": "2026-11-30T05:05:28.858Z"
+    },
+    {
+      "name": "Nothing Is True",
+      "artist": "Chris Tilton, Jesper Kyd, Assassin's Creed",
+      "url": "https://open.spotify.com/track/5Ft0jis9RJkQBDL7d3Smz5",
+      "image": "https://i.scdn.co/image/ab67616d00004851c91a14852cfa16c79969dc71",
+      "playedAt": "2026-11-30T05:02:37.972Z"
+    },
     {
       "name": "Tá Combinado - Ao Vivo",
       "artist": "João Neto & Frederico",
@@ -14,48 +56,6 @@
       "url": "https://open.spotify.com/track/2KChIPPwxOyUvDHwSHbEBN",
       "image": "https://i.scdn.co/image/ab67616d00004851055cf1595d3adc09eaf3e1cd",
       "playedAt": "2026-11-30T01:32:35.776Z"
-    },
-    {
-      "name": "Olha Onde Eu Tô",
-      "artist": "Ana Castela",
-      "url": "https://open.spotify.com/track/10MsXPpQLz5ZrOEZxTtkIm",
-      "image": "https://i.scdn.co/image/ab67616d00004851148cc2bf987ec2f4964d49fa",
-      "playedAt": "2026-11-30T01:29:32.372Z"
-    },
-    {
-      "name": "Peão Todo Tatuado",
-      "artist": "Jeninho, Mariana Fagundes",
-      "url": "https://open.spotify.com/track/1wrA9K1P177mkPNt9BB2OZ",
-      "image": "https://i.scdn.co/image/ab67616d000048514b475e7b048541cd6fcc3bdc",
-      "playedAt": "2026-11-30T01:26:30.172Z"
-    },
-    {
-      "name": "Quando o Dj Mandar",
-      "artist": "DENNIS, Tarapi, Neblina",
-      "url": "https://open.spotify.com/track/6G7AKFhDJRsJIeBkJNHCVi",
-      "image": "https://i.scdn.co/image/ab67616d000048516fa3ea5a0623b7e9da534cff",
-      "playedAt": "2026-11-30T01:24:16.171Z"
-    },
-    {
-      "name": "Vou Desafiar Você",
-      "artist": "Mc Sapao, DJ Detonna",
-      "url": "https://open.spotify.com/track/0P3k6Jipqv1UWX0a4GmUuj",
-      "image": "https://i.scdn.co/image/ab67616d00004851389e36767a5cf58bdd01b96f",
-      "playedAt": "2026-11-30T01:20:18.647Z"
-    },
-    {
-      "name": "Não Tô Valendo Nada (Ao Vivo)",
-      "artist": "Henrique & Juliano, João Neto & Frederico",
-      "url": "https://open.spotify.com/track/7FjBI1Hyr4tjVdXm7hcn7i",
-      "image": "https://i.scdn.co/image/ab67616d000048511e10901b49e5c34ed630a8db",
-      "playedAt": "2026-11-30T01:14:26.169Z"
-    },
-    {
-      "name": "Pra Me Provocar",
-      "artist": "MC Koringa",
-      "url": "https://open.spotify.com/track/4eMjjXozRE6TDSb7qZggvP",
-      "image": "https://i.scdn.co/image/ab67616d00004851b92f66c3194062451d895423",
-      "playedAt": "2026-11-30T01:11:08.869Z"
     }
   ],
   "topTracks": {

@@ -15,6 +15,10 @@ import FunilDepoisDoClique from "@/components/diagrams/FunilDepoisDoClique.astro
 import ComparadorDeOfertas from "@/components/diagrams/ComparadorDeOfertas.astro";
 import TetoSimulador from "@/components/diagrams/TetoSimulador.astro";
 import CaminhoDoLead from "@/components/diagrams/CaminhoDoLead.astro";
+import SelecaoVsEfeito from "@/components/diagrams/SelecaoVsEfeito.astro";
+import BarraDePartes from "@/components/charts/BarraDePartes.astro";
+import ParedeDoFacebook from "@/components/diagrams/ParedeDoFacebook.astro";
+import DuasPortas from "@/components/diagrams/DuasPortas.astro";
 
 At the end of August, **~1,400 stores** sold through Brendi's paid traffic in a
 week. In the last week of November, **2,837**. We doubled in 12 weeks, and the
@@ -71,6 +75,8 @@ redeems, so the gap says **who** redeems, not **what** the trial causes. The
 proof: if the trial caused those 27 points, the whole bracket would have risen to
 around 38%. It fell from 34% to 32%.
 
+<SelecaoVsEfeito lang="en" />
+
 The right reading, comparing similar stores **before and after** the trial
 existed: signups rose ~40%, new subscribers per week stayed flat. The trial did
 **not** win Brendi more subscribers. But it brought ~500 of the stores that sell
@@ -96,6 +102,8 @@ Two things jumped out of this funnel:
   Facebook account. It was not lack of will or money. It was Meta's paperwork,
   which is why the freelancers exist (more below).
 
+<ParedeDoFacebook lang="en" />
+
 ### Signup screens and UTMs: where each store comes from
 
 To know what works, every store has to arrive **with its source written down**.
@@ -110,6 +118,26 @@ Sounds obvious; it took work:
 - **The setup's origin** is what closes the math. In November, of the ads set up,
   44% came from the 50+ orders campaign, 42% from the signup free trial and 10%
   from the doubled deposit.
+
+<BarraDePartes
+  lang="en"
+  title="Where November's set-up ads came from"
+  items={[
+    { label: "50+ orders campaign (R$400 bonus)", value: 44, note: "Only for stores that already sell well: the best quality." },
+    { label: "Signup free trial", value: 42, note: "High volume, but the source that stops the most afterwards." },
+    { label: "Doubled deposit", value: 10, note: "The store puts in its own money and stays longer." },
+    { label: "Other (referral, manual)", value: 4 },
+  ]}
+  caption="Hover or tap a part. Every setup carries its source from the first click."
+/>
+
+Day to day, the same question lives on a screen of the management panel: how
+many setup requests came in per channel and how many became a setup.
+
+![The "Leads funnel" screen of the management panel: setup requests per channel (ad, broadcast, popup, referral, organic) and how many became an onboarding that week](/growth-painel-funil-leads.jpg)
+
+_Leads funnel by channel in the panel, week of Nov 30 to Dec 2. That week, ads and
+broadcasts converted better than popups._
 
 And a rule for any acquisition metric: **define the yardstick before looking at
 the number.** For the owner's customer acquisition cost (CAC), our yardstick is
@@ -144,6 +172,8 @@ That led to the 2027 proposal: **two entry doors**. Stores under 10 orders a wee
 come in with a doubled R$200 deposit. Stores with 10 or more come in with a bonus.
 No free trial for stores that still sell little.
 
+<DuasPortas lang="en" />
+
 ## Growing with quality (and hitting the goal)
 
 Hitting a goal by buying bad stores is easy: give everyone a bonus and the curve
@@ -158,6 +188,20 @@ week they started.
   (they come back on their own). 22% were turned off by the owner, and two thirds
   of those had a return of **3× or more** (the ad was working). Free-trial stores
   were 37% of exits, with 18% of the base.
+
+<BarraDePartes
+  lang="en"
+  title="Why ~500 stores stopped selling (two weeks of November)"
+  items={[
+    { label: "Kept running, just no sale that week", value: 49, note: "Most come back on their own. Not a real exit." },
+    { label: "Owner turned it off or paused", value: 22, note: "Two thirds had a 3× or better return: the ad was working." },
+    { label: "Did not subscribe to Brendi", value: 11, note: "Almost all from the free trial." },
+    { label: "Meta did not deliver or errored", value: 8 },
+    { label: "Cancelled Brendi", value: 6 },
+    { label: "No balance", value: 4 },
+  ]}
+  caption="Only 27% of exits had a return under 1×. Most did not stop for lack of results."
+/>
 
 That last line changed a priority: besides bringing new stores, **talk to the good
 store before it turns ads off**.
@@ -186,6 +230,16 @@ operation:
   and a daily check that what is live is what is in the repository (publishing
   straight from the tool and forgetting GitHub is easy).
 
+![The popups screen of the management panel: active campaigns with versions under A/B and A/B/C tests, each with edit and metrics](/growth-painel-popups.jpg)
+
+_Black Friday popup campaigns in the panel, each version under an A/B or A/B/C
+test. The team creates, publishes and pauses them without a deploy._
+
+![Metrics of one popup campaign in the panel: stores released, that saw it and that clicked, with a 10.2% click rate](/growth-painel-popup-metricas.jpg)
+
+_Metrics of one version: 928 stores saw it, 95 clicked (10.2%). That is how we
+found the losing version, at 4.3%._
+
 One lesson from there, for any low-code tool in production: publishing copies the
 development database's structure. A PR that merged the code without creating the
 new column first took a screen down for 13 minutes. Since then, database changes
@@ -198,6 +252,12 @@ between "the store said yes" and "the ad is live", and the funnel showed that is
 where most stores get lost. Leading that team became part of the growth job:
 
 <CaminhoDoLead lang="en" />
+
+![The "Desk operation" screen of the panel: calls, replies, time to first contact, onboardings and the table of leads called with proof per person (names replaced)](/growth-painel-operacao-desk.jpg)
+
+_The week's operation in the panel: 813 calls, 60% replied, 62% called within an
+hour. The table shows how many of each person's contacts have proof (names
+replaced for this post)._
 
 What I learned in that role:
 

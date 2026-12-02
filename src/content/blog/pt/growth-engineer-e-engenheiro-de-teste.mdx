@@ -15,6 +15,10 @@ import FunilDepoisDoClique from "@/components/diagrams/FunilDepoisDoClique.astro
 import ComparadorDeOfertas from "@/components/diagrams/ComparadorDeOfertas.astro";
 import TetoSimulador from "@/components/diagrams/TetoSimulador.astro";
 import CaminhoDoLead from "@/components/diagrams/CaminhoDoLead.astro";
+import SelecaoVsEfeito from "@/components/diagrams/SelecaoVsEfeito.astro";
+import BarraDePartes from "@/components/charts/BarraDePartes.astro";
+import ParedeDoFacebook from "@/components/diagrams/ParedeDoFacebook.astro";
+import DuasPortas from "@/components/diagrams/DuasPortas.astro";
 
 No fim de agosto, **~1.400 lojas** vendiam pelo tráfego pago da Brendi numa
 semana. Na última semana de novembro, **2.837**. Dobramos em 12 semanas, e a
@@ -72,6 +76,8 @@ então a diferença diz **quem** resgata, não **o que** o teste causa. A prova:
 se o teste causasse esses 27 pontos, a faixa inteira teria subido para perto de
 38%. Ela caiu de 34% para 32%.
 
+<SelecaoVsEfeito lang="pt" />
+
 A leitura certa, comparando lojas parecidas **antes e depois** do teste existir:
 os cadastros subiram ~40%, os novos assinantes por semana ficaram iguais.
 O teste **não** fez a Brendi ganhar mais assinantes. Mas ele trouxe ~500 das
@@ -97,6 +103,8 @@ Duas coisas saltaram desse funil:
   conectar a conta do Facebook. Não era falta de vontade nem de dinheiro. Era
   burocracia da Meta, e é por isso que os freelancers existem (mais abaixo).
 
+<ParedeDoFacebook lang="pt" />
+
 ### Telas de cadastro e UTMs: de onde vem cada loja
 
 Para saber o que funciona, cada loja precisa chegar **com a origem anotada**. Isso
@@ -111,6 +119,26 @@ parece óbvio e deu trabalho:
 - **A origem do setup** é o que fecha a conta. Em novembro, dos anúncios
   configurados, 44% vieram da campanha 50+ pedidos, 42% do teste grátis do
   cadastro e 10% do depósito dobrado.
+
+<BarraDePartes
+  lang="pt"
+  title="De onde vieram os anúncios configurados em novembro"
+  items={[
+    { label: "Campanha 50+ pedidos (bônus de R$400)", value: 44, note: "Só para lojas que já vendem bem: a melhor qualidade." },
+    { label: "Teste grátis do cadastro", value: 42, note: "Volume alto, mas é a origem que mais para depois." },
+    { label: "Depósito dobrado", value: 10, note: "A loja põe dinheiro próprio e fica mais." },
+    { label: "Outros (indicação, manual)", value: 4 },
+  ]}
+  caption="Passe o mouse ou toque numa parte. Cada setup carrega a origem anotada desde o primeiro clique."
+/>
+
+No dia a dia, essa mesma pergunta vive numa tela do painel de gestão: quantos
+pedidos de configuração chegaram por canal e quantos viraram configuração.
+
+![Tela "Funil de Leads" do painel de gestão: pedidos de configuração por canal (anúncio, disparo, popup, indicação, orgânico) e quantos viraram onboard na semana](/growth-painel-funil-leads.jpg)
+
+_Funil de leads por canal no painel, semana de 30/11 a 02/12. Nessa semana,
+anúncio e disparo converteram melhor que popup._
 
 E um cuidado que vale para qualquer métrica de aquisição: **definir a régua antes
 de olhar o número.** Para o custo de aquisição de cliente (CAC) do lojista, a régua
@@ -147,6 +175,8 @@ Disso saiu a proposta para 2027: **duas portas de entrada**. Loja com menos de
 10 pedidos por semana entra com depósito de R$200 dobrado. Loja com 10 ou mais
 entra com bônus. Sem teste grátis para quem ainda vende pouco.
 
+<DuasPortas lang="pt" />
+
 ## Crescer com qualidade (e bater a meta)
 
 Bater a meta comprando loja ruim é fácil: dá bônus para todo mundo e a curva
@@ -161,6 +191,20 @@ semana em que entraram.
   venda (volta sozinha). 22% foram desligadas pelo dono, e dois terços dessas
   tinham retorno de **3× ou mais** (o anúncio funcionava). Lojas do teste grátis
   eram 37% das saídas, com 18% da base.
+
+<BarraDePartes
+  lang="pt"
+  title="Por que ~500 lojas pararam de vender (duas semanas de novembro)"
+  items={[
+    { label: "Seguiu rodando, só não vendeu na semana", value: 49, note: "Na maioria volta sozinha. Não é saída de verdade." },
+    { label: "Dono desligou ou pausou", value: 22, note: "Dois terços com retorno de 3× ou mais: o anúncio funcionava." },
+    { label: "Não assinou a Brendi", value: 11, note: "Quase todas do teste grátis." },
+    { label: "Meta não entregou ou deu erro", value: 8 },
+    { label: "Cancelou a Brendi", value: 6 },
+    { label: "Sem saldo", value: 4 },
+  ]}
+  caption="Só 27% das saídas tinham retorno abaixo de 1×. A maioria não parou por falta de resultado."
+/>
 
 Essa última linha mudou uma prioridade: em vez de só trazer loja nova, **falar
 com a loja boa antes que ela desligue**.
@@ -190,6 +234,16 @@ sistema nervoso da operação:
   revisão, testes e uma checagem diária de que o que está no ar é o que está no
   repositório (publicar direto da ferramenta e esquecer o GitHub é fácil).
 
+![Tela de popups do painel de gestão: lista de campanhas ativas com versões em teste A/B e A/B/C, cada uma com edição e métricas](/growth-painel-popups.jpg)
+
+_As campanhas de popup da Black Friday no painel, cada versão em teste A/B ou
+A/B/C. O time cria, publica e pausa sem depender de deploy._
+
+![Métricas de uma campanha de popup no painel: lojas liberadas, que visualizaram e que clicaram, com taxa de clique de 10,2%](/growth-painel-popup-metricas.jpg)
+
+_As métricas de uma versão: 928 lojas viram, 95 clicaram (10,2%). Foi assim que
+achamos a versão perdedora, com 4,3%._
+
 Uma lição de lá, que vale para qualquer ferramenta "low-code" em produção: a
 publicação copia a estrutura do banco de desenvolvimento. Uma PR que juntou o
 código sem criar antes a coluna nova derrubou uma tela por 13 minutos. Desde
@@ -202,6 +256,12 @@ elo entre "a loja disse sim" e "o anúncio está no ar", e o funil mostrou que �
 ali que mais loja se perde. Liderar esse time virou parte do trabalho de growth:
 
 <CaminhoDoLead lang="pt" />
+
+![Tela "Operação do Desk" do painel: chamadas, respostas, tempo até o primeiro contato, onboards e a tabela de leads chamados com prova por pessoa (nomes trocados)](/growth-painel-operacao-desk.jpg)
+
+_A operação da semana no painel: 813 chamadas, 60% de resposta, 62% chamados em
+até 1 hora. A tabela mostra quantos contatos de cada pessoa têm prova (nomes
+trocados para o post)._
 
 O que aprendi nesse papel:
 

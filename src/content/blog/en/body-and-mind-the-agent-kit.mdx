@@ -1,6 +1,6 @@
 ---
 title: "Body and mind: how the kit behind Brendi's ten agents works"
-description: "A lesson on the Agent Kit: what an agent declares, what it gets for free, how a turn runs, why the model never presses the button, and how we measure and test all of it. With the story of the five days in which Dani built the base, and what moving Anderson onto it brought to everyone."
+description: "A lesson on the Agent Kit: what an agent declares, what it gets for free, how a turn runs, why the model never presses the button, and how we measure and test all of it. With the story of how Dani drew the idea on a Miro board years earlier, built the base in five days, and what moving Anderson onto it brought to everyone."
 date: 2026-12-02T12:00:00-03:00
 lang: "en"
 category: "ia"
@@ -9,6 +9,7 @@ tags: ["AI", "Agents", "Engineering", "Architecture", "Anderson"]
 translationOf: "pt/corpo-e-mente-o-kit-dos-agentes"
 ---
 
+import AntesDoKit from "@/components/diagrams/AntesDoKit.astro";
 import AnatomiaDeUmAgente from "@/components/diagrams/AnatomiaDeUmAgente.astro";
 import KitPrimeirosDias from "@/components/diagrams/KitPrimeirosDias.astro";
 import CadeiaDeColegas from "@/components/diagrams/CadeiaDeColegas.astro";
@@ -18,11 +19,25 @@ At Brendi, a restaurant owner talks to ten AI agents. Anderson runs the ads, Gab
 
 Underneath, the ten are almost the same thing. They run on the same **Agent Kit**: a set of packages in our monorepo that gives any agent the conversation loop, the common tools, action cards, routines, memory, billing, the judge that grades every answer, and the tests.
 
-This post is a lesson on that kit. I want to explain how it works inside, in a way a developer can follow without having seen the code. Along the way, I tell how it was born, in five days of October, by the hands of our CEO, and what moving Anderson onto it added for everyone else.
+This post is a lesson on that kit. I want to explain how it works inside, in a way a developer can follow without having seen the code. Along the way, I tell how it was born: from a Miro board our CEO has been drawing on since 2023 to the five days of October in which he wrote the base. And what moving Anderson onto it added for everyone else.
+
+## Before the kit: three years on a Miro board
+
+The kit is eight weeks old, but the idea behind it is much older. Since July 2023, Dani has kept a Miro board called "Agents". Of the more than a thousand items on it, almost all are his. That is where he drew, version after version, Brenda: the AI attendant that answers the restaurant's customers on WhatsApp (today she is also one of the ten agents that talk to the owner).
+
+The sequence is worth a look, because it tells the story of almost every team that builds an agent:
+
+<AntesDoKit lang="en" />
+
+Each version fixed the previous one's problem. The prompt did not fit, so search. Search did not decide anything, so planning. A big model everywhere was expensive, so one model per step. But every version was a whole path, written again, for a single agent. Receiving the message, building the context, calling tools, formatting and sending the answer: all of it lived inside Brenda.
 
 ## Body and mind
 
-In early October, before any code, a page of definitions in Notion gave us the vocabulary we still use. An agent has a **body** and a **mind**. The body is what lets it sense and act in the world: read data, send a message, change a setting. The mind is what decides whether to act, what to do and how.
+In September 2024, on the same board, Dani gave that problem a name. In a frame called "Base concepts", he split a **virtual being** in two. The **virtual body** is everything that lets it sense and act: receiving a WhatsApp message is a sensor; sending the answer, checking delivery for an address or calling the manager are ways to act. The **virtual consciousness** is what decides: planning, memories, reflection, identity. Then he sorted Brenda piece by piece. Receiving a message is body. The filter that notices it is talking to a bot is consciousness. And planning, in his words, "is almost the definition of consciousness".
+
+In the same frame, he noted that in the architecture of the time this split was confusing, and that we would gain a lot by organizing around it.
+
+Two years later, in early October 2026, a page of definitions in Notion turned this into the vocabulary we still use. An agent has a **body** and a **mind**. The body is what lets it sense and act in the world: read data, send a message, change a setting. The mind is what decides whether to act, what to do and how.
 
 The same page split tools into two groups: the ones **every agent has** (talk to the owner, talk to another agent, create a routine, read the store's data) and the ones that are **its own** (Anderson touches ads, Gabriel touches the menu). And it set two permission levels: **autonomous** (may do it alone) and **supervised** (always asks).
 
@@ -69,6 +84,17 @@ There are **five required fields**: who it is, the prompt, the model, the goals 
 - **A goal is required by the type.** `mainGoals` is a list with at least one item. An agent without a goal does not compile. A rule in TypeScript beats a rule in a document, because nobody can forget it.
 - **The technical name is the function, never the persona.** The folder is `menuEngineer`, not `gabriel`. The name "Gabriel" only shows up in the directory, the prompt and the avatar. If the persona changes, no code or data moves.
 - **The role in the directory is read by other agents.** That sentence ("menu engineer: pricing, combos, menu coupons...") is what colleagues read to decide whom to ask. It is code and prompt at the same time.
+
+On November 25, Dani went back to the Miro board and listed what gives an agent a better chance of hitting its goal. His list works well as a map of what the kit gives for free:
+
+- **Context** (knowing everything): memory, the store's data and the context the kit builds on every turn.
+- **Tools** (having ways to move the metric): each agent's own tools and the action cards.
+- **Autonomy** (having permission): the autonomous and supervised levels.
+- **Budget** (having resources): the money Fred splits among the agents every week.
+- **Guardrails** (not doing what is obviously dumb): the actions that never run alone and the store id hidden from the model.
+- **Intelligence** (thinking up better plans): the model, and what he calls the *harness*, the code around the model. That code is the kit.
+
+Whoever writes an agent takes care, almost only, of its tools and what it needs to know about its own subject. The rest comes from the kit.
 
 ## Lesson 2: how a turn runs
 
@@ -144,6 +170,16 @@ There are **747 cases** across the ten agents today, and all ten run them in CI.
 
 The newest piece uses production turns. In one week of November, more than 20 of Anderson's PRs merged on unit tests alone, none tried on the conversations that motivated them, and the four biggest gaps reopened after their "fix". That gave birth to a command that takes a gap's real turns, runs them again on the branch's code (on the frozen network, touching no store) and asks the same judge for the grade before and after.
 
+Last week, Dani laid out a vocabulary for all of this on the Miro board, and it helps to see where each piece fits. There are three kinds of check:
+
+- **Regression test**: frozen environment and messages, runs before production. These are the 747 cases.
+- **Eval**: looks at production, with real messages that keep changing. It is the judge from Lesson 6.
+- **Simulation**: a simulated owner with a profile ("a restaurant owner of such a style") talking to the agent in an environment that also varies (menu, hours, sales), with the judge grading it.
+
+And three scopes: the **prompt** (one piece of the agent), the **interaction** (one message and its answer) and the **conversation** (several interactions in a row). His warning about the first is a good one: a test tied to a prompt dies when the prompt changes, and prompts change every week. The kit's cases test the whole interaction (which tools ran, which cards came out, what the answer says), not the prompt's text.
+
+Last, he asks for the judge itself to be tested: on a set of cases that should all pass, does the judge approve every one? He calls it a *trust score*. With the judge wrong in 21% of the "couldn't" turns, that is the next missing test.
+
 ## Anderson on the kit
 
 This is where my part comes in. Anderson is the paid-traffic agent I created and have been building for two years ([I told that story here](/en/writing/two-years-at-brendi)). When the kit was born, Anderson already existed outside it, in an older system, and was the hardest to move: he moves money, runs a weekly analysis, gets notices from the ads system and has an autopilot that reorders the menu.
@@ -188,6 +224,6 @@ If you are building an agent platform, these are the kit's patterns I would take
 - Of the **3,464 gaps** the nightly routine opened, 262 were fixed, 198 dismissed and **3,004 are still open**. We find what is missing faster than we fix it.
 - Across all agents, "couldn't" has sat around **16 to 17%** since November 9. Anderson kept falling; the whole did not.
 - The judge sees only the message, the answer and the turn's cards, without the earlier conversation or the tools. It is cheap and fast, but it is a first-read ruler, not an answer key.
-- We do not have **simulation** yet: a simulated restaurant owner talking to an agent over several turns before it goes to production. Today's tests are a single turn.
+- We do not have **simulation** running yet: a simulated restaurant owner talking to an agent over several turns before it goes to production. The design is already on Dani's board; it still has to be built. Today's tests are a single turn.
 
-The kit is eight weeks old. The base Dani wrote in five days is still the base: it has carried ten agents, more than 540 PRs from more than ten people and 81 thousand judged conversations. To me, that is the best measure of a good foundation: other people can build on it without asking for permission.
+The kit is eight weeks old. The base Dani wrote in five days, after three years of drawing, is still the base: it has carried ten agents, more than 540 PRs from more than ten people and 81 thousand judged conversations. To me, that is the best measure of a good foundation: other people can build on it without asking for permission.

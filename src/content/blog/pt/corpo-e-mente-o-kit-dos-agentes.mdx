@@ -1,6 +1,6 @@
 ---
 title: "Corpo e mente: como funciona o kit que roda os dez agentes da Brendi"
-description: "Uma aula sobre o Agent Kit: o que um agente declara, o que ele ganha pronto, como um turno roda, por que o modelo nunca aperta o botão e como a gente mede e testa tudo isso. Com a história dos cinco dias em que o Dani construiu a base, e o que a migração do Anderson trouxe para todos."
+description: "Uma aula sobre o Agent Kit: o que um agente declara, o que ele ganha pronto, como um turno roda, por que o modelo nunca aperta o botão e como a gente mede e testa tudo isso. Com a história de como o Dani desenhou a ideia num quadro do Miro anos antes, construiu a base em cinco dias, e o que a migração do Anderson trouxe para todos."
 date: 2026-12-02T12:00:00-03:00
 lang: "pt"
 category: "ia"
@@ -9,6 +9,7 @@ tags: ["IA", "Agentes", "Engenharia", "Arquitetura", "Anderson"]
 translationOf: "en/body-and-mind-the-agent-kit"
 ---
 
+import AntesDoKit from "@/components/diagrams/AntesDoKit.astro";
 import AnatomiaDeUmAgente from "@/components/diagrams/AnatomiaDeUmAgente.astro";
 import KitPrimeirosDias from "@/components/diagrams/KitPrimeirosDias.astro";
 import CadeiaDeColegas from "@/components/diagrams/CadeiaDeColegas.astro";
@@ -18,11 +19,25 @@ Na Brendi, o dono do restaurante conversa com dez agentes de IA. O Anderson cuid
 
 Por baixo, os dez são quase a mesma coisa. Rodam no mesmo **Agent Kit**: um conjunto de pacotes no nosso monorepo que dá a qualquer agente o loop de conversa, as ferramentas comuns, os cards de ação, as rotinas, a memória, a cobrança, o juiz que dá nota a cada resposta e os testes.
 
-Este post é uma aula sobre esse kit. Quero explicar como ele funciona por dentro, de um jeito que um dev entenda sem ter visto o código. No meio, conto como ele nasceu, em cinco dias de outubro, pelas mãos do nosso CEO, e o que a migração do Anderson acrescentou para todos os outros.
+Este post é uma aula sobre esse kit. Quero explicar como ele funciona por dentro, de um jeito que um dev entenda sem ter visto o código. No meio, conto como ele nasceu: de um quadro do Miro que o nosso CEO desenha desde 2023 até os cinco dias de outubro em que ele escreveu a base. E o que a migração do Anderson acrescentou para todos os outros.
+
+## Antes do kit: três anos num quadro do Miro
+
+O kit tem oito semanas, mas a ideia por trás dele é bem mais velha. Desde julho de 2023, o Dani mantém um quadro no Miro chamado "Agents". Dos mais de mil elementos que estão lá, quase todos são dele. Foi ali que ele desenhou, versão por versão, a Brenda: a atendente de IA que responde os clientes do restaurante no WhatsApp (hoje ela também é um dos dez agentes que conversam com o dono).
+
+Vale olhar a sequência, porque ela conta a história de quase todo time que constrói agente:
+
+<AntesDoKit lang="pt" />
+
+Cada versão resolvia o problema da anterior. O prompt não cabia, então busca. A busca não decidia nada, então planejamento. Um modelo grande em tudo era caro, então um modelo por etapa. Mas toda versão era um caminho inteiro, escrito de novo, para um agente só. Receber a mensagem, montar o contexto, chamar ferramenta, formatar e mandar a resposta: tudo isso morava dentro da Brenda.
 
 ## Corpo e mente
 
-No começo de outubro, antes de qualquer código, uma página de definições no Notion dava o vocabulário que a gente usa até hoje. Um agente tem **corpo** e **mente**. O corpo é o que deixa ele sentir e agir no mundo: ler dados, mandar mensagem, mudar uma configuração. A mente é o que decide se age, o que faz e como.
+Em setembro de 2024, no mesmo quadro, o Dani deu nome a esse problema. Num frame chamado "Conceituação Base", ele separou um **ser virtual** em duas partes. O **corpo virtual** é tudo que deixa sentir e agir: receber a mensagem no WhatsApp é um sensor; mandar a resposta, consultar a entrega de um endereço ou chamar o gerente são formas de agir. A **consciência virtual** é o que decide: o planejamento, as memórias, a reflexão, a identidade. Depois ele classificou a Brenda peça por peça. Receber mensagem é corpo. O filtro que percebe que está conversando com um robô é consciência. E o planejamento, nas palavras dele, "é quase a definição de consciência".
+
+No mesmo frame, ele anotou que, na arquitetura daquela época, essa separação era confusa, e que a gente ia ganhar muito se organizando em torno dela.
+
+Dois anos depois, no começo de outubro de 2026, uma página de definições no Notion transformou isso no vocabulário que a gente usa até hoje. Um agente tem **corpo** e **mente**. O corpo é o que deixa ele sentir e agir no mundo: ler dados, mandar mensagem, mudar uma configuração. A mente é o que decide se age, o que faz e como.
 
 A mesma página separava as ferramentas em dois grupos: as que **todo agente tem** (falar com o dono, falar com outro agente, criar uma rotina, ler os dados da loja) e as que são **só dele** (o Anderson mexe em anúncio, o Gabriel em cardápio). E dava dois níveis de permissão: **autônomo** (pode fazer sozinho) e **supervisionado** (sempre pede autorização).
 
@@ -69,6 +84,17 @@ São **cinco campos obrigatórios**: quem ele é, o prompt, o modelo, os objetiv
 - **Objetivo é obrigatório pelo tipo.** `mainGoals` é uma lista com pelo menos um item. Agente sem objetivo não compila. Uma regra no TypeScript vale mais do que uma regra num documento, porque ninguém consegue esquecer.
 - **O nome técnico é a função, nunca a persona.** A pasta é `menuEngineer`, não `gabriel`. O nome "Gabriel" só aparece no diretório, no prompt e no avatar. Se a persona mudar, nenhum código nem dado sai do lugar.
 - **O papel no diretório é lido por outros agentes.** Aquela frase ("engenheiro de cardápio: preço, combos, cupons do cardápio...") é o que os colegas leem para decidir a quem perguntar. Ela é código e prompt ao mesmo tempo.
+
+Em 25 de novembro, o Dani voltou ao quadro do Miro e listou o que faz um agente ter mais chance de bater a meta. A lista dele funciona bem como mapa do que o kit dá pronto:
+
+- **Contexto** (saber tudo): a memória, os dados da loja e o contexto que o kit monta a cada turno.
+- **Ferramentas** (ter como mexer na métrica): as ferramentas próprias de cada agente e os cards de ação.
+- **Autonomia** (ter permissão): os níveis autônomo e supervisionado.
+- **Orçamento** (ter recurso): a verba que o Fred divide entre os agentes toda semana.
+- **Guardrails** (não fazer o que é obviamente besteira): as ações que nunca rodam sozinhas e o id da loja escondido do modelo.
+- **Inteligência** (pensar planos melhores): o modelo e o que ele chama de *harness*, o código em volta do modelo. Esse código é o kit.
+
+Quem escreve um agente cuida, quase só, das ferramentas e do que ele precisa saber do próprio assunto. O resto vem do kit.
 
 ## Aula 2: como um turno roda
 
@@ -144,6 +170,16 @@ Hoje são **747 casos** espalhados pelos dez agentes, e os dez rodam esses casos
 
 A peça mais recente pega turnos de produção. Numa semana de novembro, mais de 20 PRs do Anderson entraram só com teste unitário, nenhuma testada nas conversas que motivaram a mudança, e as quatro maiores lacunas reabriram depois do "conserto". Daí nasceu um comando que pega os turnos reais de uma lacuna, roda de novo com o código da branch (na rede congelada, sem tocar em loja nenhuma) e pede ao mesmo juiz a nota de antes e depois.
 
+Na semana passada, o Dani organizou no quadro do Miro um vocabulário para tudo isso, e ele ajuda a ver onde cada peça se encaixa. São três tipos de verificação:
+
+- **Teste de regressão**: ambiente e mensagens congelados, roda antes de ir para produção. São os 747 casos.
+- **Eval**: olha a produção, com mensagens reais, que mudam o tempo todo. É o juiz da Aula 6.
+- **Simulação**: um dono simulado, com um perfil ("um dono de restaurante de tal estilo"), conversando com o agente num ambiente que também varia (cardápio, horário, vendas), e o juiz dando a nota.
+
+E três escopos: o **prompt** (um pedaço do agente), a **interação** (uma mensagem e a resposta) e a **conversa** (várias interações seguidas). O alerta dele sobre o primeiro é bom: teste preso a um prompt morre quando o prompt muda, e prompt muda toda semana. Os casos do kit testam a interação inteira (que ferramentas rodaram, que cards saíram, o que a resposta diz), não o texto do prompt.
+
+Por último, ele pede que o próprio juiz seja testado: num conjunto de casos que deveria passar inteiro, o juiz aprova todos? Ele chama isso de *trust score*. Com o juiz errando em 21% dos "não conseguiu", esse é o próximo teste que falta.
+
 ## O Anderson no kit
 
 Aqui entra a minha parte. O Anderson é o agente de tráfego pago que eu criei e construo há dois anos ([contei essa história aqui](/writing/dois-anos-de-brendi)). Quando o kit nasceu, o Anderson já existia fora dele, num sistema antigo, e era o mais difícil de migrar: mexe em dinheiro, tem análise semanal, recebe avisos do sistema de anúncios e tem um piloto automático que reordena o cardápio.
@@ -188,6 +224,6 @@ Se você está construindo uma plataforma de agentes, estes são os padrões do 
 - Das **3.464 lacunas** que a rotina da noite abriu, 262 foram corrigidas, 198 descartadas e **3.004 seguem abertas**. A gente descobre falta mais rápido do que conserta.
 - Somando todos os agentes, o "não conseguiu" parou em torno de **16 a 17%** desde 9 de novembro. O Anderson continuou caindo; o conjunto, não.
 - O juiz vê só a mensagem, a resposta e os cards do turno, sem a conversa anterior nem as ferramentas. É barato e rápido, mas é uma régua de primeira leitura, não um gabarito.
-- Ainda não temos **simulação**: um dono de restaurante simulado conversando por vários turnos com um agente antes de ele ir para produção. Os testes de hoje são de um turno só.
+- Ainda não temos **simulação** rodando: um dono de restaurante simulado conversando por vários turnos com um agente antes de ele ir para produção. O desenho já está no quadro do Dani; falta construir. Os testes de hoje são de um turno só.
 
-O kit tem oito semanas. A base que o Dani escreveu em cinco dias continua sendo a base: aguentou dez agentes, mais de 540 PRs de mais de dez pessoas e 81 mil conversas julgadas. Para mim, essa é a melhor medida de uma boa fundação: os outros conseguem construir em cima dela sem pedir licença.
+O kit tem oito semanas. A base que o Dani escreveu em cinco dias, depois de três anos desenhando, continua sendo a base: aguentou dez agentes, mais de 540 PRs de mais de dez pessoas e 81 mil conversas julgadas. Para mim, essa é a melhor medida de uma boa fundação: os outros conseguem construir em cima dela sem pedir licença.

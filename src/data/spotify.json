@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T09:43:25.990Z",
+  "updatedAt": "2026-12-02T15:26:37.380Z",
   "tracks": [
     {
       "name": "The Reckoning",
@@ -111,38 +111,38 @@
       },
       {
         "rank": 8,
-        "name": "Good Things Go",
-        "artist": "Linkin Park",
-        "url": "https://open.spotify.com/track/6aCBjSb87RizdH8lVBIRW7",
-        "image": "https://i.scdn.co/image/ab67616d000048518be9eeb8f19696ef2fd3b6b4"
-      },
-      {
-        "rank": 9,
         "name": "Born To Die",
         "artist": "Lana Del Rey",
         "url": "https://open.spotify.com/track/36RLpWj2hzT7SFUMQSZfst",
         "image": "https://i.scdn.co/image/ab67616d00004851959280fee07d485cb5b56fe7"
       },
       {
-        "rank": 10,
+        "rank": 9,
         "name": "I Am the Highway",
         "artist": "Audioslave",
         "url": "https://open.spotify.com/track/4Im33JWLEobPtMTTAw7GUF",
         "image": "https://i.scdn.co/image/ab67616d000048514d94e1251b7e8c5e247de39c"
       },
       {
-        "rank": 11,
+        "rank": 10,
         "name": "Physical",
         "artist": "Dua Lipa",
         "url": "https://open.spotify.com/track/3AzjcOeAmA57TIOr9zF1ZW",
         "image": "https://i.scdn.co/image/ab67616d00004851c88bae7846e62a8ba59ee0bd"
       },
       {
-        "rank": 12,
+        "rank": 11,
         "name": "Welcome Home (Sanitarium)",
         "artist": "Metallica",
         "url": "https://open.spotify.com/track/4TktvZTsMoFukiim1otMtr",
         "image": "https://i.scdn.co/image/ab67616d00004851668e3aca3167e6e569a9aa20"
+      },
+      {
+        "rank": 12,
+        "name": "Over Each Other",
+        "artist": "Linkin Park",
+        "url": "https://open.spotify.com/track/3k4gjmYNJugQRlh2aounZ9",
+        "image": "https://i.scdn.co/image/ab67616d000048518be9eeb8f19696ef2fd3b6b4"
       }
     ],
     "medium": [

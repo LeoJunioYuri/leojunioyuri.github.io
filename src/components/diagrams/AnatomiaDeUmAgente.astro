@@ -1,0 +1,140 @@
+---
+/**
+ * Mente × corpo de um agente do kit. À esquerda, o que o arquivo do agente declara (5 campos
+ * obrigatórios no AgentDefinition, o resto opcional); à direita, o que o kit dá pronto.
+ * Clicar numa peça mostra o que ela faz. Fonte: packages/agent-runtime (README e AgentDefinition.ts).
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+type Piece = { id: string; name: string; req?: boolean; text: string };
+const t =
+  lang === "en"
+    ? {
+        title: "Anatomy of an agent: what the agent's file says and what the kit gives it",
+        mind: "Mind · the agent's file",
+        body: "Body · the kit",
+        req: "required",
+        hint: "Click a piece.",
+        mindPieces: [
+          { id: "key", name: "key", req: true, text: "Who it is in the directory (\"traffic-manager\"). The persona's name lives elsewhere, so the persona can change without moving code or data." },
+          { id: "prompt", name: "systemPrompt", req: true, text: "Only the job. The kit appends the goals, who it is talking to and how to use the common tools." },
+          { id: "model", name: "model", req: true, text: "Which model and how much reasoning. One line to change." },
+          { id: "goals", name: "mainGoals", req: true, text: "What it works toward in every store. The type requires at least one: an agent without a goal does not compile." },
+          { id: "memory", name: "memory", req: true, text: "What to keep and what never to keep, or memory off with a written reason. Required since Oct 30." },
+          { id: "tools", name: "tools · cardTools · actions", text: "Its own tools (reads), the cards it proposes and the executors that run when the owner confirms." },
+          { id: "rest", name: "routineRunners · watches · capabilities…", text: "Optional: code-driven routines, event alerts, the list of what it can do for the owner." },
+        ] as Piece[],
+        bodyPieces: [
+          { id: "loop", name: "turn loop", text: "Builds the prompt, calls the model, runs the tools it asks for, up to 8 steps, and saves everything in the thread." },
+          { id: "send", name: "send_message", text: "How the agent answers, as many times as it wants in one turn. A model that answers in plain text still gets heard; one that says nothing gets a fixed line asking to repeat. The owner never gets silence." },
+          { id: "ask", name: "ask_agent", text: "Asks a colleague over HTTP. The colleague runs a full turn with its own tools and its messages become the answer." },
+          { id: "cards", name: "cards", text: "The agent proposes, the owner confirms with a tap or a written yes, and an executor runs the action. The model never runs it." },
+          { id: "report", name: "show_report", text: "Charts and tables in the chat, from a schema. The numbers must come from the turn's data tools." },
+          { id: "mcp", name: "store data (MCP)", text: "The agent reads the store through MCP servers. The store id is filled in by the kit and hidden from the model." },
+          { id: "routines", name: "routines · goals · watches", text: "Scheduled turns on the store's clock, goals the owner agrees to, alerts on events." },
+          { id: "notices", name: "notices · push", text: "Any system can put a message, with a card, in an agent's conversation, and it reaches the phone." },
+          { id: "mem", name: "memory", text: "After each turn a task extracts at most two facts; in the next turn the closest ones go into the prompt." },
+          { id: "bill", name: "billing", text: "Each turn spends one action of the store's weekly plan, reserved before the model and released if it fails." },
+          { id: "judge", name: "judge · night", text: "Every owner turn is judged after the fact. Every night, the incapable turns are grouped into gaps." },
+          { id: "evals", name: "evals · replay", text: "Real turns run again in a sandbox with no network and no tokens, in CI, on every agent." },
+        ] as Piece[],
+      }
+    : {
+        title: "Anatomia de um agente: o que o arquivo do agente diz e o que o kit dá pra ele",
+        mind: "Mente · o arquivo do agente",
+        body: "Corpo · o kit",
+        req: "obrigatório",
+        hint: "Clique numa peça.",
+        mindPieces: [
+          { id: "key", name: "key", req: true, text: "Quem ele é no diretório (\"traffic-manager\"). O nome da persona fica em outro lugar, então a persona pode mudar sem mexer em código nem em dado." },
+          { id: "prompt", name: "systemPrompt", req: true, text: "Só o trabalho. O kit junta os objetivos, com quem ele está falando e como usar as ferramentas comuns." },
+          { id: "model", name: "model", req: true, text: "Qual modelo e quanto raciocínio. Uma linha pra trocar." },
+          { id: "goals", name: "mainGoals", req: true, text: "O que ele busca em toda loja. O tipo exige pelo menos um: agente sem objetivo não compila." },
+          { id: "memory", name: "memory", req: true, text: "O que guardar e o que nunca guardar, ou memória desligada com o motivo escrito. Obrigatório desde 30/10." },
+          { id: "tools", name: "tools · cardTools · actions", text: "As ferramentas próprias (leituras), os cards que ele propõe e os executores que rodam quando o dono confirma." },
+          { id: "rest", name: "routineRunners · watches · capabilities…", text: "Opcionais: rotinas dirigidas por código, alertas por evento, a lista do que ele sabe fazer pro dono." },
+        ] as Piece[],
+        bodyPieces: [
+          { id: "loop", name: "loop do turno", text: "Monta o prompt, chama o modelo, roda as ferramentas que ele pede, até 8 passos, e grava tudo na conversa." },
+          { id: "send", name: "send_message", text: "Como o agente responde, quantas vezes quiser num turno. Se o modelo responder em texto sem chamar, o kit entrega mesmo assim; se não disser nada, sai uma frase fixa pedindo pra repetir. O dono nunca fica no vácuo." },
+          { id: "ask", name: "ask_agent", text: "Pergunta a um colega por HTTP. O colega roda um turno inteiro com as ferramentas dele e as mensagens dele viram a resposta." },
+          { id: "cards", name: "cards", text: "O agente propõe, o dono confirma com um toque ou um sim por escrito, e um executor roda a ação. O modelo nunca roda." },
+          { id: "report", name: "show_report", text: "Gráficos e tabelas no chat, a partir de um schema. Os números têm que vir das ferramentas de dados do turno." },
+          { id: "mcp", name: "dados da loja (MCP)", text: "O agente lê a loja por servidores MCP. O id da loja é preenchido pelo kit e escondido do modelo." },
+          { id: "routines", name: "rotinas · metas · alertas", text: "Turnos agendados no relógio da loja, metas combinadas com o dono, alertas por evento." },
+          { id: "notices", name: "avisos · push", text: "Qualquer sistema pode pôr uma mensagem, com card, na conversa de um agente, e ela chega no celular." },
+          { id: "mem", name: "memória", text: "Depois de cada turno, uma tarefa extrai no máximo dois fatos; no turno seguinte, os mais próximos entram no prompt." },
+          { id: "bill", name: "cobrança", text: "Cada turno gasta uma ação do plano semanal da loja, reservada antes do modelo e devolvida se falhar." },
+          { id: "judge", name: "juiz · noite", text: "Todo turno do dono é julgado depois. Toda noite, os turnos em que ele não conseguiu viram lacunas agrupadas." },
+          { id: "evals", name: "evals · replay", text: "Turnos reais rodam de novo num sandbox sem rede e sem tokens, no CI, em todos os agentes." },
+        ] as Piece[],
+      };
+const first = t.mindPieces[0];
+---
+
+<figure class="ana" data-ana>
+  <p class="ana-title">{t.title}</p>
+  <div class="ana-grid">
+    <div class="ana-side mind">
+      <p class="ana-head">{t.mind}</p>
+      {t.mindPieces.map((p) => (
+        <button type="button" class="ana-piece" data-piece={p.id} data-text={p.text} aria-pressed={p.id === first.id ? "true" : "false"}>
+          <code>{p.name}</code>{p.req && <span class="ana-req">{t.req}</span>}
+        </button>
+      ))}
+    </div>
+    <div class="ana-side body">
+      <p class="ana-head">{t.body}</p>
+      <div class="ana-body-grid">
+        {t.bodyPieces.map((p) => (
+          <button type="button" class="ana-piece" data-piece={p.id} data-text={p.text} aria-pressed="false">
+            <code>{p.name}</code>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+  <p class="ana-out" data-out aria-live="polite"><b data-out-name>{first.name}</b> <span data-out-text>{first.text}</span></p>
+  <p class="ana-hint">{t.hint}</p>
+</figure>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll("[data-ana]:not([data-ready])").forEach((root) => {
+      root.setAttribute("data-ready", "");
+      const pieces = root.querySelectorAll("[data-piece]");
+      const name = root.querySelector("[data-out-name]");
+      const text = root.querySelector("[data-out-text]");
+      pieces.forEach((b) =>
+        b.addEventListener("click", () => {
+          pieces.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          name.textContent = b.querySelector("code").textContent;
+          text.textContent = b.dataset.text;
+        })
+      );
+    });
+  })();
+</script>
+
+<style>
+  .ana{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .ana-title{font-size:13px;font-weight:600;margin:0 0 14px}
+  .ana-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px}
+  .ana-side{padding:12px;border:1px solid var(--border);border-radius:4px;display:flex;flex-direction:column;gap:6px}
+  .ana-side.mind{background:var(--accent-soft)}
+  .ana-side.body{background:var(--surface)}
+  .ana-head{font:600 11px var(--font-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 4px}
+  .ana-body-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .ana-piece{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;padding:7px 9px;border:1px solid var(--border);background:var(--bg);border-radius:4px;cursor:pointer;color:var(--fg);font:inherit;min-width:0}
+  .ana-piece code{font:600 12px var(--font-mono);background:none;padding:0;overflow-wrap:anywhere}
+  .ana-piece[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+  .ana-piece:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .ana-req{font:600 10px var(--font-mono);color:var(--accent);white-space:nowrap}
+  .ana-out{font-size:13px;line-height:1.55;margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);min-height:3.2em}
+  .ana-out b{font-family:var(--font-mono);margin-right:4px}
+  .ana-hint{font-size:12px;color:var(--muted);font-style:italic;margin:6px 0 0}
+  @media (max-width:640px){.ana{padding:16px}.ana-grid{grid-template-columns:1fr}}
+</style>

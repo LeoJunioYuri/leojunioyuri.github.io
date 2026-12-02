@@ -1,0 +1,157 @@
+---
+/**
+ * O que o juiz automático mede. Aba 1: os 14.034 turnos marcados "não conseguiu" que a rotina
+ * noturna diagnosticou (02/11–02/12/2026), por causa. Aba 2: o Anderson por semana (% de turnos
+ * "não conseguiu" e "resolveu"). Fonte: tabelas de review dos agentes, lidas em 02/12/2026 ~12h.
+ * A semana de 02/11 não compara direito (até 05/11 o juiz não via os cards); a de 30/11 está incompleta.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+type Cause = { label: string; v: number; group: "fix" | "learn" | "no" };
+const causes = (en: boolean): Cause[] => [
+  { label: en ? "Missing tool" : "Falta ferramenta", v: 3985, group: "fix" },
+  { label: en ? "Wrong agent answered (routing)" : "Agente errado respondeu (roteamento)", v: 1260, group: "fix" },
+  { label: en ? "Missing rule" : "Falta regra", v: 763, group: "fix" },
+  { label: en ? "Delivery failed" : "Falha na entrega", v: 643, group: "fix" },
+  { label: en ? "Product gap" : "Lacuna de produto", v: 1750, group: "learn" },
+  { label: en ? "Missing knowledge" : "Falta conhecimento", v: 856, group: "learn" },
+  { label: en ? "Judge's mistake (it could)" : "Erro do juiz (ele conseguiu)", v: 2980, group: "no" },
+  { label: en ? "Correct refusal" : "Recusa certa", v: 1797, group: "no" },
+];
+const weeks = [
+  { w: "02/11", en: "Nov 2", incap: 23.9, res: 58.9, n: 6490, note: true },
+  { w: "09/11", en: "Nov 9", incap: 16.4, res: 68.9, n: 6929 },
+  { w: "16/11", en: "Nov 16", incap: 13.2, res: 74.2, n: 5084 },
+  { w: "23/11", en: "Nov 23", incap: 12.7, res: 72.9, n: 5835 },
+  { w: "30/11", en: "Nov 30", incap: 10.8, res: 75.4, n: 1972, partial: true },
+];
+const en = lang === "en";
+const t = en
+  ? {
+      title: "What the judge measures",
+      tabCauses: "Why \"couldn't\" (all agents)",
+      tabAnderson: "Anderson, week by week",
+      causesHead: "14,034 turns judged \"couldn't\", diagnosed by the nightly routine, Nov 2 – Dec 2",
+      groups: { fix: "Fix in the agent", learn: "Product learning", no: "Not the agent's failure" },
+      causesNote: "34% of the \"couldn't\" were not a failure: the judge got it wrong (21%) or refusing was right (13%). And 41% of all of them were about another agent's subject.",
+      andHead: "Anderson: % of owner turns per week",
+      incap: "couldn't",
+      res: "resolved",
+      turns: "turns",
+      andNote: "The Nov 2 week is not a fair start: until Nov 5 the judge did not see the cards. The Nov 30 week has only 3 days.",
+      fmt: "en-US",
+    }
+  : {
+      title: "O que o juiz mede",
+      tabCauses: "Por que \"não conseguiu\" (todos os agentes)",
+      tabAnderson: "Anderson, semana a semana",
+      causesHead: "14.034 turnos julgados \"não conseguiu\", diagnosticados pela rotina noturna, 02/11 a 02/12",
+      groups: { fix: "Consertar no agente", learn: "Aprendizado de produto", no: "Não é falha do agente" },
+      causesNote: "34% dos \"não conseguiu\" não eram falha: o juiz errou (21%) ou recusar era o certo (13%). E 41% de todos eram assunto de outro agente.",
+      andHead: "Anderson: % dos turnos do dono por semana",
+      incap: "não conseguiu",
+      res: "resolveu",
+      turns: "turnos",
+      andNote: "A semana de 02/11 não é um bom ponto de partida: até 05/11 o juiz não via os cards. A semana de 30/11 tem só 3 dias.",
+      fmt: "pt-BR",
+    };
+const nf = new Intl.NumberFormat(t.fmt);
+const pf = new Intl.NumberFormat(t.fmt, { maximumFractionDigits: 1 });
+const list = causes(en);
+const max = 4000;
+const groupOrder: Cause["group"][] = ["fix", "learn", "no"];
+---
+
+<figure class="rdj" data-rdj>
+  <p class="rdj-title">{t.title}</p>
+  <div class="rdj-tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="causes">{t.tabCauses}</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="anderson">{t.tabAnderson}</button>
+  </div>
+
+  <div data-panel="causes">
+    <p class="rdj-head">{t.causesHead}</p>
+    {groupOrder.map((g) => (
+      <div class={`rdj-group g-${g}`}>
+        <p class="rdj-glabel">{t.groups[g]}</p>
+        {list.filter((c) => c.group === g).map((c) => (
+          <div class="rdj-row">
+            <span class="rdj-label">{c.label}</span>
+            <span class="rdj-bar"><span style={`width:${((c.v / max) * 100).toFixed(1)}%`}></span></span>
+            <span class="rdj-v">{nf.format(c.v)}</span>
+          </div>
+        ))}
+      </div>
+    ))}
+    <p class="rdj-note">{t.causesNote}</p>
+  </div>
+
+  <div data-panel="anderson" hidden>
+    <p class="rdj-head">{t.andHead}</p>
+    <div class="rdj-legend"><span><i class="sw incap"></i>{t.incap}</span><span><i class="sw res"></i>{t.res}</span></div>
+    <div class="rdj-weeks">
+      {weeks.map((w) => (
+        <div class={`rdj-week ${w.partial ? "partial" : ""}`}>
+          <div class="rdj-pair">
+            <span class="rdj-col incap" style={`height:${w.incap}%`}><b>{pf.format(w.incap)}</b></span>
+            <span class="rdj-col res" style={`height:${w.res}%`}><b>{pf.format(w.res)}</b></span>
+          </div>
+          <span class="rdj-wlabel">{en ? w.en : w.w}{w.note || w.partial ? "*" : ""}</span>
+          <span class="rdj-n">{nf.format(w.n)} {t.turns}</span>
+        </div>
+      ))}
+    </div>
+    <p class="rdj-note">* {t.andNote}</p>
+  </div>
+</figure>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll("[data-rdj]:not([data-ready])").forEach((root) => {
+      root.setAttribute("data-ready", "");
+      const tabs = root.querySelectorAll("[data-tab]");
+      tabs.forEach((b) =>
+        b.addEventListener("click", () => {
+          tabs.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+          root.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
+        })
+      );
+    });
+  })();
+</script>
+
+<style>
+  .rdj{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .rdj-title{font-size:13px;font-weight:600;margin:0 0 12px}
+  .rdj-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .rdj-tabs button{font:600 12px var(--font-sans);padding:7px 12px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer}
+  .rdj-tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .rdj-tabs button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .rdj-head{font-size:12px;color:var(--muted);margin:0 0 12px}
+  .rdj-group{margin-bottom:12px}
+  .rdj-glabel{font:600 11px var(--font-mono);text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px;color:var(--muted)}
+  .rdj-row{display:grid;grid-template-columns:minmax(0,240px) 1fr 60px;gap:12px;align-items:center;margin-bottom:6px}
+  .rdj-label{font-size:13px}
+  .rdj-bar{height:18px;background:var(--surface);border:1px solid var(--border);border-radius:2px;position:relative;overflow:hidden}
+  .rdj-bar span{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+  .g-learn .rdj-bar span{background:var(--fg);opacity:.55}
+  .g-no .rdj-bar span{background:repeating-linear-gradient(45deg,var(--muted) 0 4px,transparent 4px 8px);opacity:.7}
+  .rdj-v{font:600 13px var(--font-mono);text-align:right}
+  .rdj-note{font-size:13px;line-height:1.5;margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft)}
+  .rdj-legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:10px}
+  .rdj-legend .sw{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+  .sw.incap,.rdj-col.incap{background:var(--fg)}
+  .sw.res,.rdj-col.res{background:var(--accent)}
+  .rdj-weeks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .rdj-week{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .rdj-pair{height:170px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid var(--border);padding-top:18px}
+  .rdj-col{width:34%;position:relative;border-radius:2px 2px 0 0}
+  .rdj-col b{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font:600 10px var(--font-mono);color:var(--fg);white-space:nowrap}
+  .rdj-week.partial .rdj-col{opacity:.5}
+  .rdj-wlabel{font:600 11px var(--font-mono)}
+  .rdj-n{font-size:11px;color:var(--muted)}
+  @media (max-width:640px){.rdj{padding:16px}.rdj-row{grid-template-columns:1fr 52px;grid-template-areas:"l v" "b b"}.rdj-label{grid-area:l}.rdj-v{grid-area:v}.rdj-bar{grid-area:b}.rdj-weeks{gap:4px}.rdj-col b{font-size:9px}}
+</style>

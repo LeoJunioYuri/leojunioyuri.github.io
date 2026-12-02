@@ -1,0 +1,101 @@
+---
+/**
+ * Antes do kit: as versões da Brenda (atendente de WhatsApp) desenhadas pelo Dani no quadro
+ * "Agents" do Miro, de jul/2023 a out/2025. Cada versão é um pipeline inteiro, escrito de novo.
+ * Fonte: quadro "Agents" do Miro (dono: Daniel Frageri), datas de criação de cada frame, lido em 02/12/2026.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+type Version = { id: string; when: string; name: string; steps: string[]; note: string };
+const en = lang === "en";
+const t = en
+  ? {
+      title: "Before the kit: every version of Brenda was a new pipeline",
+      hint: "Click a version.",
+      versions: [
+        { id: "v01", when: "Jul 2023", name: "v0.1 · one big prompt", steps: ["Message", "General classifier", "One prompt per subject", "Personality", "Reply"], note: "A classifier picks the subject (order, menu, delivery, feedback, talk to a human...) and a prompt per subject writes the answer." },
+        { id: "4k", when: "Sep 2023", name: "The 4k-token wall", steps: ["Message", "Classify by the last message", "Lost the order context"], note: "A big menu took 3,200 tokens with just products and prices, before add-ons, and the model's window was 4,000. And since the classifier only read the last message, a customer sending their address mid-order became a \"delivery question\"." },
+        { id: "v20", when: "Nov 2023", name: "2.0 · search, not stuff", steps: ["Message", "Embedding", "8 closest store facts", "Reply prompt", "Reply"], note: "Instead of putting the whole store in the prompt, turn each store fact into a vector and fetch only the 8 most similar to the message." },
+        { id: "v30", when: "Nov 2023", name: "3.0 · an agent that plans", steps: ["Message", "Initial thinking", "Planning", "Functions (code)", "Process reply", "Format reply", "Reply"], note: "A fine-tuned model picks which functions to run: call the manager, order status, delivery area and fees, unsubscribe from campaigns. Code runs them." },
+        { id: "soul", when: "Nov 2023", name: "Soul · thinking and feeling", steps: ["Message", "Initial thinking", "Feeling", "Planning", "Functions", "Final thinking", "Reply"], note: "The same board tries a version with a \"feeling\" step and a final reflection, plus the functions for taking an order in the chat: add to bag, swap, remove, address, payment, confirm." },
+        { id: "v31", when: "Jan 2024", name: "3.1 · one model per step", steps: ["Message", "Search + base facts", "Planning (big model)", "Functions", "Specific facts (small model)", "Format (fine-tuned)", "Reply"], note: "Each step gets the cheapest model that does it well. The big model only plans." },
+        { id: "out25", when: "Oct 2025", name: "Pre, generate, post", steps: ["Message", "Validate context", "Generate (search, tools, agent)", "Post-process (audio, links)", "Reply"], note: "Validate store, customer, conversation and last order; generate with search and tools; then fix the format: turn text into audio, fix the menu link." },
+      ] as Version[],
+      kit: "Every version rewrote the whole path, and it was all for one agent. The next agent would have to write it again. The kit (Oct 2026) is the moment that path stopped belonging to an agent.",
+    }
+  : {
+      title: "Antes do kit: cada versão da Brenda era um pipeline novo",
+      hint: "Clique numa versão.",
+      versions: [
+        { id: "v01", when: "jul/2023", name: "v0.1 · um prompt grande", steps: ["Mensagem", "Classificador geral", "Um prompt por assunto", "Personalidade", "Resposta"], note: "Um classificador escolhe o assunto (pedido, cardápio, entrega, feedback, falar com humano...) e um prompt de cada assunto escreve a resposta." },
+        { id: "4k", when: "set/2023", name: "A parede dos 4 mil tokens", steps: ["Mensagem", "Classifica pela última mensagem", "Perde o contexto do pedido"], note: "Um cardápio grande dava 3.200 tokens só com produtos e preços, sem os adicionais, e a janela do modelo era de 4 mil. E como o classificador lia só a última mensagem, o cliente que mandava o endereço no meio do pedido virava uma \"dúvida de entrega\"." },
+        { id: "v20", when: "nov/2023", name: "2.0 · buscar em vez de enfiar", steps: ["Mensagem", "Embedding", "8 fatos da loja mais parecidos", "Prompt de resposta", "Resposta"], note: "Em vez de pôr a loja inteira no prompt, cada informação da loja vira um vetor e só as 8 mais parecidas com a mensagem entram." },
+        { id: "v30", when: "nov/2023", name: "3.0 · um agente que planeja", steps: ["Mensagem", "Pensamento inicial", "Planejamento", "Funções (código)", "Processa resposta", "Formata resposta", "Resposta"], note: "Um modelo ajustado escolhe quais funções rodar: chamar o gerente, status do pedido, área e taxa de entrega, sair dos disparos. O código roda." },
+        { id: "soul", when: "nov/2023", name: "Soul · pensar e sentir", steps: ["Mensagem", "Pensamento inicial", "Sentimento", "Planejamento", "Funções", "Pensamento final", "Resposta"], note: "O mesmo quadro testa uma versão com uma etapa de \"sentimento\" e uma reflexão no fim, e as funções do pedido pela conversa: pôr na sacola, trocar, tirar, endereço, pagamento, confirmar." },
+        { id: "v31", when: "jan/2024", name: "3.1 · um modelo por etapa", steps: ["Mensagem", "Busca + informação base", "Planejamento (modelo grande)", "Funções", "Informação específica (modelo pequeno)", "Formata (modelo ajustado)", "Resposta"], note: "Cada etapa ganha o modelo mais barato que faz bem aquilo. O modelo grande só planeja." },
+        { id: "out25", when: "out/2025", name: "Pré, gerar, pós", steps: ["Mensagem", "Valida o contexto", "Gera (busca, ferramentas, agente)", "Pós-processa (áudio, links)", "Resposta"], note: "Valida loja, cliente, conversa e último pedido; gera com busca e ferramentas; depois acerta o formato: vira áudio, corrige o link do cardápio." },
+      ] as Version[],
+      kit: "Cada versão reescrevia o caminho inteiro, e tudo era de um agente só. O próximo agente teria que escrever de novo. O kit (out/2026) é o momento em que esse caminho deixou de ser de um agente.",
+    };
+const first = "v30";
+---
+
+<figure class="adk" data-adk>
+  <p class="adk-title">{t.title}</p>
+  <p class="adk-hint">{t.hint}</p>
+  <div class="adk-tabs" role="tablist">
+    {t.versions.map((v) => (
+      <button type="button" role="tab" aria-selected={v.id === first ? "true" : "false"} data-v={v.id}>
+        <span class="adk-when">{v.when}</span>
+        <span class="adk-name">{v.name}</span>
+      </button>
+    ))}
+  </div>
+  {t.versions.map((v) => (
+    <div class="adk-panel" data-panel={v.id} hidden={v.id !== first}>
+      <ol class="adk-flow">
+        {v.steps.map((s) => <li>{s}</li>)}
+      </ol>
+      <p class="adk-note">{v.note}</p>
+    </div>
+  ))}
+  <p class="adk-kit">{t.kit}</p>
+</figure>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll("[data-adk]:not([data-ready])").forEach((root) => {
+      root.setAttribute("data-ready", "");
+      const tabs = root.querySelectorAll("[data-v]");
+      tabs.forEach((b) =>
+        b.addEventListener("click", () => {
+          tabs.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+          root.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.v));
+        })
+      );
+    });
+  })();
+</script>
+
+<style>
+  .adk{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .adk-title{font-size:13px;font-weight:600;margin:0 0 4px}
+  .adk-hint{font-size:12px;color:var(--muted);font-style:italic;margin:0 0 12px}
+  .adk-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:14px}
+  .adk-tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer;font:inherit}
+  .adk-tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .adk-tabs button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .adk-when{font:600 11px var(--font-mono);color:var(--muted)}
+  .adk-name{font-size:12px;font-weight:600;line-height:1.3}
+  .adk-flow{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
+  .adk-flow li{position:relative;font:600 12px var(--font-mono);padding:6px 9px;border:1px solid var(--border);background:var(--surface);border-radius:4px}
+  .adk-flow li:not(:last-child){margin-right:24px}
+  .adk-flow li:not(:last-child)::after{content:"→";position:absolute;right:-19px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:400}
+  .adk-flow li:first-child,.adk-flow li:last-child{border-color:var(--accent)}
+  .adk-note{font-size:13px;line-height:1.55;margin:12px 0 0}
+  .adk-kit{font-size:13px;line-height:1.5;margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft)}
+  @media (max-width:640px){.adk{padding:16px}.adk-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>

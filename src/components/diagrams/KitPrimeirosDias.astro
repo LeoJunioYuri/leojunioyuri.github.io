@@ -1,0 +1,113 @@
+---
+/**
+ * Os primeiros dias do Agent Kit: do kickoff da guilda (30/09) ao lançamento (02/11).
+ * Barras = PRs do Dani no dia (git do brendi-verse, data do commit na main, horário de SP);
+ * pontos = agentes rodando no kit no fim do dia. Clicar num dia abre o que entrou nele.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+type Day = { id: string; label: string; prs?: number; agents: number; title: string; items: string[] };
+const t =
+  lang === "en"
+    ? {
+        title: "The kit's first days: Dani's PRs per day and agents running on the kit",
+        prs: "Dani's PRs that day",
+        agents: "agents on the kit",
+        hint: "Click a day.",
+        days: [
+          { id: "0930", label: "Sep 30", agents: 0, title: "The agents guild's kickoff", items: ["Decision: the agents that talk to the owner (B2B) live in the monorepo.", "Every agent should arrive in production with evaluation and observability."] },
+          { id: "1006", label: "Oct 6", agents: 0, title: "A page of definitions", items: ["Body and mind, a measurable final goal, tools every agent has vs. tools of its own.", "Two permission levels: autonomous and supervised. Routines (scheduled) and obligations (reactive).", "Name files after the function, never the persona."] },
+          { id: "1010", label: "Oct 10", prs: 6, agents: 1, title: "PR #442: the runtime is born", items: ["The turn loop and the two tools every agent gets: send_message and ask_agent.", "Gabriel (menu) becomes the first agent on it."] },
+          { id: "1011", label: "Oct 11", prs: 26, agents: 2, title: "Rosi, cards, reports, push", items: ["Rosi (operations) is born already on the kit.", "Action cards the owner confirms; charts and tables in the chat; the agent's progress on screen.", "Push notifications with the agent's face; conversations between agents visible to the owner; routines."] },
+          { id: "1012", label: "Oct 12", prs: 30, agents: 2, title: "Goals, data, naming rule", items: ["Every agent must declare its goals.", "Store data through MCP servers, split by who owns each data set.", "Routines on the store's own clock (8 a.m. in Manaus is 8 a.m. in Manaus)."] },
+          { id: "1013", label: "Oct 13", prs: 6, agents: 3, title: "Watches, and Anderson comes in", items: ["Alerts triggered by events, not by a clock.", "Anderson (paid traffic) moves to the kit, behind a flag."] },
+          { id: "1014", label: "Oct 14", prs: 2, agents: 9, title: "Six agents in one day", items: ["Fred, Brenda, Marta, Melissa, Hugo and Kleber run on the kit.", "The repo's rule: a capability every agent gets is built once, in the kit."] },
+          { id: "1102", label: "Nov 2", agents: 10, title: "Launch", items: ["Agents open to 10% of the stores, with Fred's weekly alignment.", "Every owner turn now goes to an automatic judge."] },
+        ] as Day[],
+      }
+    : {
+        title: "Os primeiros dias do kit: PRs do Dani por dia e agentes rodando no kit",
+        prs: "PRs do Dani no dia",
+        agents: "agentes no kit",
+        hint: "Clique num dia.",
+        days: [
+          { id: "0930", label: "30/09", agents: 0, title: "Kickoff da guilda de agentes", items: ["Decisão: os agentes que falam com o dono (B2B) moram no monorepo.", "Todo agente deve chegar em produção com avaliação e observabilidade."] },
+          { id: "1006", label: "06/10", agents: 0, title: "Uma página de definições", items: ["Corpo e mente, um objetivo final medível, ferramentas de todos × ferramentas próprias.", "Dois níveis de permissão: autônomo e supervisionado. Rotinas (agendadas) e obrigações (reativas).", "Arquivos com o nome da função, nunca da persona."] },
+          { id: "1010", label: "10/10", prs: 6, agents: 1, title: "PR #442: nasce o runtime", items: ["O loop do turno e as duas ferramentas que todo agente ganha: send_message e ask_agent.", "O Gabriel (cardápio) vira o primeiro agente em cima dele."] },
+          { id: "1011", label: "11/10", prs: 26, agents: 2, title: "Rosi, cards, relatórios, push", items: ["A Rosi (operações) já nasce no kit.", "Cards de ação que o dono confirma; gráficos e tabelas no chat; o progresso do agente na tela.", "Push com a cara do agente; conversas entre agentes visíveis pro dono; rotinas."] },
+          { id: "1012", label: "12/10", prs: 30, agents: 2, title: "Objetivos, dados, regra de nomes", items: ["Todo agente é obrigado a declarar seus objetivos.", "Dados da loja por servidores MCP, fatiados por quem é dono de cada dado.", "Rotinas no relógio da loja (8h em Manaus é 8h em Manaus)."] },
+          { id: "1013", label: "13/10", prs: 6, agents: 3, title: "Alertas, e entra o Anderson", items: ["Alertas disparados por evento, não por relógio.", "O Anderson (tráfego pago) migra pro kit, atrás de uma flag."] },
+          { id: "1014", label: "14/10", prs: 2, agents: 9, title: "Seis agentes num dia", items: ["Fred, Brenda, Marta, Melissa, Hugo e Kleber rodam no kit.", "A regra do repo: capacidade de todos os agentes se constrói uma vez, no kit."] },
+          { id: "1102", label: "02/11", agents: 10, title: "Lançamento", items: ["Agentes abertos pra 10% das lojas, com o alinhamento semanal do Fred.", "Todo turno do dono passa a ir pra um juiz automático."] },
+        ] as Day[],
+      };
+const maxPrs = 30;
+---
+
+<figure class="kpd" data-kpd>
+  <p class="kpd-title">{t.title}</p>
+  <div class="kpd-legend">
+    <span><i class="sw bar"></i>{t.prs}</span>
+    <span><i class="sw dot"></i>{t.agents}</span>
+    <span class="kpd-hint">{t.hint}</span>
+  </div>
+  <div class="kpd-days" role="tablist">
+    {t.days.map((d, i) => (
+      <button type="button" role="tab" class="kpd-day" aria-selected={d.id === "1011" ? "true" : "false"} data-day={d.id}>
+        <span class="kpd-col">
+          {d.agents > 0 && <span class="kpd-agents" style={`bottom:${(d.agents / 10) * 82}%`}>{d.agents}</span>}
+          {d.prs ? <span class="kpd-bar" style={`height:${((d.prs / maxPrs) * 82).toFixed(0)}%`}><b>{d.prs}</b></span> : <span class="kpd-bar empty"></span>}
+        </span>
+        <span class="kpd-label">{d.label}</span>
+      </button>
+    ))}
+  </div>
+  {t.days.map((d) => (
+    <div class="kpd-panel" data-panel={d.id} hidden={d.id !== "1011"}>
+      <p class="kpd-ptitle">{d.label} · {d.title}</p>
+      <ul>{d.items.map((x) => <li>{x}</li>)}</ul>
+    </div>
+  ))}
+</figure>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll("[data-kpd]:not([data-ready])").forEach((root) => {
+      root.setAttribute("data-ready", "");
+      const tabs = root.querySelectorAll("[data-day]");
+      tabs.forEach((b) =>
+        b.addEventListener("click", () => {
+          tabs.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+          root.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.day));
+        })
+      );
+    });
+  })();
+</script>
+
+<style>
+  .kpd{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .kpd-title{font-size:13px;font-weight:600;margin:0 0 8px}
+  .kpd-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-bottom:12px;align-items:center}
+  .kpd-legend .sw{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+  .kpd-legend .sw.bar{background:var(--accent)}
+  .kpd-legend .sw.dot{border-radius:50%;border:2px solid var(--fg);width:8px;height:8px}
+  .kpd-hint{margin-left:auto;font-style:italic}
+  .kpd-days{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+  .kpd-day{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px 4px;border:1px solid var(--border);background:var(--surface);border-radius:4px;cursor:pointer;color:var(--fg);font:inherit}
+  .kpd-day[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .kpd-day:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .kpd-col{position:relative;height:120px;display:flex;align-items:flex-end;justify-content:center}
+  .kpd-bar{width:60%;background:var(--accent);border-radius:2px 2px 0 0;position:relative;min-height:2px}
+  .kpd-bar.empty{background:transparent;border-bottom:1px dashed var(--border)}
+  .kpd-bar b{position:absolute;top:-17px;left:0;right:0;text-align:center;font:600 11px var(--font-mono);color:var(--fg)}
+  .kpd-agents{position:absolute;left:50%;transform:translate(-50%,50%);width:20px;height:20px;border-radius:50%;border:2px solid var(--fg);background:var(--bg);font:700 10px/16px var(--font-mono);text-align:center;z-index:1}
+  .kpd-label{font:600 11px var(--font-mono);text-align:center}
+  .kpd-panel{margin-top:14px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--accent-soft)}
+  .kpd-ptitle{font-size:13px;font-weight:600;margin:0 0 6px}
+  .kpd-panel ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55}
+  @media (max-width:640px){.kpd{padding:16px}.kpd-days{grid-template-columns:repeat(4,minmax(0,1fr))}.kpd-col{height:90px}.kpd-hint{margin-left:0;width:100%}}
+</style>

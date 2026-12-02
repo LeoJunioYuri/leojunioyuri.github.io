@@ -1,0 +1,322 @@
+---
+title: "Além do anúncio: como estamos ampliando as estratégias de aquisição para os restaurantes da Brendi"
+description: "Anúncio pago é só uma das portas. O que construímos em 2026 para trazer cliente novo para os restaurantes da Brendi sem pagar por clique: Google Meu Negócio, o Kleber no Instagram, a Raspadinha na sacola do iFood e o Indique e Ganhe. Com os números de cada um e o que ainda não dá para provar."
+date: 2026-12-02
+lang: "pt"
+category: "growth"
+draft: false
+tags: ["Growth", "Aquisição", "Google Meu Negócio", "Agentes de IA", "Medição", "Restaurantes"]
+translationOf: "en/beyond-ads"
+---
+
+import PortasDeEntrada from "@/components/diagrams/PortasDeEntrada.astro";
+import BarrasSimples from "@/components/charts/BarrasSimples.astro";
+import GoogleTesteFalso from "@/components/diagrams/GoogleTesteFalso.astro";
+import FunilRaspadinha from "@/components/charts/FunilRaspadinha.astro";
+
+No [post anterior](/writing/growth-engineer-e-engenheiro-de-teste) contei como o
+tráfego pago da Brendi saiu de ~1.400 para ~2.800 lojas vendendo por semana em
+três meses. Anúncio funciona, mas é uma porta só. O cliente de um restaurante
+também chega procurando no Google, vendo um post no Instagram, recebendo um
+pedido do iFood ou ouvindo de um amigo.
+
+Este post é sobre as outras portas que abrimos em 2026, quanto cada uma já
+trouxe e o que ainda não conseguimos provar. Boa parte delas foi construída pelo
+**Rogério Soares**, que trabalha comigo no time de aquisição. O Kleber, a
+Raspadinha, o Junior e o Gestor iFood são dele. No fim tem uma seção só de créditos.
+
+## Por que ir além do anúncio
+
+Três motivos.
+
+**O cliente já conhece a loja.** Uma pesquisa da Owner.com com consumidores
+americanos achou que [42% usam apps de entrega principalmente para pedir de novo
+de restaurantes que já conhecem](https://owner.com/blog/third-party-vs-direct-ordering),
+e só 11% para descobrir restaurantes novos. Se o cliente já conhece, o trabalho
+é estar no lugar certo quando ele procura e dar um motivo para pedir direto.
+
+**Cada pedido no canal próprio é um pedido sem comissão de marketplace.** O
+cardápio da loja na Brendi é dela. O mesmo cliente, pedindo por ali em vez do
+iFood, deixa mais dinheiro no restaurante.
+
+**Time pequeno, muitas lojas.** Em outubro decidimos parar de fazer feature
+nova até dezembro e focar em trazer lojas com perfil de dar resultado e em
+melhorar o que já existia. As ferramentas deste post entraram no mesmo pacote
+do tráfego pago (R$ 60 por semana), sem custo a mais para a loja.
+
+Em novembro mudamos também a meta do Anderson, nosso agente de tráfego pago:
+deixou de ser "vender pelo anúncio" e passou a ser **cliente novo no canal
+próprio**. A origem (anúncio, Google, Instagram, Raspadinha) só explica o que
+ajudou.
+
+São duas camadas. Na de cima, o cliente final chegando ao cardápio da loja. Na
+de baixo, a loja chegando às ferramentas da Brendi.
+
+<PortasDeEntrada lang="pt" />
+
+## Google Meu Negócio: estar em dia onde o cliente procura
+
+Antes de pedir, muita gente procura o restaurante no Google: horário, se está
+aberto, nota, cardápio, telefone. O perfil do Google (Google Meu Negócio) é
+essa ficha. O próprio Google diz que um perfil completo deixa o cliente
+[2,7 vezes mais propenso a achar a empresa confiável e 70% mais propenso a
+visitar](https://support.google.com/business/answer/10515606?hl=en).
+
+O problema é que quase nenhum dono de restaurante mantém essa ficha em dia. O
+horário muda e o Google continua com o antigo. Avaliação fica sem resposta.
+
+Com o que construímos, o dono autoriza o Google uma vez e a Brendi passa a
+gerenciar o perfil junto com ele:
+
+- **Horários, cardápio, logo e capa** vêm da Brendi, que vira o único lugar de
+  edição.
+- **O botão de pedido** aponta para o cardápio da loja na Brendi, sem comissão,
+  com uma etiqueta para sabermos quais pedidos vieram dali.
+- **Avaliações de 4 e 5 estrelas** recebem resposta automática. As de 1 a 3
+  viram um rascunho para o dono aprovar e um aviso para ele ficar sabendo.
+
+Lançamos para toda a base em 21 de outubro. Antes disso, foram dois meses com
+poucas lojas piloto, esperando a aprovação do Google para usar as APIs.
+
+### O que já aconteceu
+
+Em seis semanas, **cerca de 1.300 lojas conectaram o perfil**. A Brendi
+responde **perto de 2 mil avaliações por semana**, em cerca de 500 lojas. Quase
+todas são de 4 ou 5 estrelas. As de nota baixa, de 15 a 40 por semana, vão para
+o dono.
+
+E os pedidos que chegam pelo botão do perfil cresceram assim:
+
+<BarrasSimples
+  lang="pt"
+  title="Pedidos que chegaram pelo link do perfil do Google, por semana"
+  bars={[
+    { label: "19/10", value: 330, note: "semana do lançamento (21/10)" },
+    { label: "26/10", value: 650 },
+    { label: "02/11", value: 970 },
+    { label: "09/11", value: 900 },
+    { label: "16/11", value: 1170 },
+    { label: "23/11", value: 1190, note: "cerca de 470 lojas com pelo menos um pedido pelo Google" },
+  ]}
+  caption="Pedidos entregues com a etiqueta do perfil do Google, de segunda a domingo. Arredondados. Antes do lançamento, eram de 10 a 25 por semana, nas lojas piloto."
+/>
+
+Nem tudo foi liso. Perto de 470 lojas autorizaram o Google mas não escolheram
+qual perfil conectar, e cerca de 80 ficaram esperando o Google aceitar a Brendi
+como gerente. Também aprendemos na marra que o horário principal do perfil não
+pode ser o horário de pedidos: uma padaria apareceu "Fechada" no Google no
+horário em que o balcão estava aberto.
+
+### Quanto disso é venda a mais?
+
+O que o Google já entrega dá para ver: cerca de mil pedidos por semana pelo
+botão do perfil, e pouco mais da metade deles (56%) é de cliente que nunca
+tinha comprado naquela loja. Fora isso, avaliação respondida e horário certo
+onde o cliente procura.
+
+A pergunta seguinte é mais difícil: quantos desses pedidos são **a mais**? O
+cliente que clicou no botão do perfil talvez pedisse de qualquer jeito, por
+outro link.
+
+Para responder, comparamos dois grupos:
+
+- **567 lojas que conectaram o Google** nas duas primeiras semanas;
+- **776 lojas parecidas que nunca conectaram**: também anunciavam antes e
+  depois, no mesmo período.
+
+E olhamos o crescimento dos pedidos no canal próprio de cada grupo, 4 semanas
+antes contra 4 semanas depois do lançamento. Isso tem nome: diferença em
+diferenças. Se as lojas que conectaram crescessem mais que as parecidas, a
+diferença seria o efeito do Google. O
+[livro do Matheus Facure](https://matheusfacure.github.io/python-causality-handbook/13-Difference-in-Differences.html)
+explica bem, com um exemplo de outdoor em Porto Alegre.
+
+Só que tem uma armadilha, a mesma do post anterior: quem conecta o Google
+primeiro talvez seja justamente a loja mais engajada, que já crescia mais. Para
+checar, fizemos um **teste falso**: a mesma conta nos dois meses *antes* do
+lançamento, quando ninguém tinha o Google. Se aparecer diferença ali, ela não
+pode ser do Google.
+
+<GoogleTesteFalso lang="pt" />
+
+Depois do lançamento, as lojas que conectaram cresceram cerca de 2,5% a mais
+que as parecidas. Antes do lançamento, a diferença já era parecida (2,8%):
+essas lojas já vinham crescendo um pouco mais rápido. Ou seja: **4 semanas
+ainda é cedo para separar o efeito do Google do crescimento normal das
+lojas.**
+
+Faz sentido. Os pedidos pelo perfil são cerca de 1 por loja por semana, perto
+de 1,5% dos pedidos no canal próprio dessas lojas. Um ganho desse tamanho some
+no sobe e desce normal das vendas em poucas semanas.
+
+O canal já traz cliente novo. Com 12 semanas, e com os números de buscas e
+cliques que o próprio Google mostra sobre o perfil, vamos saber quanto disso é
+venda a mais.
+
+## Kleber: o social media que posta pela loja
+
+O Kleber é obra do Rogério. Ele lançou em 14 de agosto, e em três dias estava
+liberado para todas as lojas do tráfego pago.
+
+A ideia veio de uma observação simples dele: a maioria dos lojistas não posta
+porque não tem tempo, não tem foto boa e não sabe o que escrever. O Kleber é
+um agente de IA que faz esse trabalho. Toda semana ele monta um plano, cria
+posts a partir da foto real dos pratos da loja e manda para o dono aprovar. Só
+publica no Instagram depois do "sim". Também responde comentários sozinho.
+
+Em novembro ganhou carrossel, Story na hora, posts no perfil do Google e aviso
+ao dono quando chega avaliação baixa.
+
+<BarrasSimples
+  lang="pt"
+  title="Posts que o Kleber publicou no Instagram das lojas, por mês"
+  bars={[
+    { label: "ago", value: 4400, note: "cerca de 900 lojas (lançado em 14/08)" },
+    { label: "set", value: 4800, note: "cerca de 860 lojas" },
+    { label: "out", value: 7700, note: "cerca de 1.350 lojas" },
+    { label: "nov", value: 17400, note: "cerca de 2.400 lojas" },
+  ]}
+  caption="Posts publicados de fato no Instagram, contados pelo mês em que foram criados. Arredondados."
+/>
+
+Um dado que mostra onde está o trabalho: dos posts que o Kleber criou em
+novembro, **4 em cada 10 expiraram porque o dono não respondeu a tempo**. Só 2
+em cada 10 foram recusados. O gargalo não é a qualidade do post, é a atenção do
+dono. Por isso existe a opção de aprovar tudo automaticamente.
+
+O que **não** medimos ainda: quantos pedidos os posts do Kleber trazem. O link
+da bio do Instagram é a maior fonte de pedidos com etiqueta da Brendi, mas ele
+existia antes do Kleber. Em 1º de dezembro o Rogério colocou no gestor de
+pedidos a marca "via Instagram" no primeiro pedido de cada cliente, e com isso
+dá para começar a separar.
+
+## Raspadinha: do marketplace para o canal próprio
+
+Também do Rogério. O pedido que a loja entrega pelo iFood ou pela 99 sai com um
+papel com QR code. O cliente raspa no celular e, se ganhar, o prêmio vale num
+pedido pelo cardápio da loja na Brendi. Nas palavras dele, quando lançou: é
+assim que a gente traz o cliente do marketplace para o canal próprio.
+
+Começou aos poucos em 3 de setembro e, em 22 de setembro, foi liberada para
+todas as lojas do tráfego pago. No fim de novembro, abriu para todas as lojas
+da Brendi. Hoje são cerca de 1.500 lojas com a Raspadinha ligada.
+
+<FunilRaspadinha lang="pt" />
+
+O funil afunila forte no fim: de cada 100 bilhetes, perto de 2 viram compra no
+cardápio próprio. Mas cada um desses é exatamente o cliente que queríamos: **53%
+das compras foram a primeira daquele cliente no canal da loja**. Em novembro,
+foram perto de 200 compras pela Raspadinha por semana.
+
+Duas ressalvas honestas. Não temos grupo de controle, então não sei quantos
+desses clientes achariam o cardápio de qualquer jeito. E o prêmio tem custo para
+a loja. A próxima pergunta é se esse cliente volta a pedir no canal próprio sem
+prêmio.
+
+## Indique e Ganhe: uma loja traz a outra
+
+Este é meu, de maio. É a camada de baixo do desenho: não traz cliente para o
+restaurante, traz restaurante para o tráfego pago. Uma loja que já usa indica
+outra com um cupom; as duas ganham semanas de anúncio por conta da Brendi, e a
+que indica sobe de nível conforme indica mais.
+
+<BarrasSimples
+  lang="pt"
+  title="Lojas que entraram no tráfego pago por indicação, por mês (2026)"
+  bars={[
+    { label: "mai", value: 2, note: "lançado em 18/05" },
+    { label: "jun", value: 7 },
+    { label: "jul", value: 12 },
+    { label: "ago", value: 34 },
+    { label: "set", value: 25 },
+    { label: "out", value: 77 },
+    { label: "nov", value: 87, note: "cerca de 35 lojas diferentes indicaram" },
+  ]}
+  caption="Lojas indicadas que usaram o cupom no cadastro. Dezembro fica de fora porque o mês não fechou."
+/>
+
+No total, **cerca de 250 lojas entraram por indicação**, vindas de quase 100
+lojas que indicaram. **6 em cada 10 indicadas viraram receita de verdade**
+(pagaram depois das semanas grátis). Em novembro, foi mais ou menos 1 de cada
+20 lojas que entraram no tráfego pago.
+
+É um canal pequeno, mas cresce sem verba de mídia, e a loja que chega indicada
+por outra chega com confiança emprestada. Como no resto, não tem grupo de
+controle: algumas dessas lojas entrariam de qualquer jeito.
+
+## Junior: a Brendi anunciando para os próprios restaurantes
+
+O Anderson cuida dos anúncios de cada restaurante. O **Junior**, também do
+Rogério, é o gestor de tráfego da própria Brendi: roda campanhas na conta de
+anúncios da Brendi para os restaurantes clientes, mostrando as ferramentas que
+eles ainda não usam (o anúncio, o Kleber, a Raspadinha, o Gestor iFood). Quem
+clica cai numa página que explica a ferramenta e pode pedir uma conversa com o
+time.
+
+Desde 13 de agosto o Junior publica sozinho. Todo dia ele escolhe quais peças
+entram no ar, tira as que cansaram (o público já viu demais e parou de clicar) e
+coloca novas no lugar. Já passaram por ele cerca de 90 peças, de vídeos a artes
+feitas por um diretor de arte de IA para cada ferramenta.
+
+Desde agosto foram **cerca de 5.600 visitas à página** e **perto de 140 pedidos
+de conversa**. O formulário de conversa entrou em setembro e, desde então, algo
+como 3 a 5 de cada 100 visitas viram um pedido. Em novembro foram cerca de mil
+visitas e 40 pedidos.
+
+O que ainda não sabemos: quantas dessas conversas viraram uma loja usando a
+ferramenta. Hoje a visita à página não fica ligada à loja que ativou depois, então
+não dá para separar quem veio pelo Junior de quem ativaria de qualquer jeito.
+
+## Gestor iFood e popups
+
+O **Gestor iFood**, também do Rogério, analisa os pedidos e o financeiro da
+loja no iFood e sugere o que fazer, com calculadora de preço. Ele funciona como
+porta de entrada: é uma ferramenta útil que traz a loja para perto da Brendi.
+Desde o fim de novembro está aberto para todas as lojas. Ainda não medimos o
+uso.
+
+Os **popups e avisos** dentro do painel, que oferecem o tráfego pago para quem
+nunca usou ou para quem saiu, eu contei no
+[post anterior](/writing/growth-engineer-e-engenheiro-de-teste). Resumo: o
+que conta é a loja configurar e vender, não clicar, e popup sem grupo de
+controle mede atribuição, não efeito.
+
+## O que aprendi
+
+**Contar pedidos pela etiqueta é fácil. Provar efeito é outra coisa.** O
+gráfico do Google sobe bonito e, mesmo assim, o teste falso mostrou que 4
+semanas ainda é cedo para saber quanto disso é venda a mais. Toda porta nova merece essa
+pergunta antes de virar slide.
+
+**Canais pequenos somam.** Nenhuma dessas portas é do tamanho do anúncio. Mas
+o Google traz cerca de mil pedidos por semana, a Raspadinha perto de 200
+compras no canal próprio, e as indicações mais de 80 lojas por mês. São porções de
+cliente que não custam clique.
+
+**O gargalo muitas vezes é o dono, não a ferramenta.** No Kleber, 4 em cada 10
+posts expiram sem resposta. No Google, centenas de lojas param no meio da
+conexão. Facilitar o "sim" rende mais que deixar a ferramenta mais esperta.
+
+**Falta grupo de controle.** É a dívida de quase tudo aqui. A próxima porta que
+abrirmos já nasce com uma parte das lojas sorteada para ficar de fora por um
+tempo.
+
+## O que vem
+
+- Repetir a conta do Google com 12 semanas.
+- Medir se o cliente que veio pela Raspadinha volta a pedir sem prêmio.
+- Usar a marca "via Instagram" para medir o Kleber.
+- Ligar a visita da página do Junior à loja que ativou depois.
+- Juntar tudo na meta do Anderson: cliente novo no canal próprio, com a origem
+  explicando o que ajudou.
+
+## Créditos
+
+Somos um time de duas pessoas cuidando de mais de 2 mil lojas. Na semana de 21
+a 27 de novembro, o Rogério fez 231 PRs. Kleber, Raspadinha, Junior e Gestor
+iFood são dele, e foi ele quem levou o Kleber para o Google. Boa parte das portas deste
+post existe porque ele olhou para o lojista e perguntou o que faltava. Obrigado,
+Rogério.
+
+Os números deste post foram medidos em 2 de dezembro de 2026, nos dados de
+produção da Brendi, e estão arredondados.

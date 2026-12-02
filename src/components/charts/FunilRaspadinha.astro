@@ -1,0 +1,69 @@
+---
+/**
+ * Funil da Raspadinha, de 04/09 a 02/12/2026: bilhetes que saíram em pedidos de marketplace
+ * (iFood e 99) até a compra no cardápio próprio da loja. Fonte: banco da Raspadinha e pedidos
+ * entregues, consultados em 02/12/2026. Números arredondados.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+const steps = [
+  { v: 69700, l: en ? "Tickets printed in marketplace orders" : "Bilhetes impressos em pedidos de marketplace" },
+  { v: 33400, l: en ? "Scratched on the phone" : "Raspados no celular" },
+  { v: 24800, l: en ? "Won a prize" : "Ganharam prêmio" },
+  { v: 1190, l: en ? "Ordered on the store's own menu" : "Compraram no cardápio próprio da loja" },
+  { v: 630, l: en ? "…and it was their first order there" : "…e era a primeira compra deles ali" },
+];
+const t = en
+  ? {
+      title: "Scratch card: from the marketplace bag to the store's own menu (Sep 4 – Dec 2, 2026)",
+      of: "of the step above",
+      caption:
+        "Rounded. Bar lengths use a square-root scale so the last steps stay visible; read the numbers. A prize only counts once the customer orders on the store's own Brendi menu. No control group: we don't know how many of these customers would have found the store's menu anyway.",
+      fmt: "en-US",
+    }
+  : {
+      title: "Raspadinha: da sacola do marketplace ao cardápio próprio da loja (04/09 a 02/12/2026)",
+      of: "da etapa de cima",
+      caption:
+        "Números arredondados. As barras usam escala de raiz quadrada para as últimas etapas aparecerem; leia os números. O prêmio só conta quando o cliente pede no cardápio da loja na Brendi. Sem grupo de controle: não sabemos quantos desses clientes achariam o cardápio da loja de qualquer jeito.",
+      fmt: "pt-BR",
+    };
+const nf = new Intl.NumberFormat(t.fmt);
+const pf = new Intl.NumberFormat(t.fmt, { maximumFractionDigits: 1 });
+const max = steps[0].v;
+// Escala raiz quadrada: o último degrau (~1%) ainda aparece sem esconder a queda.
+const w = (v: number) => Math.max(2, Math.sqrt(v / max) * 100);
+---
+
+<figure class="fr">
+  <p class="fr-title">{t.title}</p>
+  {steps.map((s, i) => (
+    <div class="fr-row">
+      <span class="fr-l">{s.l}</span>
+      <span class="fr-track"><span class="fr-bar" style={`width:${w(s.v).toFixed(1)}%;opacity:${1 - i * 0.14}`}></span></span>
+      <span class="fr-v">
+        <b>{nf.format(s.v)}</b>
+        {i > 0 && <small>{pf.format((s.v / steps[i - 1].v) * 100)}% {t.of}</small>}
+      </span>
+    </div>
+  ))}
+  <figcaption>{t.caption}</figcaption>
+</figure>
+
+<style>
+  .fr{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .fr-title{font-size:13px;font-weight:600;margin:0 0 16px}
+  .fr-row{display:grid;grid-template-columns:minmax(0,220px) 1fr 120px;gap:12px;align-items:center;margin-bottom:10px}
+  .fr-l{font-size:13px;line-height:1.3}
+  .fr-track{height:22px;background:var(--surface);border:1px solid var(--border);border-radius:2px;position:relative;overflow:hidden}
+  .fr-bar{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+  .fr-v{text-align:right;line-height:1.2}
+  .fr-v b{font:600 14px var(--font-mono);display:block}
+  .fr-v small{font-size:11px;color:var(--muted)}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+  @media (max-width:640px){.fr{padding:16px}.fr-row{grid-template-columns:1fr 110px;grid-template-areas:"l v" "b b"}.fr-l{grid-area:l}.fr-v{grid-area:v}.fr-track{grid-area:b}}
+</style>

@@ -27,6 +27,7 @@ const t = en
         { name: "Marketplace order", what: "Scratch card in the iFood/99 bag", who: "Rogério", status: "partial" },
       ] as Door[],
       doors2: [
+        { name: "Junior", what: "Brendi's own ads, aimed at its restaurants", who: "Rogério", status: "partial" },
         { name: "Refer and earn", what: "One restaurant brings another", who: "Leo", status: "partial" },
         { name: "iFood manager", what: "Marketplace analysis that pulls the store in", who: "Rogério", status: "none" },
         { name: "Popups and notices", what: "Offers inside the dashboard", who: "Leo + Rogério", status: "partial" },
@@ -46,6 +47,7 @@ const t = en
         { name: "Pedido de marketplace", what: "Raspadinha na sacola do iFood/99", who: "Rogério", status: "partial" },
       ] as Door[],
       doors2: [
+        { name: "Junior", what: "Anúncios da própria Brendi para os restaurantes", who: "Rogério", status: "partial" },
         { name: "Indique e Ganhe", what: "Uma loja traz a outra", who: "Leo", status: "partial" },
         { name: "Gestor iFood", what: "Análise do marketplace que puxa a loja", who: "Rogério", status: "none" },
         { name: "Popups e avisos", what: "Ofertas dentro do painel", who: "Leo + Rogério", status: "partial" },
@@ -72,7 +74,7 @@ const t = en
     <small>{t.centerSub}</small>
   </div>
   <p class="pde-layer second">{t.layer2}</p>
-  <div class="pde-grid three">
+  <div class="pde-grid">
     {t.doors2.map((d) => (
       <div class="pde-door">
         <p class="pde-name">{d.name}</p>

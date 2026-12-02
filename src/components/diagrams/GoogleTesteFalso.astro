@@ -15,7 +15,7 @@ const { lang } = Astro.props;
 const en = lang === "en";
 const t = en
   ? {
-      title: "Did Google raise sales? Growth in own-channel orders, connected stores × similar stores",
+      title: "How much of it is extra sales? Growth in own-channel orders, connected stores × similar stores",
       tabs: ["After Google (real test)", "Before Google (fake test)"],
       groups: ["Connected Google (567 stores)", "Similar, never connected (776)"],
       views: [
@@ -33,11 +33,11 @@ const t = en
         },
       ],
       verdict:
-        "The same gap shows up before Google existed. The stores that connected were already growing a bit faster. What is left for Google is zero, or too small to see in 4 weeks.",
+        "A similar gap shows up before Google existed: the stores that connected were already growing a bit faster. In 4 weeks, Google's effect can't yet be told apart from that growth. We will measure again at 12 weeks.",
       fmt: "en-US",
     }
   : {
-      title: "O Google aumentou as vendas? Crescimento dos pedidos no canal próprio, lojas que conectaram × lojas parecidas",
+      title: "Quanto disso é venda a mais? Crescimento dos pedidos no canal próprio, lojas que conectaram × lojas parecidas",
       tabs: ["Depois do Google (teste de verdade)", "Antes do Google (teste falso)"],
       groups: ["Conectaram o Google (567 lojas)", "Parecidas, nunca conectaram (776)"],
       views: [
@@ -55,7 +55,7 @@ const t = en
         },
       ],
       verdict:
-        "A mesma diferença aparece antes de o Google existir. As lojas que conectaram já cresciam um pouco mais rápido. O que sobra para o Google é zero, ou pequeno demais para ver em 4 semanas.",
+        "Uma diferença parecida aparece antes de o Google existir: as lojas que conectaram já cresciam um pouco mais rápido. Em 4 semanas, ainda não dá para separar o efeito do Google desse crescimento. Vamos medir de novo com 12 semanas.",
       fmt: "pt-BR",
     };
 const pf = new Intl.NumberFormat(t.fmt, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "always" });

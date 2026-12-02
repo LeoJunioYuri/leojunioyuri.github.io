@@ -1,0 +1,160 @@
+---
+title: "From 20 seconds to 4: how we got rid of our ads API's cold start"
+description: "For three months, every new version of our ads API left restaurant owners waiting. We tried more machines, preloading, splitting the package in four. What worked was loading less, at the right time. The whole story, with what worked, what didn't, and numbers measured the same way before and after."
+date: 2026-12-02T12:00:00-03:00
+lang: "en"
+category: "engenharia"
+draft: false
+tags: ["Engineering", "Infra", "Firebase", "Cloud Run", "Performance", "Lessons"]
+translationOf: "pt/de-20-segundos-para-4"
+---
+
+Between August and October 2026, the API behind our restaurants' ads panel had a problem that came back every time we shipped code: for a few minutes, it got slow for everyone. Today a new copy of it is ready in about 4 seconds. In October it took 20.
+
+This post covers the road between those two numbers. There was a fix that helped, a fix that made it worse, a suspect that turned out innocent, and a solution that ended up simpler than all the attempts.
+
+## What a cold start is
+
+Picture a restaurant that only turns the stove on when a customer walks in. The first customer waits for the stove to heat up. The next ones don't.
+
+The cloud works the same way. Our API runs on Cloud Run, which starts and stops copies of the server as demand changes. When traffic grows, or when a new version of the code ships, Cloud Run starts new copies. Until a copy has loaded the code and connected to the database, whoever arrives waits. That warm-up time is the **cold start**.
+
+Two things make it worse than it sounds:
+
+- **A new version replaces every copy.** In our setup (2nd-gen Firebase functions, which become Cloud Run services), traffic moves 100% to the new version at once. Every copy is new, and every copy is cold.
+- **"Ready" means "port open".** Cloud Run counts a copy as ready when it starts listening on its port, not when it has finished loading the code. If the code loads afterwards, the first callers pay for it.
+
+## Who it hurt
+
+From the outside, restaurant owners felt it. The ads panel calls the API on every page. After each new version, for about two minutes, one request in ten took over 10 seconds. At the end of September I measured it: 92 to 97% of the requests over 10 seconds happened right after a deploy.
+
+On the inside, the cost was different:
+
+- **Copies that never got ready.** Some froze during boot until the 240-second limit, and Cloud Run killed them. About 59% of those failures came within 10 minutes of a deploy.
+- **Alerts pointing at the wrong place.** "Database connection timeout" errors fired while the database sat idle. What was stuck was the server, as I wrote in [From 12.9 s to 0.16 s](/en/writing/the-database-took-the-blame).
+- **And it happened all the time.** Ads was the area that shipped the most code in the company: about 14 deploys a day, and almost every one of them swapped the API's version.
+
+## First: treat the symptom
+
+In August, before I tied the slowness to deploys, we went after the symptom. The API got always-on copies, more CPU, a tighter limit on concurrent requests per copy, and it started preloading all of its code as soon as a copy started.
+
+On the chart, it worked:
+
+| | Aug 14–21 | Aug 23–30 |
+|---|---|---|
+| API p99 (the slowest request out of 100) | 15.8 s | 0.9 s |
+| New copies per week | 2,044 | 1,507 |
+
+The p99 collapsed, but new copies only dropped by a quarter. An always-on copy protects you from a traffic spike, not from a deploy: every new version replaces every copy, the always-on ones included. It relieved the pain without fixing it. And it bills you every month.
+
+## The innocent suspects
+
+In early September, the copies freezing at boot became the priority. There were three natural suspects: the tracing library (OpenTelemetry), which had landed shortly before; the company's shared library, updated around the same time; and too little memory.
+
+The data cleared all three. Median boot had become twice as fast after the suspect change, other services were already failing before it, and the failure showed up across three different base images. On the copies that froze, the whole boot ran about 10 times slower, including parts that had nothing to do with our code. It was a lack of CPU and disk on the machine, not code.
+
+What we could change was the size of what each copy downloaded. The dependency package was about 476 MB, and its identity changed on every build, even with no new dependency, because the shared library was packaged without a content hash. To Cloud Run, every build was all new, and the cache never helped. We fixed that the next day.
+
+It helped a little, because the shared library really did change about 110 times a month.
+
+## The fix that made it worse
+
+On September 23, measuring boot across the whole fleet, an odd number showed up: the ads API took 28 seconds to get ready, against 12 to 15 for the rest of the company.
+
+The culprit was August's preloading. The way it had been written, loading the code "early" in practice meant loading it synchronously, before the port opened. The copy served no one for 28 seconds. And Cloud Run, which only counts ready copies, started more of them to make up for it.
+
+The lesson was that this is a trade-off, not a win: either the copy is slow to get ready, or the first request is slow. We removed the preloading. And then the other side showed up.
+
+## Splitting the package in four
+
+We still had to answer why the API swapped versions 14 times a day. The answer was the deploy package: in Firebase, every function in a codebase ships together, and ours had 79. The panel API, the campaign workers, billing, and both AI agents. Changing a WhatsApp message republished the API.
+
+On October 8, I split that package in four: the API, the workers, the Anderson agent and the Kleber agent. The most interesting parts:
+
+- **No function was deleted.** The fear was Firebase reading the change as "79 left here, so delete them; 79 appeared there, so create them", which would have taken down queues and schedules. I wrote a test that runs firebase-tools' own internal planner and requires 0 creates, 0 deletes and 79 updates. The real deploy did exactly that.
+- **The import graph decides what ships, not the folder.** For each changed file, the deploy follows imports from each package's entry point. If it reaches the file, that package ships. When in doubt, all four ship.
+- **Contract, not implementation.** The API imported a string constant that lived inside a worker's code. Importing the constant ran the whole file, and touching the worker republished the API. The rule we kept: if you only need to know something about another module, import a small file with no dependencies; if you need to run its code, accept shipping together.
+
+The result was half a result. The API still shipped in 26 of the next 29 deploys. What improved was the size of each cold start: boot went from 1,256 to 962 loaded modules, and each new version produced about 82 slow requests, down from 163. Each deploy hurt half as much, but almost as often.
+
+The reason was coupling. The API exported 2 functions but reached, through its imports, 40% of the whole ads library. Splitting the deploy package doesn't split the code.
+
+## Loading before opening the port, on purpose
+
+With preloading gone, the October 13 deploy showed the other side of the trade-off. New copies opened their port in 10 to 16 seconds, Cloud Run sent them 100% of the traffic within a minute, and each one queued about 12 requests while it loaded the API's nearly one thousand modules for the first time. That was 60 requests over 10 seconds in two minutes.
+
+The next day, we went back to loading the code before opening the port, this time on purpose, and warmed the database and cache connections too. It looks like September's mistake, but the math is different: until the new copy is ready, the previous version keeps serving, and it's already warm. Getting ready slowly beats getting ready empty.
+
+That fixed the post-deploy spike. But boot was still heavy: measured the same way as the numbers below, in the week of October 21–28 a new copy took 20 seconds to get ready.
+
+## What fixed it: each API in its own service
+
+In parallel, since mid-October, I had been moving the ads area from the old repository to the company's new monorepo. First the server that gives Anderson its tools, then the owner panel, then the internal dashboards. On November 5, the old code left for good: 27 thousand lines gone across 201 files.
+
+In the new monorepo, each API is its own service, and the platform's bundler (built by the platform team, not by me) produces one file per service, with only the code that service actually reaches. The panel API no longer loads the workers, the agents or the internal reports. The heavy reports, which had already frozen the owners' server once, moved to a separate service.
+
+On top of that, three small adjustments:
+
+1. **Load the routes while the copy starts.** It takes 1.5 seconds, already counted in the numbers below, and the first request finds everything loaded.
+2. **Three panel copies always on.** With one or two, one busy copy is already half the capacity.
+3. **Only in production.** Preloading doesn't run in tests, in the emulator, or in the step where Firebase reads the code to discover the functions.
+
+## The result, measured the same way
+
+Before and after only compare if both sides are measured the same way. September's data has already expired in Google's monitoring, so the comparison below uses the oldest week still available, October 21–28, with the API still in the old repository, against the week ending December 2.
+
+| | Before (Oct 21–28) | After (Nov 25–Dec 2) |
+|---|---|---|
+| New copy ready, median | 20.1 s | **3.8 s** |
+| New copy ready, 95% of cases | 43.4 s | **6.3 s** |
+| Requests over 10 s, per day | ~820 | **~180** |
+| Response, median | ~40 ms | ~39 ms |
+| Response, 95% of cases | 583 ms | **393 ms** |
+| Response, 99% of cases | 1,410 ms | **758 ms** |
+| Requests per week | 4.7 million | 8.5 million |
+
+The typical response stayed the same. The gain is in the tail: slow responses dropped by almost half, those over 10 seconds fell to less than a quarter, all with almost twice the traffic.
+
+And three zeros in the last week: no copy killed at boot, no request turned away for lack of a copy, no new copy started because of a traffic spike. Every new copy came from a deploy or from replacing the always-on ones.
+
+Compared with the company's busiest services:
+
+| Service | New copy ready, median |
+|---|---|
+| Stores API | 10.5 s |
+| Orders API | 9.6 s |
+| Login | 7.2 s |
+| Couriers API | 7.2 s |
+| Menu | 6.5 s |
+| Products API | 5.9 s |
+| **Ads panel** | **3.8 s** |
+| The two fastest among the busiest | 1.4 to 1.9 s |
+
+Among the large services, the ads panel is one of the fastest to start. Across the whole company, about 600 services, it sits near the middle.
+
+## The measuring trap
+
+Halfway through the analysis, I almost wrote the wrong conclusion. A September report said the API's median response was 13 ms. Today's is 39. It looked like the API had become three times slower day to day.
+
+It hadn't. They were two different things:
+
+- **Different source.** The 13 ms came from per-request logs; the 39 from Google's monitoring, which stores timings in buckets.
+- **Different traffic.** In September, 61% of calls were a single route the menu queries. Today it's under 1% of traffic. The biggest share, 42% in a peak hour, is a check the restaurant panel makes to decide whether to show an offer popup. The median of two different mixes doesn't tell you whether anything got worse.
+
+Since September has expired in monitoring, I can't separate how much of the gap is source and how much is mix. But measured the same way, October against today, the median stayed the same. One more detail: Google stores timings in buckets that grow 10% from one to the next, so every percentile of this kind has about 10% of slack either way. That's why a quick calculation had given me 4.1 seconds instead of 3.8.
+
+## What's left
+
+The slowness that remains isn't about boot. Requests over 3 seconds spend almost all their time waiting on a partner: the financial summary waits about 9.6 seconds on the bank that issues the cards, and the panel's ad list, when it isn't cached, spends about 2.7 seconds fetching the ads from Meta. The next step there is caching and parallelism, not more machines.
+
+A truly stuck server has become rare: across all copies, about 34 minutes a week, spread over busy hours.
+
+## What stays with me
+
+**More machines treat the symptom.** Always-on copies and more CPU knocked the p99 down and held things together. They don't protect you from a deploy, and they bill you every month.
+
+**Preloading is a trade-off, not a win.** Either the copy is slow to get ready, or the first request is slow. Choose on purpose, knowing who pays.
+
+**Splitting the package doesn't split the code.** Four packages over one library kept shipping together. What fixed it was each service loading only what it uses.
+
+**Before celebrating or panicking, measure both sides the same way.** 13 ms against 39 ms almost became a wrong conclusion in this very post.

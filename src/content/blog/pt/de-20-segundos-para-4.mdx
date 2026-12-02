@@ -1,0 +1,160 @@
+---
+title: "De 20 segundos para 4: como acabamos com o cold start da API de anúncios"
+description: "Por três meses, cada versão nova da nossa API de anúncios deixava lojistas esperando. Tentamos mais máquina, pré-carregar, dividir o pacote em quatro. O que resolveu foi carregar menos coisa, na hora certa. A história inteira, com o que funcionou, o que não funcionou e os números medidos do mesmo jeito antes e depois."
+date: 2026-12-02T12:00:00-03:00
+lang: "pt"
+category: "engenharia"
+draft: false
+tags: ["Engenharia", "Infra", "Firebase", "Cloud Run", "Performance", "Lições"]
+translationOf: "en/from-20-seconds-to-4"
+---
+
+Entre agosto e outubro de 2026, a API que alimenta o painel de anúncios dos restaurantes tinha um problema que voltava toda vez que a gente publicava código: por alguns minutos, ela ficava lenta para todo mundo. Hoje uma cópia nova dela fica pronta em cerca de 4 segundos. Em outubro levava 20.
+
+Este post conta o caminho entre os dois números. Teve remédio que aliviou, remédio que piorou, suspeito que era inocente e uma solução que no fim foi mais simples do que todas as tentativas.
+
+## O que é cold start
+
+Pensa num restaurante que só liga o fogão quando o cliente chega. O primeiro cliente espera o fogão esquentar. Os seguintes, não.
+
+Na nuvem é igual. A nossa API roda no Cloud Run, que liga e desliga cópias do servidor conforme a demanda. Quando o movimento aumenta, ou quando sai uma versão nova do código, o Cloud Run liga cópias novas. Até a cópia carregar o código e conectar no banco, quem chega espera. Esse tempo de esquentar é o **cold start**.
+
+Duas coisas tornam isso pior do que parece:
+
+- **Versão nova troca todas as cópias.** No nosso caso (functions de 2ª geração do Firebase, que viram serviços do Cloud Run), o tráfego vai 100% para a versão nova de uma vez. Todas as cópias são novas, todas frias.
+- **"Pronta" quer dizer "porta aberta".** O Cloud Run considera a cópia pronta quando ela começa a escutar na porta, não quando terminou de carregar o código. Se o código carrega depois, quem chega primeiro paga.
+
+## Quem sofria
+
+Por fora, quem sentia era o dono do restaurante. O painel de anúncios chama a API em toda página. Depois de cada versão nova, por uns dois minutos, uma em cada dez requisições passava de 10 segundos. No fim de setembro eu medi: de 92 a 97% das requisições acima de 10 segundos aconteciam logo depois de um deploy.
+
+Por dentro, o custo era outro:
+
+- **Cópias que nunca ficavam prontas.** Algumas travavam no boot até o limite de 240 segundos e eram derrubadas pelo Cloud Run. Cerca de 59% dessas falhas vinham nos 10 minutos depois de um deploy.
+- **Alarmes que apontavam para o lugar errado.** Erros de "timeout de conexão com o banco" disparavam, mas o banco estava ocioso. Quem estava travado era o servidor, como contei em [De 12,9 s para 0,16 s](/writing/o-banco-levou-a-culpa).
+- **E acontecia o tempo todo.** A área de anúncios era a que mais publicava código na empresa: uns 14 deploys por dia, e quase todos trocavam a versão da API.
+
+## Primeiro: tratar o sintoma
+
+Em agosto, antes de ligar a lentidão aos deploys, a gente atacou o sintoma. A API ganhou cópias sempre ligadas, mais CPU, um limite de requisições simultâneas por cópia mais ajustado, e passou a pré-carregar todo o código assim que a cópia ligava.
+
+No gráfico, funcionou:
+
+| | 14–21/08 | 23–30/08 |
+|---|---|---|
+| p99 da API (a requisição mais lenta entre 100) | 15,8 s | 0,9 s |
+| Cópias novas por semana | 2.044 | 1.507 |
+
+O p99 despencou, mas as cópias novas caíram só um quarto. Cópia sempre ligada protege do pico de movimento, não do deploy: cada versão nova substitui todas as cópias, inclusive as que ficavam sempre ligadas. Aliviou, não resolveu. E custa todo mês.
+
+## Os suspeitos inocentes
+
+No começo de setembro, as cópias travadas no boot viraram a prioridade. Havia três suspeitos naturais: a biblioteca de rastreamento (OpenTelemetry), que tinha entrado pouco antes; a biblioteca comum da empresa, atualizada na mesma época; e memória de menos.
+
+Os dados absolveram os três. O boot mediano tinha ficado duas vezes mais rápido depois da suspeita, outros serviços já falhavam antes da mudança, e a falha atravessava três imagens base diferentes. Nas cópias que travavam, o boot inteiro rodava umas 10 vezes mais devagar, inclusive partes que não tinham nada a ver com o nosso código. Era falta de CPU e disco na máquina, não código.
+
+O que dava para mudar era o tamanho do que cada cópia baixava. O pacote de dependências tinha uns 476 MB e mudava de identidade a cada build, mesmo sem nenhuma dependência nova, porque a biblioteca comum era empacotada sem um identificador do conteúdo. Para o Cloud Run, cada build era tudo novo, e o cache nunca servia. Corrigimos isso no dia seguinte.
+
+Ajudou pouco, porque a biblioteca comum mudava de verdade umas 110 vezes por mês.
+
+## O remédio que piorou
+
+Em 23 de setembro, medindo o boot da frota inteira, apareceu um número esquisito: a API de anúncios levava 28 segundos para ficar pronta, contra 12 a 15 do resto da empresa.
+
+O culpado era o pré-carregamento de agosto. Do jeito que tinha sido escrito, carregar o código "antes" virava, na prática, carregar o código antes de abrir a porta, de forma síncrona. A cópia não atendia ninguém por 28 segundos. E o Cloud Run, que só conta cópias prontas, ligava mais cópias para compensar.
+
+A lição foi entender que é uma troca, não um ganho: ou a cópia demora para ficar pronta, ou a primeira requisição demora. Tiramos o pré-carregamento. E aí apareceu o outro lado.
+
+## Dividir o pacote em quatro
+
+Faltava responder por que a API trocava de versão 14 vezes por dia. A resposta estava no pacote de deploy: no Firebase, todas as functions de uma mesma codebase sobem juntas, e a nossa tinha 79. A API do painel, os workers de campanha, o financeiro e os dois agentes de IA. Mudar uma mensagem de WhatsApp republicava a API.
+
+Em 8 de outubro, quebrei esse pacote em quatro: a API, os workers, o agente Anderson e o agente Kleber. As partes mais interessantes:
+
+- **Nenhuma function foi apagada.** O medo era o Firebase entender "79 saíram daqui, então apague; 79 entraram ali, então crie", o que derrubaria filas e agendamentos. Escrevi um teste que roda o planejador interno do próprio firebase-tools e exige 0 criações, 0 exclusões e 79 atualizações. No deploy de verdade, foi exatamente isso.
+- **Quem decide o que sobe é o grafo de imports, não a pasta.** Para cada arquivo alterado, o deploy segue os imports a partir da entrada de cada pacote. Se chegar no arquivo, aquele pacote sobe. Na dúvida, sobem os quatro.
+- **Contrato, não implementação.** A API importava uma constante de texto que morava dentro do código de um worker. Importar a constante executava o arquivo inteiro, e mexer no worker republicava a API. A regra que ficou: quem só precisa saber algo do outro importa um arquivo pequeno, sem dependências; quem precisa executar aceita subir junto.
+
+O resultado foi meio resultado. A API ainda subiu em 26 de 29 deploys nos dias seguintes. O que melhorou foi o tamanho de cada cold start: o boot caiu de 1.256 para 962 módulos carregados, e cada versão nova passou a gerar umas 82 requisições lentas, contra 163 antes. Cada deploy doía metade, mas quase com a mesma frequência.
+
+O motivo era acoplamento. A API exportava 2 functions, mas alcançava, pelos imports, 40% da biblioteca de anúncios inteira. Separar o pacote de deploy não separa o código.
+
+## Carregar antes de abrir a porta, de propósito
+
+Com o pré-carregamento removido, o deploy de 13 de outubro mostrou o outro lado da troca. As cópias novas abriam a porta em 10 a 16 segundos, o Cloud Run mandava 100% do tráfego para elas em um minuto, e cada uma enfileirava umas 12 requisições enquanto carregava os quase mil módulos da API pela primeira vez. Foram 60 requisições acima de 10 segundos em dois minutos.
+
+No dia seguinte, voltamos a carregar o código antes de abrir a porta, agora de propósito, aquecendo também as conexões com o banco e o cache. Parece o mesmo erro de setembro, mas a conta mudou: enquanto a cópia nova não fica pronta, quem atende é a versão anterior, que já está quente. Ficar pronta devagar é melhor do que ficar pronta vazia.
+
+Funcionou para o pico pós-deploy. Mas o boot continuava pesado: medido do mesmo jeito que mostro abaixo, na semana de 21 a 28 de outubro uma cópia nova levava 20 segundos para ficar pronta.
+
+## O que resolveu: cada API no seu próprio serviço
+
+Em paralelo, desde meados de outubro, eu estava levando a área de anúncios do repositório antigo para o novo monorepo da empresa. Primeiro o servidor que dá ferramentas ao Anderson, depois o painel do lojista, depois os painéis internos. Em 5 de novembro, o código antigo saiu de vez: 27 mil linhas a menos em 201 arquivos.
+
+No monorepo novo, cada API é um serviço próprio, e o empacotador da plataforma (feito pelo time de plataforma, não por mim) gera para cada serviço um arquivo só, com o código que ele realmente alcança. A API do painel não carrega mais os workers, os agentes nem os relatórios internos. Os relatórios pesados, que já tinham travado o servidor do lojista, foram para um serviço separado.
+
+Em cima disso, três ajustes pequenos:
+
+1. **Carregar as rotas enquanto a cópia liga.** Leva 1,5 segundo, já contado nos números abaixo, e a primeira requisição encontra tudo carregado.
+2. **Três cópias do painel sempre ligadas.** Com uma ou duas, uma cópia ocupada já é metade da capacidade.
+3. **Só em produção.** O pré-carregamento não roda em teste, no emulador nem na etapa em que o Firebase lê o código para descobrir as functions.
+
+## O resultado, medido do mesmo jeito
+
+Comparar antes e depois só vale se os dois lados forem medidos do mesmo jeito. Os dados de setembro já expiraram no monitoramento do Google, então a comparação abaixo usa a semana mais antiga que ainda existe, 21 a 28 de outubro, com a API ainda no repositório antigo, contra a semana até 2 de dezembro.
+
+| | Antes (21–28/10) | Depois (25/11–02/12) |
+|---|---|---|
+| Cópia nova pronta, mediana | 20,1 s | **3,8 s** |
+| Cópia nova pronta, 95% dos casos | 43,4 s | **6,3 s** |
+| Requisições acima de 10 s, por dia | ~820 | **~180** |
+| Resposta, mediana | ~40 ms | ~39 ms |
+| Resposta, 95% dos casos | 583 ms | **393 ms** |
+| Resposta, 99% dos casos | 1.410 ms | **758 ms** |
+| Requisições por semana | 4,7 milhões | 8,5 milhões |
+
+A resposta típica ficou igual. O ganho está nas pontas: as respostas lentas caíram quase pela metade, as acima de 10 segundos caíram para menos de um quarto, e tudo isso com quase o dobro de tráfego.
+
+E três zeros na última semana: nenhuma cópia derrubada no boot, nenhuma requisição recusada por falta de cópia, nenhuma cópia nova ligada por pico de movimento. Todas as cópias novas vieram de deploy ou da troca das que ficam sempre ligadas.
+
+Comparando com os serviços mais usados da empresa:
+
+| Serviço | Cópia nova pronta, mediana |
+|---|---|
+| API de lojas | 10,5 s |
+| API de pedidos | 9,6 s |
+| Login | 7,2 s |
+| API de entregadores | 7,2 s |
+| Cardápio | 6,5 s |
+| API de produtos | 5,9 s |
+| **Painel de anúncios** | **3,8 s** |
+| Os dois mais rápidos entre os mais usados | 1,4 a 1,9 s |
+
+Entre os serviços grandes, o painel de anúncios está entre os que sobem mais rápido. Na empresa inteira, cerca de 600 serviços, fica perto do meio.
+
+## A armadilha de medir
+
+No meio da análise, eu quase escrevi a conclusão errada. Um relatório de setembro dizia que a mediana de resposta da API era 13 ms. A de hoje é 39. Parecia que a API tinha ficado três vezes mais lenta no dia a dia.
+
+Não ficou. Eram duas coisas diferentes:
+
+- **Fonte diferente.** O 13 ms vinha do log de cada requisição; o 39, do monitoramento do Google, que guarda os tempos em faixas.
+- **Tráfego diferente.** Em setembro, 61% das chamadas eram uma única rota que o cardápio consulta. Hoje ela é menos de 1% do tráfego. O maior volume, 42% numa hora de pico, é uma checagem que o painel do restaurante faz para decidir se mostra um popup de oferta. Mediana de misturas diferentes não diz se algo piorou.
+
+Como setembro já expirou no monitoramento, não consigo separar quanto da diferença é fonte e quanto é mistura. Mas medido do mesmo jeito, outubro contra hoje, a mediana ficou igual. E tem um detalhe a mais: como o Google guarda os tempos em faixas que crescem 10% de uma para a outra, todo percentil desse tipo tem uns 10% de folga para cima ou para baixo. Por isso, numa conta rápida, eu tinha chegado a 4,1 segundos em vez de 3,8.
+
+## O que sobra
+
+A lentidão que ainda existe não é de subida. As requisições que passam de 3 segundos passam quase todo o tempo esperando um parceiro: o resumo financeiro espera uns 9,6 segundos pelo banco que emite os cartões, e a lista de anúncios do painel, quando não está em cache, gasta uns 2,7 segundos buscando os anúncios na Meta. O próximo passo ali é cache e paralelismo, não mais máquina.
+
+O servidor travado de verdade virou raro: somando todas as cópias, uns 34 minutos na semana, espalhados pelos horários de movimento.
+
+## O que fica
+
+**Mais máquina trata o sintoma.** Cópias sempre ligadas e mais CPU derrubaram o p99 e seguraram a situação. Não protegem do deploy e cobram todo mês.
+
+**Pré-carregar é uma troca, não um ganho.** Ou a cópia demora para ficar pronta, ou a primeira requisição demora. Escolha de propósito, sabendo quem paga.
+
+**Separar o pacote não separa o código.** Quatro pacotes com uma biblioteca só continuaram subindo juntos. O que resolveu foi cada serviço carregar só o que usa.
+
+**Antes de comemorar ou de se assustar, meça os dois lados do mesmo jeito.** O 13 ms contra 39 ms quase virou uma conclusão errada neste post.

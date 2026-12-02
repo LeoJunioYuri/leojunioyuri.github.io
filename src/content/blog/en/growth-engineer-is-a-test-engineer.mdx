@@ -1,0 +1,228 @@
+---
+title: "A growth engineer is a test engineer: how we doubled from 1,400 to 2,800 selling stores in 3 months"
+description: "How Brendi's paid traffic went from ~1,400 to ~2,800 stores selling per week between September and November 2026: the tests that won, the ones that tied, the funnel after the click, the payback of each bonus, the panel we built for operations and what I learned leading the freelancers who set up the ads."
+date: 2026-12-02
+lang: "en"
+category: "growth"
+draft: true
+tags: ["Growth", "MetaAds", "A/B Testing", "Data", "Product", "Leadership"]
+translationOf: "pt/growth-engineer-e-engenheiro-de-teste"
+---
+
+import LojasVendendoSemana from "@/components/charts/LojasVendendoSemana.astro";
+import PlacarDeTestes from "@/components/diagrams/PlacarDeTestes.astro";
+import FunilDepoisDoClique from "@/components/diagrams/FunilDepoisDoClique.astro";
+import ComparadorDeOfertas from "@/components/diagrams/ComparadorDeOfertas.astro";
+import TetoSimulador from "@/components/diagrams/TetoSimulador.astro";
+import CaminhoDoLead from "@/components/diagrams/CaminhoDoLead.astro";
+
+At the end of August, **~1,400 stores** sold through Brendi's paid traffic in a
+week. In the last week of November, **2,837**. We doubled in 12 weeks, and the
+goal is to pass **3,000** in the first full week of December.
+
+"Selling store" is a strict bar here: the store needs **at least one sale
+attributed to a Meta ad that week**. Signed-up stores do not count, nor stores
+with ads on that sold nothing. It is the bar that matters to the restaurant owner,
+so it is the one we chase.
+
+<LojasVendendoSemana lang="en" />
+
+This post is about **how** that curve went up. The short answer: much less from
+brilliant ideas and much more from **testing**. Test, measure, turn off what
+does not work and double down on what does, every week.
+
+## A growth engineer is a test engineer
+
+When people ask me what a growth engineer does, the best answer I have is: **a
+test engineer**. Not of software tests (those too), but of business hypotheses.
+
+The cycle is always the same:
+
+1. **Bet.** "If a store gets R$200 of ads when it signs up, more stores will
+   subscribe to Brendi."
+2. **Design.** Is there a control group? If not, why, and what does that stop me
+   from concluding?
+3. **End-to-end metric.** Not clicks: stores that **set up** and **sold**. A click
+   is cheap; a sale pays the bill.
+4. **Window.** With our volume, how many days do I need to see the effect I expect?
+   A short window does not say "nothing changed"; it says "we can't tell".
+5. **Decision.** Won, it graduates. Tied, turn it off and move the money. Depends,
+   keep the part that works.
+
+We ran a lot of tests on paid traffic this year. These are the seven that changed
+course the most:
+
+<PlacarDeTestes lang="en" />
+
+It is not a scoreboard of wins, and that is my favorite part. **A tie is a result
+too**: the 25-order milestone cost real money and showed no effect against the
+control group. Turning it off freed budget for what worked. (I have written about
+doing the same with our AI agent, [every new version against the current one in
+half of the stores](/en/writing/the-draw-came-out-crooked).)
+
+### The selection trap
+
+An example of why design matters. Stores that redeemed the signup free trial
+subscribed to Brendi **twice as often** as those that did not: 53% against 26%,
+among stores with 1 to 9 orders in their first two weeks.
+
+Looks like a win. It is not. The most engaged store is exactly the one that
+redeems, so the gap says **who** redeems, not **what** the trial causes. The
+proof: if the trial caused those 27 points, the whole bracket would have risen to
+around 38%. It fell from 34% to 32%.
+
+The right reading, comparing similar stores **before and after** the trial
+existed: signups rose ~40%, new subscribers per week stayed flat. The trial did
+**not** win Brendi more subscribers. But it brought ~500 of the stores that sell
+through ads every week, and that is a result too.
+
+Redeeming became something useful: a **signal**. A store that redeems is twice as
+likely to subscribe, so sales knows whom to call first.
+
+## The funnel after the click
+
+A good popup is one that makes the store **set up and sell**, not one that gets
+clicks. So for every offer we follow the whole path and ask: **where do stores
+stop, and why?**
+
+<FunilDepoisDoClique lang="en" />
+
+Two things jumped out of this funnel:
+
+- **The first signup screen loses half.** That is why the popup image A/B tied: it
+  worked on arriving, and the problem was continuing.
+- **Saying yes is not setting up.** Among stores that took the free trial, 53%
+  never got an ad live, and most got stuck in the same place: connecting the
+  Facebook account. It was not lack of will or money. It was Meta's paperwork,
+  which is why the freelancers exist (more below).
+
+### Signup screens and UTMs: where each store comes from
+
+To know what works, every store has to arrive **with its source written down**.
+Sounds obvious; it took work:
+
+- **Every popup, bell notice and link carries its own UTM** (the source tag in the
+  URL). When a marketing action did not carry the UTM through to the setup
+  request, the result was "we spent and don't know if it brought anyone".
+- **The "how did you hear about us?" question** at signup helps, but misleads:
+  "social media ad" is the most common answer and the one that converts least into
+  a subscription. Referrals and Brendi's own campaigns bring the best stores.
+- **The setup's origin** is what closes the math. In November, of the ads set up,
+  44% came from the 50+ orders campaign, 42% from the signup free trial and 10%
+  from the doubled deposit.
+
+And a rule for any acquisition metric: **define the yardstick before looking at
+the number.** For the owner's customer acquisition cost (CAC), our yardstick is
+"new customer **to that store**", because the owner pays for the ad. Along the
+way we found that a "new customer" flag was wrong in ~60% of cases, always in the
+same direction. Without fixing it, CAC looked worse than it was.
+
+## CAC payback: does each bonus pay off?
+
+An entry bonus is an investment: Brendi puts in ad money (or waives fees) and
+expects it back in weekly fees and subscription. The question is **how fast, and
+for which store**.
+
+The answer changes with store size, measured in orders per week before starting:
+
+<ComparadorDeOfertas lang="en" />
+
+What this comparison shows:
+
+- **For small stores, the free trial does not pay off.** They sell in the first
+  month (81%), but only a third keep selling afterwards. The same store, when it
+  **puts in its own money** (doubled deposit), stays much longer: whoever puts in
+  money takes care of the campaign.
+- **A doubled R$200 performs the same as a doubled R$300** for the customer, and
+  costs Brendi ~1/3 less.
+- **For larger stores, almost any offer works**: 98% to 100% sell in the first
+  month, with 13× to 14× returns. The question there is not whether it works but
+  **how much to give**. The R$400 no-deposit campaign is the most generous and
+  still has to prove it pays off. Its first charge happens in December.
+
+That led to the 2027 proposal: **two entry doors**. Stores under 10 orders a week
+come in with a doubled R$200 deposit. Stores with 10 or more come in with a bonus.
+No free trial for stores that still sell little.
+
+## Growing with quality (and hitting the goal)
+
+Hitting a goal by buying bad stores is easy: give everyone a bonus and the curve
+goes up for a month. That is why we watch **cohorts**, groups of stores by the
+week they started.
+
+- **August's cohort is holding:** 90% still running in week 8.
+- **Stops went up:** from ~4.5% to 6.8% of running stores per week, in the same
+  period the free trial grew.
+- **Who stops selling, and why.** Looking at ~500 stores that stopped selling in
+  two weeks of November: half **kept running** and just had a week with no sale
+  (they come back on their own). 22% were turned off by the owner, and two thirds
+  of those had a return of **3× or more** (the ad was working). Free-trial stores
+  were 37% of exits, with 18% of the base.
+
+That last line changed a priority: besides bringing new stores, **talk to the good
+store before it turns ads off**.
+
+And a simple formula explains why quality matters so much. If `E` stores enter
+per week and a share `c` stops, the base tends to `E ÷ c`. That is the ceiling:
+
+<TetoSimulador lang="en" />
+
+Today ~28% of Brendi's base runs paid traffic. The 2027 goal is **55%**. The
+simulator shows that more entries alone won't get there. We need to **stop less**
+(from ~6.8% to ~5% a week) **and** set up faster.
+
+## The panel operations needed
+
+Going from 1,400 to 2,800 selling stores means setting up hundreds of ads a week,
+each with an owner on the other side. Spreadsheets don't hold that. We built the
+**MetaAds management panel** (on Replit), and it became the nervous system of the
+operation:
+
+- **Almost 50 screens**: leads, each person's queue, popups and campaigns with A/B
+  tests, cohorts, funnel, stalled accounts, finance, invoices, calls, support.
+- **Popups with A/B tests and list-based audiences**, built and published by the
+  team itself, no deploy needed.
+- **Since it moved to GitHub (Nov 22), ~60 PRs in 10 days**, with review, tests
+  and a daily check that what is live is what is in the repository (publishing
+  straight from the tool and forgetting GitHub is easy).
+
+One lesson from there, for any low-code tool in production: publishing copies the
+development database's structure. A PR that merged the code without creating the
+new column first took a screen down for 13 minutes. Since then, database changes
+have their own checklist.
+
+## Leading the people who set up the ads
+
+Setup with the owner is done by a team of **freelancers**. They are the link
+between "the store said yes" and "the ad is live", and the funnel showed that is
+where most stores get lost. Leading that team became part of the growth job:
+
+<CaminhoDoLead lang="en" />
+
+What I learned in that role:
+
+- **Capacity is a number, not a feeling.** We measured ~250 setups a week with
+  today's team. When a campaign brought more requests than that, the queue grew and
+  setups within 3 days fell from 63% to 31%. A new offer only goes out when the
+  queue can take it.
+- **Pay aligned with results.** Paid per finished setup, with a weekly volume
+  bonus, and quality measured per person (how many of their stores sell within 14
+  days).
+- **Fair distribution.** A lead goes to whoever asked for work and has the fewest
+  that day, in a short draw, not to whoever clicks fastest.
+- **The channel has limits.** When a popup brought ~200 requests in 4 hours,
+  WhatsApp numbers got blocked for too much cold contact. Now first contact goes
+  through the official number, with an approved template and a daily cap.
+
+## What's next
+
+- **First full week of December:** the 3,000 reading. I will update this post with
+  the result.
+- **2027:** the two entry doors, **self-onboarding** (the store sets up on its own
+  what gets stuck on Facebook today), a dedicated setup team and a plan to stop
+  less: balance, pending payments on Meta and the first four weeks.
+
+If there is one thing I would take from this quarter to any growth team, it is
+this: **the test scoreboard matters more than the goal scoreboard.** The goal is
+the consequence. The tests, ties included, are what tell you where to put the next
+dollar.

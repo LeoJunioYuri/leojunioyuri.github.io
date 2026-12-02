@@ -1,0 +1,177 @@
+---
+/**
+ * Lojas com ao menos uma venda atribuída à Meta, por semana (segunda a domingo), de maio a
+ * novembro de 2026. Fonte: painel interno de MetaAds, lido em 02/12/2026. Linha em SVG com
+ * tooltip por semana e marcos (início das ofertas e a meta de dezembro).
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const weeks: [string, number][] = [
+  ["2026-05-04", 400], ["2026-05-11", 435], ["2026-05-18", 470], ["2026-05-25", 497],
+  ["2026-06-01", 532], ["2026-06-08", 570], ["2026-06-15", 601], ["2026-06-22", 651],
+  ["2026-06-29", 722], ["2026-07-06", 778], ["2026-07-13", 851], ["2026-07-20", 916],
+  ["2026-07-27", 998], ["2026-08-03", 1047], ["2026-08-10", 1096], ["2026-08-17", 1223],
+  ["2026-08-24", 1296], ["2026-08-31", 1386], ["2026-09-07", 1449], ["2026-09-14", 1549],
+  ["2026-09-21", 1611], ["2026-09-28", 1722], ["2026-10-05", 1777], ["2026-10-12", 1896],
+  ["2026-10-19", 2014], ["2026-10-26", 2157], ["2026-11-02", 2381], ["2026-11-09", 2558],
+  ["2026-11-16", 2719], ["2026-11-23", 2837],
+];
+const GOAL = 3000;
+const marks: Record<string, { pt: string; en: string; below?: boolean }> = {
+  "2026-08-31": { pt: "3 meses atrás", en: "3 months ago" },
+  "2026-09-21": { pt: "teste grátis no cadastro", en: "free trial at signup" },
+  "2026-11-02": { pt: "campanha 50+ pedidos", en: "50+ orders campaign", below: true },
+};
+
+const t =
+  lang === "en"
+    ? {
+        title: "Stores with at least one Meta-attributed sale, per week",
+        goal: "December goal: 3,000",
+        week: "Week of",
+        stores: "stores selling",
+        hint: "Hover or tap a week. Weekly is Monday to Sunday; the current week is left out because it is not closed.",
+        fmt: "en-US",
+      }
+    : {
+        title: "Lojas com ao menos uma venda atribuída à Meta, por semana",
+        goal: "Meta de dezembro: 3.000",
+        week: "Semana de",
+        stores: "lojas vendendo",
+        hint: "Passe o mouse ou toque numa semana. Semana é de segunda a domingo; a semana atual fica de fora porque não fechou.",
+        fmt: "pt-BR",
+      };
+
+const W = 720, H = 300, L = 48, R = 16, T = 20, B = 36;
+const max = 3200;
+const x = (i: number) => L + (i * (W - L - R)) / (weeks.length - 1);
+const y = (v: number) => T + (1 - v / max) * (H - T - B);
+const path = weeks.map(([, v], i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+const area = `${path} L${x(weeks.length - 1).toFixed(1)},${y(0)} L${x(0)},${y(0)} Z`;
+const ticks = [0, 1000, 2000, 3000];
+const nf = new Intl.NumberFormat(t.fmt);
+const dateLabel = (d: string) => {
+  const [, m, day] = d.split("-");
+  return `${day}/${m}`;
+};
+const monthTicks = weeks
+  .map(([d], i) => ({ d, i }))
+  .filter(({ d }, idx, arr) => idx === 0 || d.slice(5, 7) !== arr[idx - 1].d.slice(5, 7));
+const months = lang === "en"
+  ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+  : ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const points = weeks.map(([d, v], i) => ({ d: dateLabel(d), v: nf.format(v), x: x(i), y: y(v) }));
+---
+
+<figure class="lvs" data-lvs>
+  <p class="lvs-title">{t.title}</p>
+  <div class="lvs-wrap">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.title}>
+      {ticks.map(v => (
+        <g>
+          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} class="grid" />
+          <text x={L - 8} y={y(v) + 4} class="axis" text-anchor="end">{nf.format(v)}</text>
+        </g>
+      ))}
+      <line x1={L} x2={W - R} y1={y(GOAL)} y2={y(GOAL)} class="goal" />
+      <text x={W - R} y={y(GOAL) - 6} class="goal-label" text-anchor="end">{t.goal}</text>
+      {monthTicks.map(({ d, i }) => (
+        <text x={x(i)} y={H - 12} class="axis" text-anchor="start">{months[Number(d.slice(5, 7)) - 1]}</text>
+      ))}
+      <path d={area} class="area" />
+      <path d={path} class="line" />
+      {weeks.map(([d, v], i) =>
+        marks[d] ? (
+          marks[d].below ? (
+            <g>
+              <line x1={x(i)} x2={x(i)} y1={y(v) + 6} y2={y(v) + 34} class="mark" />
+              <circle cx={x(i)} cy={y(v)} r="4" class="dot" />
+              <text x={x(i) - 4} y={y(v) + 46} class="mark-label" text-anchor="end">{marks[d][lang]}</text>
+            </g>
+          ) : (
+            <g>
+              <line x1={x(i)} x2={x(i)} y1={y(v) - 6} y2={y(v) - 34} class="mark" />
+              <circle cx={x(i)} cy={y(v)} r="4" class="dot" />
+              <text x={x(i) - 4} y={y(v) - 40} class="mark-label" text-anchor="end">{marks[d][lang]}</text>
+            </g>
+          )
+        ) : null
+      )}
+      <circle cx={x(weeks.length - 1)} cy={y(weeks[weeks.length - 1][1])} r="5" class="dot" />
+      <g data-cursor style="display:none">
+        <line y1={T} y2={H - B} class="cursor" data-cline />
+        <circle r="5" class="dot" data-cdot />
+      </g>
+      {points.map((p, i) => (
+        <rect
+          x={p.x - (W - L - R) / (weeks.length - 1) / 2}
+          y={T}
+          width={(W - L - R) / (weeks.length - 1)}
+          height={H - T - B}
+          class="hit"
+          data-i={i}
+        />
+      ))}
+    </svg>
+    <div class="lvs-tip" data-tip hidden></div>
+  </div>
+  <figcaption>{t.hint}</figcaption>
+</figure>
+
+<script is:inline define:vars={{ points, t }}>
+  (() => {
+    const root = document.querySelector("[data-lvs]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const svg = root.querySelector("svg");
+    const tip = root.querySelector("[data-tip]");
+    const cur = root.querySelector("[data-cursor]");
+    const show = (i) => {
+      const p = points[i];
+      cur.style.display = "";
+      const line = root.querySelector("[data-cline]");
+      line.setAttribute("x1", p.x); line.setAttribute("x2", p.x);
+      const dot = root.querySelector("[data-cdot]");
+      dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y);
+      tip.hidden = false;
+      tip.innerHTML = `<span>${t.week} ${p.d}</span><b>${p.v}</b> ${t.stores}`;
+      const box = svg.getBoundingClientRect();
+      const px = (p.x / 720) * box.width, py = (p.y / 300) * box.height;
+      tip.style.left = `${Math.min(Math.max(px, 70), box.width - 70)}px`;
+      tip.style.top = `${py}px`;
+    };
+    const hide = () => { cur.style.display = "none"; tip.hidden = true; };
+    root.querySelectorAll(".hit").forEach((r) => {
+      r.addEventListener("mouseenter", () => show(Number(r.dataset.i)));
+      r.addEventListener("click", () => show(Number(r.dataset.i)));
+    });
+    svg.addEventListener("mouseleave", hide);
+  })();
+</script>
+
+<style>
+  .lvs{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .lvs-title{font-size:13px;font-weight:600;margin:0 0 12px}
+  .lvs-wrap{position:relative}
+  .lvs svg{width:100%;height:auto;display:block;overflow:visible}
+  .grid{stroke:var(--border);stroke-width:1}
+  .axis{font:11px var(--font-mono);fill:var(--muted)}
+  .goal{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+  .goal-label{font:600 11px var(--font-sans);fill:var(--muted)}
+  .area{fill:var(--accent);opacity:.08}
+  .line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .dot{fill:var(--accent);stroke:var(--bg);stroke-width:2}
+  .mark{stroke:var(--muted);stroke-width:1}
+  .mark-label{font:11px var(--font-sans);fill:var(--fg)}
+  .cursor{stroke:var(--muted);stroke-width:1}
+  .hit{fill:transparent;cursor:crosshair}
+  .lvs-tip{position:absolute;transform:translate(-50%,calc(-100% - 12px));background:var(--surface);border:1px solid var(--border);padding:6px 10px;font-size:12px;white-space:nowrap;pointer-events:none;border-radius:4px}
+  .lvs-tip :global(span){display:block;color:var(--muted);font-size:11px}
+  .lvs-tip :global(b){font-family:var(--font-mono);font-size:15px}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:640px){.lvs{padding:16px}.mark-label{display:none}}
+</style>

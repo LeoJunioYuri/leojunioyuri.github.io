@@ -1,0 +1,100 @@
+---
+/**
+ * O caminho de um lead no painel de gestão do MetaAds, do pedido de configuração até o
+ * freelancer receber. Cada etapa mostra o que o painel faz e o que aprendemos ali.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type Step = { tag: string; name: string; does: string; learned: string };
+
+const pt: Step[] = [
+  { tag: "1", name: "O lead chega", does: "A loja pediu configuração (popup, sininho, cadastro). O pedido entra no painel na hora, com porte, oferta e origem.", learned: "Um popup gerou ~200 pedidos em 4 horas. Pedido não é problema; o que vem depois é." },
+  { tag: "2", name: "Sorteio do lead", does: "Quem está na tela de Leads e pediu trabalho entra num sorteio de 60 segundos. Ganha quem pegou menos lojas no dia.", learned: "Começou com 15 segundos. Ampliamos para 60 e passamos a dar o lead a quem pegou menos no dia, para o trabalho não se concentrar em poucas pessoas." },
+  { tag: "3", name: "Primeiro contato", does: "WhatsApp pelo número oficial da Brendi, com modelo de mensagem aprovado pela Meta, e o chat aparece dentro do lead.", learned: "Números comuns iniciando conversa fria foram bloqueados pelo WhatsApp. Hoje: número oficial, teto de leads por dia e por hora." },
+  { tag: "4", name: "Minha fila", does: "Cada pessoa vê as suas lojas pela próxima ação: chamar, retornar, configurar. Contato conta só com prova (mensagem entregue).", learned: "Média esconde fila. A régua passou a ser \"% dos leads prontos em 24h\", não \"tempo médio de quem ficou pronto\"." },
+  { tag: "5", name: "Configuração", does: "O freelancer configura junto com o lojista: conta do Facebook, conta de anúncios, página, cartão.", learned: "É aqui que mais loja trava. Metade das lojas do teste grátis que disseram sim não passou deste passo." },
+  { tag: "6", name: "Conectado", does: "Quando a configuração termina no sistema, o painel marca a loja como conectada e registra o motivo.", learned: "Marcação manual dava erro (tivemos que criar um \"desfazer\"). Automática, com registro de cada decisão, fica certa e explicável." },
+  { tag: "7", name: "Pagamento", does: "Pagamento por configuração concluída, com bônus por volume na semana. A nota fiscal sobe no próprio painel.", learned: "Qualidade se mede por pessoa: de 77% a 88% das lojas de cada freelancer vendem nos primeiros 14 dias." },
+];
+
+const en: Step[] = [
+  { tag: "1", name: "The lead arrives", does: "The store asked for setup (popup, bell, signup). The request lands in the panel right away, with size, offer and source.", learned: "One popup generated ~200 requests in 4 hours. Requests are not the problem; what comes after is." },
+  { tag: "2", name: "Lead draw", does: "Whoever is on the Leads screen and asked for work enters a 60-second draw. The person with the fewest stores that day wins.", learned: "It started at 15 seconds. We widened it to 60 and began giving the lead to whoever had the fewest that day, so the work does not pile up on a few people." },
+  { tag: "3", name: "First contact", does: "WhatsApp through Brendi's official number, with a Meta-approved message template, and the chat shows inside the lead.", learned: "Regular numbers starting cold conversations got blocked by WhatsApp. Now: official number, a cap on leads per day and per hour." },
+  { tag: "4", name: "My queue", does: "Each person sees their stores by next action: call, follow up, set up. Contact only counts with proof (message delivered).", learned: "Averages hide queues. The metric became \"% of leads ready within 24h\", not \"average time of the ones that got ready\"." },
+  { tag: "5", name: "Setup", does: "The freelancer sets it up with the owner: Facebook account, ad account, page, card.", learned: "This is where most stores get stuck. Half of the free-trial stores that said yes never got past this step." },
+  { tag: "6", name: "Connected", does: "When setup finishes in the system, the panel marks the store as connected and logs why.", learned: "Manual marking caused mistakes (we had to add an \"undo\"). Automatic, with a log of each decision, stays right and explainable." },
+  { tag: "7", name: "Payment", does: "Paid per finished setup, with a weekly volume bonus. The invoice is uploaded in the panel itself.", learned: "Quality is measured per person: 77% to 88% of each freelancer's stores sell within the first 14 days." },
+];
+
+const steps = lang === "en" ? en : pt;
+const t =
+  lang === "en"
+    ? { title: "A lead's path through the management panel", does: "What the panel does", learned: "What we learned", hint: "Click a step." }
+    : { title: "O caminho de um lead no painel de gestão", does: "O que o painel faz", learned: "O que aprendemos", hint: "Clique numa etapa." };
+---
+
+<figure class="cdl" data-cdl>
+  <p class="cdl-title">{t.title}</p>
+  <ol class="cdl-track">
+    {steps.map((s, i) => (
+      <li>
+        <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-i={i}>
+          <span class="cdl-num">{s.tag}</span>
+          <span class="cdl-name">{s.name}</span>
+        </button>
+      </li>
+    ))}
+  </ol>
+  {steps.map((s, i) => (
+    <div class="cdl-detail" data-d={i} hidden={i !== 0}>
+      <p class="cdl-h">{s.name}</p>
+      <div class="cdl-cols">
+        <div><span>{t.does}</span><p>{s.does}</p></div>
+        <div class="learn"><span>{t.learned}</span><p>{s.learned}</p></div>
+      </div>
+    </div>
+  ))}
+  <figcaption>{t.hint}</figcaption>
+</figure>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-cdl]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const btns = root.querySelectorAll("[data-i]");
+    btns.forEach((b) =>
+      b.addEventListener("click", () => {
+        btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        root.querySelectorAll("[data-d]").forEach((d) => (d.hidden = d.dataset.d !== b.dataset.i));
+      })
+    );
+  })();
+</script>
+
+<style>
+  .cdl{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .cdl-title{font-size:13px;font-weight:600;margin:0 0 14px}
+  .cdl-track{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;position:relative}
+  .cdl-track::before{content:"";position:absolute;left:4%;right:4%;top:15px;border-top:2px solid var(--border)}
+  .cdl-track li{position:relative}
+  .cdl-track button{all:unset;box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-align:center}
+  .cdl-track button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .cdl-num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--font-mono);background:var(--surface);border:2px solid var(--border);position:relative}
+  .cdl-name{font-size:11.5px;line-height:1.25;color:var(--muted)}
+  .cdl-track button[aria-pressed="true"] .cdl-num{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+  .cdl-track button[aria-pressed="true"] .cdl-name{color:var(--fg);font-weight:600}
+  .cdl-detail{padding:14px 16px;border:1px solid var(--border);background:var(--surface);border-radius:4px}
+  .cdl-h{font-size:14px;font-weight:700;margin:0 0 10px}
+  .cdl-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .cdl-cols span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .cdl-cols p{margin:4px 0 0;font-size:13px;line-height:1.5}
+  .cdl-cols .learn{border-left:3px solid var(--accent);padding-left:12px}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:640px){.cdl{padding:16px}.cdl-track{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}.cdl-track::before{display:none}.cdl-cols{grid-template-columns:1fr}}
+</style>

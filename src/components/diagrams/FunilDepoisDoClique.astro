@@ -1,0 +1,154 @@
+---
+/**
+ * Funil depois do clique, clicável. Duas leituras reais: o cadastro do tráfego pago
+ * (lojas que entraram na landing entre 07/09 e 25/10/2026) e o popup de julho (16 dias).
+ * Cada etapa mostra quantas lojas chegaram e, ao clicar, onde e por que as outras pararam.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type Step = { label: string; n: number; note: string };
+type Funnel = { id: string; tab: string; steps: Step[] };
+
+const pt: Funnel[] = [
+  {
+    id: "cadastro",
+    tab: "Cadastro → anúncio no ar (set–out)",
+    steps: [
+      { label: "Entraram na landing", n: 7513, note: "Toda loja que abriu a página do tráfego pago, venha de popup, sininho, link do time ou menu do painel." },
+      { label: "Concluíram a landing", n: 3743, note: "Metade sai na primeira tela. É o maior degrau do funil, e foi onde o teste de criativo não mexia: o problema não era chegar, era continuar." },
+      { label: "Responderam o quiz", n: 2516, note: "Perguntas rápidas sobre a loja, usadas para montar a primeira campanha." },
+      { label: "Escolheram a oferta", n: 1933, note: "Depósito, teste grátis ou campanha. Aqui oferta e pagamento ficam na mesma tela de propósito: repetir a oferta antes de pedir dinheiro aumentava o abandono." },
+      { label: "Pagaram ou aceitaram o teste", n: 1634, note: "869 pagaram, 765 aceitaram o teste grátis. Daqui em diante a loja já disse sim." },
+      { label: "Anúncio configurado", n: 1214, note: "Conta todos os caminhos, inclusive quando a equipe configura pela loja. Dos que pagaram, 16% não configuraram. Dos que aceitaram o teste, 53%. Das 545 que pararam, 383 travaram no mesmo lugar: conectar a conta do Facebook (login, conta de anúncios, página, cartão). O dinheiro não era o problema; a burocracia da Meta era." },
+    ],
+  },
+  {
+    id: "popup",
+    tab: "Popup → pagamento (julho, 16 dias)",
+    steps: [
+      { label: "Viram o popup", n: 6243, note: "Lojas elegíveis que viram o popup do tráfego pago ao abrir o painel. 65% viram 2 vezes ou mais: o limite por aparelho não segura loja com vários aparelhos." },
+      { label: "Clicaram", n: 681, note: "~11% de clique. O A/B de arte deu empate (11,1% × 10,7%)." },
+      { label: "Chegaram na landing", n: 476, note: "Parte dos cliques se perde no caminho (aba fechada, sessão expirada)." },
+      { label: "Pagaram", n: 25, note: "300 das 476 desistiram já na primeira tela do cadastro. Sem grupo de controle, esses 25 são atribuição, não prova de que o popup causou a compra." },
+    ],
+  },
+];
+
+const en: Funnel[] = [
+  {
+    id: "cadastro",
+    tab: "Signup → ad live (Sep–Oct)",
+    steps: [
+      { label: "Opened the landing", n: 7513, note: "Every store that opened the paid-traffic page, from a popup, the bell, a team link or the dashboard menu." },
+      { label: "Finished the landing", n: 3743, note: "Half leave on the first screen. It is the biggest step down, and the creative test never touched it: the problem was not arriving, it was continuing." },
+      { label: "Answered the quiz", n: 2516, note: "Quick questions about the store, used to build the first campaign." },
+      { label: "Picked the offer", n: 1933, note: "Deposit, free trial or campaign. Offer and payment share one screen on purpose: repeating the offer right before asking for money increased drop-off." },
+      { label: "Paid or took the trial", n: 1634, note: "869 paid, 765 took the free trial. From here on, the store has said yes." },
+      { label: "Ad set up", n: 1214, note: "Counts every path, including when the team sets it up for the store. Of those who paid, 16% never got set up. Of those on the trial, 53%. Of the 545 that stopped, 383 got stuck in the same place: connecting the Facebook account (login, ad account, page, card). Money was not the problem; Meta's paperwork was." },
+    ],
+  },
+  {
+    id: "popup",
+    tab: "Popup → payment (July, 16 days)",
+    steps: [
+      { label: "Saw the popup", n: 6243, note: "Eligible stores that saw the paid-traffic popup when opening the dashboard. 65% saw it 2+ times: a per-device cap does not hold for stores with several devices." },
+      { label: "Clicked", n: 681, note: "~11% click rate. The image A/B was a tie (11.1% × 10.7%)." },
+      { label: "Reached the landing", n: 476, note: "Some clicks get lost on the way (tab closed, session expired)." },
+      { label: "Paid", n: 25, note: "300 of the 476 quit on the very first signup screen. With no control group, these 25 are attribution, not proof the popup caused the purchase." },
+    ],
+  },
+];
+
+const funnels = lang === "en" ? en : pt;
+const t =
+  lang === "en"
+    ? { title: "The funnel after the click", hint: "Click a step to see where the others stopped and why.", ofPrev: "of the previous step", ofTop: "of the top", fmt: "en-US" }
+    : { title: "O funil depois do clique", hint: "Clique numa etapa para ver onde as outras pararam e por quê.", ofPrev: "da etapa anterior", ofTop: "do topo", fmt: "pt-BR" };
+const nf = new Intl.NumberFormat(t.fmt);
+const pf = new Intl.NumberFormat(t.fmt, { maximumFractionDigits: 1 });
+---
+
+<figure class="fdc" data-fdc>
+  <p class="fdc-title">{t.title}</p>
+  <div class="fdc-tabs" role="tablist">
+    {funnels.map((f, i) => (
+      <button type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} data-tab={f.id}>{f.tab}</button>
+    ))}
+  </div>
+  {funnels.map((f, fi) => (
+    <div class="fdc-panel" data-panel={f.id} hidden={fi !== 0}>
+      <ol class="fdc-steps">
+        {f.steps.map((s, i) => {
+          const top = f.steps[0].n;
+          const prev = i ? f.steps[i - 1].n : s.n;
+          const w = Math.max((s.n / top) * 100, 1.5);
+          return (
+            <li>
+              <button type="button" class="fdc-step" aria-expanded={i === f.steps.length - 1 ? "true" : "false"} data-step>
+                <span class="fdc-label">{s.label}</span>
+                <span class="fdc-bar"><span style={`width:${w.toFixed(1)}%`}></span></span>
+                <span class="fdc-n">{nf.format(s.n)}</span>
+                <span class="fdc-pct">
+                  {i ? `${pf.format((s.n / prev) * 100)}% ${t.ofPrev}` : ""}
+                  {i ? ` · ${pf.format((s.n / top) * 100)}% ${t.ofTop}` : ""}
+                </span>
+              </button>
+              <p class="fdc-note" hidden={i !== f.steps.length - 1}>{s.note}</p>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  ))}
+  <figcaption>{t.hint}</figcaption>
+</figure>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-fdc]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const tabs = root.querySelectorAll("[data-tab]");
+    tabs.forEach((b) =>
+      b.addEventListener("click", () => {
+        tabs.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+        root.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
+      })
+    );
+    root.querySelectorAll("[data-step]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const li = b.parentElement;
+        li.parentElement.querySelectorAll("li").forEach((x) => {
+          const open = x === li;
+          x.querySelector("[data-step]").setAttribute("aria-expanded", String(open));
+          x.querySelector(".fdc-note").hidden = !open;
+        });
+      })
+    );
+  })();
+</script>
+
+<style>
+  .fdc{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .fdc-title{font-size:13px;font-weight:600;margin:0 0 12px}
+  .fdc-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .fdc-tabs button{font:600 12px var(--font-sans);padding:7px 12px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer}
+  .fdc-tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .fdc-steps{list-style:none;margin:0;padding:0}
+  .fdc-steps li{margin:0 0 6px}
+  .fdc-step{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:190px 1fr 64px;grid-template-areas:"l b n" ". p p";gap:2px 12px;align-items:center;padding:8px 10px;border:1px solid var(--border);background:var(--surface);border-radius:4px;cursor:pointer}
+  .fdc-step[aria-expanded="true"]{border-color:var(--accent)}
+  .fdc-step:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .fdc-label{grid-area:l;font-size:13px;font-weight:600}
+  .fdc-bar{grid-area:b;height:14px;background:var(--bg);border:1px solid var(--border);border-radius:2px;position:relative;overflow:hidden}
+  .fdc-bar span{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.85}
+  .fdc-n{grid-area:n;font:600 13px var(--font-mono);text-align:right}
+  .fdc-pct{grid-area:p;font-size:11px;color:var(--muted)}
+  .fdc-note{font-size:13px;line-height:1.5;margin:6px 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft)}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:640px){.fdc{padding:16px}.fdc-step{grid-template-columns:1fr 56px;grid-template-areas:"l n" "b b" "p p"}}
+</style>

@@ -1,0 +1,107 @@
+---
+/**
+ * A armadilha da seleção no teste grátis do cadastro. Duas leituras dos mesmos dados (lojas
+ * com 1–9 pedidos nas 2 primeiras semanas, assinatura no D30): a ingênua (resgatou × não
+ * resgatou) e a certa (a faixa inteira, antes × depois de o teste existir).
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t =
+  lang === "en"
+    ? {
+        title: "Same data, two readings: subscription 30 days after signup (stores with 1–9 orders)",
+        naive: "Naive reading",
+        right: "Right reading",
+        naiveBars: [
+          { label: "Redeemed the trial", v: 53 },
+          { label: "Did not redeem", v: 26 },
+        ],
+        naiveNote: "Looks like the trial doubles subscription. But the engaged store is the one that redeems: this compares two different kinds of store.",
+        rightBars: [
+          { label: "Whole bracket, before the trial", v: 34.3 },
+          { label: "Whole bracket, after the trial", v: 31.9 },
+          { label: "What we would see if the trial caused the gap", v: 38, ghost: true },
+        ],
+        rightNote: "Same kind of store, before × after. If the trial caused those 27 points, the bracket would go up. It went down.",
+        fmt: "en-US",
+      }
+    : {
+        title: "Mesmos dados, duas leituras: assinatura 30 dias depois do cadastro (lojas com 1–9 pedidos)",
+        naive: "Leitura ingênua",
+        right: "Leitura certa",
+        naiveBars: [
+          { label: "Resgatou o teste", v: 53 },
+          { label: "Não resgatou", v: 26 },
+        ],
+        naiveNote: "Parece que o teste dobra a assinatura. Mas a loja engajada é a que resgata: isso compara dois tipos diferentes de loja.",
+        rightBars: [
+          { label: "Faixa inteira, antes do teste", v: 34.3 },
+          { label: "Faixa inteira, depois do teste", v: 31.9 },
+          { label: "O que veríamos se o teste causasse a diferença", v: 38, ghost: true },
+        ],
+        rightNote: "Mesmo tipo de loja, antes × depois. Se o teste causasse aqueles 27 pontos, a faixa subiria. Ela caiu.",
+        fmt: "pt-BR",
+      };
+const pf = new Intl.NumberFormat(t.fmt, { maximumFractionDigits: 1 });
+const views = [
+  { id: "naive", tab: t.naive, bars: t.naiveBars as { label: string; v: number; ghost?: boolean }[], note: t.naiveNote },
+  { id: "right", tab: t.right, bars: t.rightBars as { label: string; v: number; ghost?: boolean }[], note: t.rightNote },
+];
+---
+
+<figure class="sve" data-sve>
+  <p class="sve-title">{t.title}</p>
+  <div class="sve-tabs" role="tablist">
+    {views.map((v, i) => (
+      <button type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} data-tab={v.id}>{v.tab}</button>
+    ))}
+  </div>
+  {views.map((v, i) => (
+    <div data-panel={v.id} hidden={i !== 0}>
+      {v.bars.map(b => (
+        <div class={`sve-row ${b.ghost ? "ghost" : ""}`}>
+          <span class="sve-label">{b.label}</span>
+          <span class="sve-bar"><span style={`width:${((b.v / 60) * 100).toFixed(1)}%`}></span></span>
+          <span class="sve-v">{b.ghost ? "~" : ""}{pf.format(b.v)}%</span>
+        </div>
+      ))}
+      <p class="sve-note">{v.note}</p>
+    </div>
+  ))}
+</figure>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-sve]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const tabs = root.querySelectorAll("[data-tab]");
+    tabs.forEach((b) =>
+      b.addEventListener("click", () => {
+        tabs.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+        root.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
+      })
+    );
+  })();
+</script>
+
+<style>
+  .sve{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .sve-title{font-size:13px;font-weight:600;margin:0 0 12px}
+  .sve-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .sve-tabs button{font:600 12px var(--font-sans);padding:7px 12px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer}
+  .sve-tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .sve-tabs button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .sve-row{display:grid;grid-template-columns:minmax(0,230px) 1fr 56px;gap:12px;align-items:center;margin-bottom:10px}
+  .sve-label{font-size:13px}
+  .sve-bar{height:22px;background:var(--surface);border:1px solid var(--border);border-radius:2px;position:relative;overflow:hidden}
+  .sve-bar span{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+  .sve-row.ghost .sve-bar span{background:repeating-linear-gradient(45deg,var(--muted) 0 4px,transparent 4px 8px);opacity:.6}
+  .sve-row.ghost .sve-label{color:var(--muted);font-style:italic}
+  .sve-v{font:600 14px var(--font-mono);text-align:right}
+  .sve-note{font-size:13px;line-height:1.5;margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft)}
+  @media (max-width:640px){.sve{padding:16px}.sve-row{grid-template-columns:1fr 52px;grid-template-areas:"l v" "b b"}.sve-label{grid-area:l}.sve-v{grid-area:v}.sve-bar{grid-area:b}}
+</style>

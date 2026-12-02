@@ -1,0 +1,316 @@
+---
+title: "Growth engineer é engenheiro de teste: como dobramos de 1.400 para 2.800 lojas vendendo em 3 meses"
+description: "Como o tráfego pago da Brendi saiu de ~1.400 para ~2.800 lojas vendendo por semana entre setembro e novembro de 2026: os testes que ganharam, os que deram empate, o funil depois do clique, o payback de cada bônus, o painel que construímos para a operação e o que aprendi liderando os freelancers que configuram os anúncios."
+date: 2026-12-02T12:00:00-03:00
+lang: "pt"
+category: "growth"
+draft: false
+tags: ["Growth", "MetaAds", "Testes A/B", "Dados", "Produto", "Liderança"]
+translationOf: "en/growth-engineer-is-a-test-engineer"
+---
+
+import LojasVendendoSemana from "@/components/charts/LojasVendendoSemana.astro";
+import PlacarDeTestes from "@/components/diagrams/PlacarDeTestes.astro";
+import FunilDepoisDoClique from "@/components/diagrams/FunilDepoisDoClique.astro";
+import ComparadorDeOfertas from "@/components/diagrams/ComparadorDeOfertas.astro";
+import TetoSimulador from "@/components/diagrams/TetoSimulador.astro";
+import CaminhoDoLead from "@/components/diagrams/CaminhoDoLead.astro";
+import SelecaoVsEfeito from "@/components/diagrams/SelecaoVsEfeito.astro";
+import BarraDePartes from "@/components/charts/BarraDePartes.astro";
+import ParedeDoFacebook from "@/components/diagrams/ParedeDoFacebook.astro";
+import DuasPortas from "@/components/diagrams/DuasPortas.astro";
+
+_Eu lidero aquisição na Brendi e criei o **Anderson**, o agente de IA que gerencia
+o tráfego pago da maior parte das lojas que anunciam pela Brendi: toda semana ele
+decide o que criar, o que pausar e onde colocar o dinheiro. Este é o relato dos três
+meses em que dobramos o número de lojas vendendo por ele. (A história do Anderson
+está em [dois anos de Brendi](/writing/dois-anos-de-brendi).)_
+
+No fim de agosto, **~1.400 lojas** vendiam pelo tráfego pago da Brendi numa
+semana. Na última semana de novembro, **2.837**. Dobramos em 12 semanas, e a
+meta é passar de **3.000** na primeira semana inteira de dezembro.
+
+"Loja vendendo" aqui é uma régua dura: a loja precisa ter **ao menos uma venda
+atribuída ao anúncio da Meta naquela semana**. Não conta loja cadastrada, nem
+loja com anúncio ligado que não vendeu. É a régua que importa para o lojista, e
+por isso é a que a gente persegue.
+
+<LojasVendendoSemana lang="pt" />
+
+E não é só contagem de lojas. Somando desde o começo, o MetaAds já rastreou
+**mais de R$58 milhões em vendas** para os restaurantes que anunciam por ele.
+
+Este post é sobre **como** essa curva subiu. E a resposta curta é: muito menos
+por ideia genial e muito mais por **teste**. Testar, medir, desligar o que não
+funciona e dobrar a aposta no que funciona, toda semana.
+
+## Growth engineer é engenheiro de teste
+
+Quando me perguntam o que faz um growth engineer, a melhor resposta que tenho é
+essa: **é um engenheiro de teste**. Não de teste de software (também), mas de
+teste de hipótese de negócio.
+
+O ciclo é sempre o mesmo:
+
+1. **Aposta.** "Se a loja ganhar R$200 de anúncio ao se cadastrar, mais lojas vão
+   assinar a Brendi."
+2. **Desenho.** Tem grupo de controle? Se não tem, por quê, e o que isso me
+   impede de concluir?
+3. **Métrica de ponta a ponta.** Não clique: loja que **configurou** e
+   **vendeu**. Clique é barato; venda é o que paga a conta.
+4. **Janela.** Com o volume que temos, quantos dias preciso para enxergar o
+   efeito que espero? Janela curta não diz "não mudou"; diz "não dá para saber".
+5. **Decisão.** Ganhou, gradua. Empatou, desliga e o dinheiro vai para outro
+   lugar. Depende, corta pelo pedaço que funciona.
+
+Rodamos muitos testes no tráfego pago este ano. Eu desenhei a maioria e fui eu
+quem decidiu o que graduar e o que desligar. Estes são os sete que mais mudaram o
+rumo:
+
+<PlacarDeTestes lang="pt" />
+
+O placar não é de vitórias, e essa é a parte que mais gosto. **Empate também é
+resultado**: o marco de 25 pedidos custou dinheiro de verdade e não mostrou
+efeito contra o grupo de controle. Decidi desligar ele, e o orçamento foi para o
+que funcionava, como a campanha 50+ pedidos, que em novembro trouxe 44% dos
+anúncios configurados. Por isso conto cada empate como acerto: é dinheiro que
+muda de lugar. (Já contei aqui como fazemos o mesmo com o agente de IA, [toda versão
+nova contra a atual em metade das lojas](/writing/o-sorteio-saiu-torto).)
+
+### A armadilha da seleção
+
+Um exemplo de por que o desenho importa. Quem resgatou o teste grátis no
+cadastro assinou a Brendi **duas vezes mais** que quem não resgatou: 53% contra
+26%, entre lojas com 1 a 9 pedidos nas primeiras duas semanas.
+
+Parece vitória. Não é. A loja mais engajada é justamente a que resgata o teste,
+então a diferença diz **quem** resgata, não **o que** o teste causa. A prova:
+se o teste causasse esses 27 pontos, a faixa inteira teria subido para perto de
+38%. Ela caiu de 34% para 32%.
+
+<SelecaoVsEfeito lang="pt" />
+
+A leitura certa, comparando lojas parecidas **antes e depois** do teste existir:
+os cadastros subiram ~40%, os novos assinantes por semana ficaram iguais.
+O teste **não** fez a Brendi ganhar mais assinantes. Mas ele trouxe ~500 das
+lojas que vendem pelo tráfego toda semana, e isso também é resultado.
+
+O resgate virou outra coisa útil: um **sinal**. Loja que resgata tem o dobro de
+chance de assinar, então o time comercial sabe para quem ligar primeiro.
+
+## O funil depois do clique
+
+Popup bom é o que faz a loja **configurar e vender**, não o que faz clicar. Por
+isso, para cada oferta, a gente acompanha o caminho inteiro e pergunta: **onde
+as lojas param, e por quê?**
+
+<FunilDepoisDoClique lang="pt" />
+
+Duas coisas saltaram desse funil:
+
+- **A primeira tela do cadastro perde metade.** Por isso o A/B de arte do popup
+  deu empate: ele mexia em chegar, e o problema era continuar.
+- **Dizer sim não é configurar.** Entre as lojas que aceitaram o teste grátis,
+  53% não chegaram a ter o anúncio no ar, e a maioria travou no mesmo lugar:
+  conectar a conta do Facebook. Não era falta de vontade nem de dinheiro. Era
+  burocracia da Meta, e é por isso que os freelancers existem (mais abaixo).
+
+<ParedeDoFacebook lang="pt" />
+
+### Telas de cadastro e UTMs: de onde vem cada loja
+
+Para saber o que funciona, cada loja precisa chegar **com a origem anotada**. Isso
+parece óbvio e deu trabalho:
+
+- **Cada popup, sininho e link leva a sua UTM** (a etiqueta de origem na URL).
+  Quando uma ação de marketing não levava a UTM até o pedido de configuração, o
+  resultado era "gastamos e não sabemos se trouxe alguém".
+- **A pergunta "como conheceu?"** no cadastro ajuda, mas engana: "anúncio nas
+  redes" é a resposta mais comum e a que menos converte em assinatura. Indicação e
+  campanha da própria Brendi trazem as melhores lojas.
+- **A origem do setup** é o que fecha a conta. Em novembro, dos anúncios
+  configurados, 44% vieram da campanha 50+ pedidos, 42% do teste grátis do
+  cadastro e 10% do depósito dobrado.
+
+<BarraDePartes
+  lang="pt"
+  title="De onde vieram os anúncios configurados em novembro"
+  items={[
+    { label: "Campanha 50+ pedidos (bônus de R$400)", value: 44, note: "Só para lojas que já vendem bem: a melhor qualidade." },
+    { label: "Teste grátis do cadastro", value: 42, note: "Volume alto, mas é a origem que mais para depois." },
+    { label: "Depósito dobrado", value: 10, note: "A loja põe dinheiro próprio e fica mais." },
+    { label: "Outros (indicação, manual)", value: 4 },
+  ]}
+  caption="Passe o mouse ou toque numa parte. Cada setup carrega a origem anotada desde o primeiro clique."
+/>
+
+No dia a dia, essa mesma pergunta vive numa tela do painel de gestão: quantos
+pedidos de configuração chegaram por canal e quantos viraram configuração.
+
+![Tela "Funil de Leads" do painel de gestão: pedidos de configuração por canal (anúncio, disparo, popup, indicação, orgânico) e quantos viraram onboard na semana](/growth-painel-funil-leads.jpg)
+
+_Funil de leads por canal no painel, semana de 30/11 a 02/12. Nessa semana,
+anúncio e disparo converteram melhor que popup._
+
+E um cuidado que vale para qualquer métrica de aquisição: **definir a régua antes
+de olhar o número.** Para o custo de aquisição de cliente (CAC) do lojista, a régua
+que adotamos é "cliente novo **para aquela loja**", porque quem paga o anúncio é o
+lojista. No caminho, descobrimos que um marcador de "cliente novo" errava em ~60%
+dos casos, sempre para o mesmo lado. Sem corrigir isso, o CAC parecia pior do que
+era.
+
+## CAC payback: cada bônus se paga?
+
+Bônus de entrada é investimento: a Brendi coloca dinheiro de anúncio (ou perdoa
+taxa) e espera receber de volta em taxa semanal e assinatura. A pergunta é **em
+quanto tempo, e para qual loja**.
+
+Fiz essa conta oferta por oferta, e a resposta muda com o porte da loja, medido
+em pedidos por semana antes de começar:
+
+<ComparadorDeOfertas lang="pt" />
+
+O que esse comparador mostra:
+
+- **Na loja pequena, o teste grátis não se paga.** Ela vende no primeiro mês
+  (81%), mas só um terço segue vendendo depois. A mesma loja, quando **põe
+  dinheiro próprio** (depósito dobrado), fica muito mais: quem põe dinheiro
+  cuida da campanha.
+- **R$200 dobrado rende o mesmo que R$300 dobrado** para o cliente, e custa ~1/3
+  menos para a Brendi.
+- **Na loja maior, quase qualquer oferta funciona**: 98% a 100% vendem no
+  primeiro mês, com retorno de 13× a 14×. A dúvida ali não é se funciona, é
+  **quanto dar**. A campanha de R$400 sem depósito é a mais generosa e ainda
+  precisa provar que se paga. A primeira cobrança acontece em dezembro.
+
+Disso saiu a proposta que levei para 2027: **duas portas de entrada**. Loja com menos de
+10 pedidos por semana entra com depósito de R$200 dobrado. Loja com 10 ou mais
+entra com bônus. Sem teste grátis para quem ainda vende pouco.
+
+<DuasPortas lang="pt" />
+
+## Crescer com qualidade (e bater a meta)
+
+Bater a meta comprando loja ruim é fácil: dá bônus para todo mundo e a curva
+sobe por um mês. Por isso a gente olha **coortes**, as turmas de lojas pela
+semana em que entraram.
+
+- **Quem entrou em agosto segue firme:** 90% ainda rodando na 8ª semana.
+- **As paradas subiram:** de ~4,5% para 6,8% das lojas rodando por semana, no
+  mesmo período em que o teste grátis cresceu.
+- **Quem para de vender, e por quê.** Olhando ~500 lojas que pararam de vender
+  em duas semanas de novembro: metade **seguiu rodando** e só teve uma semana sem
+  venda (volta sozinha). 22% foram desligadas pelo dono, e dois terços dessas
+  tinham retorno de **3× ou mais** (o anúncio funcionava). Lojas do teste grátis
+  eram 37% das saídas, com 18% da base.
+
+<BarraDePartes
+  lang="pt"
+  title="Por que ~500 lojas pararam de vender (duas semanas de novembro)"
+  items={[
+    { label: "Seguiu rodando, só não vendeu na semana", value: 49, note: "Na maioria volta sozinha. Não é saída de verdade." },
+    { label: "Dono desligou ou pausou", value: 22, note: "Dois terços com retorno de 3× ou mais: o anúncio funcionava." },
+    { label: "Não assinou a Brendi", value: 11, note: "Quase todas do teste grátis." },
+    { label: "Meta não entregou ou deu erro", value: 8 },
+    { label: "Cancelou a Brendi", value: 6 },
+    { label: "Sem saldo", value: 4 },
+  ]}
+  caption="Só 27% das saídas tinham retorno abaixo de 1×. A maioria não parou por falta de resultado."
+/>
+
+Essa última linha me fez mudar uma prioridade: em vez de só trazer loja nova, **falar
+com a loja boa antes que ela desligue**.
+
+E existe uma conta simples que explica por que qualidade importa tanto. Se
+entram `E` lojas por semana e uma fração `c` para, a base tende a `E ÷ c`. É o
+teto:
+
+<TetoSimulador lang="pt" />
+
+Hoje rodamos tráfego em ~28% da base da Brendi. A meta de 2027 é **55%**. O
+simulador mostra que só mais entrada não leva lá. É preciso **parar menos** (de
+~6,8% para ~5% por semana) **e** configurar mais rápido.
+
+## O painel que a operação precisava
+
+Crescer de 1.400 para 2.800 lojas vendendo significa configurar centenas de
+anúncios por semana, cada um com um lojista do outro lado. Planilha não segura
+isso. Construímos o **painel de gestão do MetaAds** (no Replit), e ele virou o
+sistema nervoso da operação:
+
+- **Quase 50 telas**: leads, fila de cada pessoa, popups e campanhas com teste A/B,
+  coortes, funil, contas paradas, financeiro, notas fiscais, chamadas, suporte.
+- **Popups com A/B e público por lista**, montados e publicados pelo próprio
+  time, sem deploy.
+- **Desde que foi para o GitHub (22/11), ~60 PRs em 10 dias**, com
+  revisão, testes e uma checagem diária de que o que está no ar é o que está no
+  repositório (publicar direto da ferramenta e esquecer o GitHub é fácil).
+
+![Tela de popups do painel de gestão: lista de campanhas ativas com versões em teste A/B e A/B/C, cada uma com edição e métricas](/growth-painel-popups.jpg)
+
+_As campanhas de popup da Black Friday no painel, cada versão em teste A/B ou
+A/B/C. O time cria, publica e pausa sem depender de deploy._
+
+![Métricas de uma campanha de popup no painel: lojas liberadas, que visualizaram e que clicaram, com taxa de clique de 10,2%](/growth-painel-popup-metricas.jpg)
+
+_As métricas de uma versão: 928 lojas viram, 95 clicaram (10,2%). Foi assim que
+achamos a versão perdedora, com 4,3%._
+
+![Tela de leads do painel de gestão: cada pedido de configuração com origem, oferta, telefone, freela responsável, contato e status (nomes e telefones trocados)](/growth-painel-leads.jpg)
+
+_A lista de leads: cada pedido de configuração com a origem (anúncio, orgânico,
+popup), a oferta, o freela responsável e o status do contato. Foram 1.220 pedidos
+pelo app em 30 dias (nomes e telefones trocados para o post)._
+
+Uma lição de lá, que vale para qualquer ferramenta "low-code" em produção: a
+publicação copia a estrutura do banco de desenvolvimento. Uma PR que juntou o
+código sem criar antes a coluna nova derrubou uma tela por 13 minutos. Desde
+então, mudança de banco tem um passo a passo próprio.
+
+## Liderar quem configura
+
+Quem faz a configuração com o lojista é um time de **freelancers**. Eles são o
+elo entre "a loja disse sim" e "o anúncio está no ar", e o funil mostrou que é
+ali que mais loja se perde. Liderar esse time virou parte do trabalho de growth:
+
+<CaminhoDoLead lang="pt" />
+
+![Tela "Fila dos freelas" do painel: lista de lojas esperando resposta, a conversa de WhatsApp aberta e os botões de status (nomes, telefones e links trocados)](/growth-painel-minha-fila.jpg)
+
+_A fila de cada freela: quem escreveu e há quanto tempo, a conversa de WhatsApp
+dentro do painel e os botões para mudar o status (configurando, conectado,
+recusado) sem sair da tela. Nomes, telefones e links trocados para o post._
+
+![Tela "Operação do Desk" do painel: chamadas, respostas, tempo até o primeiro contato, onboards e a tabela de leads chamados com prova por pessoa (nomes trocados)](/growth-painel-operacao-desk.jpg)
+
+_A operação da semana no painel: 813 chamadas, 60% de resposta, 62% chamados em
+até 1 hora. A tabela mostra quantos contatos de cada pessoa têm prova (nomes
+trocados para o post)._
+
+O que aprendi nesse papel:
+
+- **Capacidade é número, não sensação.** Medimos ~250 configurações por semana
+  com o time de hoje. Quando uma campanha trouxe mais pedidos que isso, a fila
+  cresceu e a configuração em até 3 dias caiu de 63% para 31%. Oferta nova só sai
+  quando a fila aguenta.
+- **Remuneração alinhada ao resultado.** Pagamento por configuração concluída, com
+  bônus por volume na semana, e qualidade medida por pessoa (quantas das lojas
+  configuradas vendem em 14 dias).
+- **Distribuição justa.** O lead vai para quem pediu trabalho e pegou menos no dia,
+  num sorteio curto, e não para quem clica mais rápido.
+- **O canal tem limite.** Quando um popup trouxe ~200 pedidos em 4 horas, números
+  de WhatsApp foram bloqueados por excesso de contato frio. Hoje o primeiro
+  contato sai pelo número oficial, com modelo aprovado e teto por dia.
+
+## O que vem
+
+- **Primeira semana inteira de dezembro:** a leitura dos 3.000. Atualizo este
+  post com o resultado.
+- **2027:** as duas portas de entrada, **self-onboard** (a loja configura sozinha
+  o que hoje trava no Facebook), uma equipe fixa de configuração e um plano para
+  parar menos: saldo, pagamento pendente na Meta e as quatro primeiras semanas.
+
+Se tem uma coisa que eu levaria deste trimestre para qualquer time de growth, é
+esta: **o placar dos testes importa mais que o placar da meta.** A meta é a
+consequência. Os testes, inclusive os que deram empate, são o que diz onde pôr o
+próximo real.

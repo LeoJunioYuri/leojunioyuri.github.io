@@ -1,0 +1,230 @@
+---
+/**
+ * Placar dos testes de aquisição de 2026: cada cartão diz a hipótese, como foi medido, o
+ * resultado e a decisão. Filtro por resultado (ganhou, empate/sem efeito, depende).
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type Verdict = "win" | "null" | "mixed";
+type Card = { verdict: Verdict; title: string; bet: string; how: string; result: string; decision: string };
+
+const pt: Card[] = [
+  {
+    verdict: "mixed",
+    title: "Teste grátis no cadastro",
+    bet: "Dar R$200 de anúncio + 2 semanas sem taxa para toda loja nova faria mais lojas assinarem a Brendi.",
+    how: "Assinatura 30 dias depois do cadastro, antes × depois, comparando lojas com o mesmo volume de pedidos.",
+    result: "Cadastros subiram ~40%, novos assinantes ficaram iguais. Mas ~18% das lojas vendendo por anúncio vieram dele.",
+    decision: "Fica até a meta. Em 2027, só para quem já vende o bastante.",
+  },
+  {
+    verdict: "null",
+    title: "Marco de 25 pedidos (com grupo de controle)",
+    bet: "Oferecer o teste quando a loja bate 25 pedidos pegaria o momento certo.",
+    how: "Sorteio: metade recebeu a oferta, metade não. Configurou e vendendo na 4ª semana.",
+    result: "13,6% configuraram com oferta, 14,8% sem. Vendendo: 9,9% × 10,7%.",
+    decision: "Encerrado. Dinheiro sem efeito medido.",
+  },
+  {
+    verdict: "null",
+    title: "Criativo do popup (A × B)",
+    bet: "Uma arte melhor faria mais lojas clicarem no popup do tráfego pago.",
+    how: "Duas artes sorteadas por loja, taxa de clique, teste de significância.",
+    result: "11,1% × 10,7% (p ≈ 0,62). Empate. E a arte A pesava 1,8 MB e não carregava para 1 em cada 15 lojas.",
+    decision: "Não repetir. A alavanca era a primeira tela do cadastro, não a arte.",
+  },
+  {
+    verdict: "win",
+    title: "Popup da campanha: prêmio × funcionalidades",
+    bet: "Mostrar o dinheiro na frente converte mais que mostrar o que a loja destrava.",
+    how: "Versão sorteada por loja; medimos quem terminou a configuração, não quem clicou.",
+    result: "Mais lojas configuraram na versão do prêmio.",
+    decision: "Todas as lojas foram para a versão prêmio.",
+  },
+  {
+    verdict: "mixed",
+    title: "Black Friday: três versões de popup",
+    bet: "Bônus pronto × depósito dobrado, cada um com mais de uma versão de texto.",
+    how: "Versões sorteadas, medindo clique e configuração por versão.",
+    result: "Em cada oferta, uma versão perdeu feio (4,3% de clique contra ~10% das outras, no bônus pronto). As outras duas ficaram perto.",
+    decision: "Tiramos só a perdedora, em vez de ficar só com a vencedora: mantém alcance e segue aprendendo.",
+  },
+  {
+    verdict: "null",
+    title: "Depósito de R$200 × R$300, ambos dobrados",
+    bet: "Depósito maior daria mais resultado para a loja.",
+    how: "Mesmas 7 semanas, separando loja pequena e grande.",
+    result: "Para o cliente, empate (90% × 88% venderam no 1º mês). Para a Brendi, o de R$200 custa ~1/3 menos.",
+    decision: "R$200 vira o padrão da porta de entrada da loja pequena.",
+  },
+  {
+    verdict: "null",
+    title: "Tirar uma tela do cadastro",
+    bet: "Menos passos, mais lojas pagando.",
+    how: "Antes × depois, ponta a ponta até o pagamento.",
+    result: "O abandono só mudou de tela. E com ~16 pagamentos por dia, a janela era curta demais para ver efeito menor que ~35%.",
+    decision: "Antes de mudar funil: definir a métrica final e o tamanho da janela.",
+  },
+];
+
+const en: Card[] = [
+  {
+    verdict: "mixed",
+    title: "Free trial at signup",
+    bet: "Giving every new store R$200 of ads + 2 fee-free weeks would make more stores subscribe to Brendi.",
+    how: "Subscription 30 days after signup, before × after, comparing stores with the same order volume.",
+    result: "Signups rose ~40%, new subscribers stayed flat. But ~18% of the stores selling through ads came from it.",
+    decision: "Stays until the goal. In 2027, only for stores that already sell enough.",
+  },
+  {
+    verdict: "null",
+    title: "25-order milestone (with a control group)",
+    bet: "Offering the trial when a store hits 25 orders would catch the right moment.",
+    how: "Random split: half got the offer, half did not. Set up and selling in week 4.",
+    result: "13.6% set up with the offer, 14.8% without. Selling: 9.9% × 10.7%.",
+    decision: "Ended. Money with no measured effect.",
+  },
+  {
+    verdict: "null",
+    title: "Popup creative (A × B)",
+    bet: "Better art would make more stores click the paid-traffic popup.",
+    how: "Two images drawn per store, click rate, significance test.",
+    result: "11.1% × 10.7% (p ≈ 0.62). A tie. And image A weighed 1.8 MB and failed to load for 1 in 15 stores.",
+    decision: "Do not rerun. The lever was the first signup screen, not the art.",
+  },
+  {
+    verdict: "win",
+    title: "Campaign popup: prize × features",
+    bet: "Showing the money up front converts better than showing what the store unlocks.",
+    how: "Version drawn per store; we measured who finished setup, not who clicked.",
+    result: "More stores finished setup on the prize version.",
+    decision: "Every store moved to the prize version.",
+  },
+  {
+    verdict: "mixed",
+    title: "Black Friday: three popup versions",
+    bet: "Ready-made bonus × doubled deposit, each with more than one copy.",
+    how: "Versions drawn per store, measuring click and setup per version.",
+    result: "In each offer, one version lost badly (4.3% clicks against ~10% for the others, on the ready-made bonus). The other two were close.",
+    decision: "We dropped only the loser instead of keeping only the winner: keeps reach and keeps learning.",
+  },
+  {
+    verdict: "null",
+    title: "R$200 × R$300 deposit, both doubled",
+    bet: "A bigger deposit would give the store better results.",
+    how: "Same 7 weeks, splitting small and large stores.",
+    result: "For the customer, a tie (90% × 88% sold in the first month). For Brendi, R$200 costs ~1/3 less.",
+    decision: "R$200 becomes the default entry for small stores.",
+  },
+  {
+    verdict: "null",
+    title: "Removing a signup screen",
+    bet: "Fewer steps, more stores paying.",
+    how: "Before × after, end to end until payment.",
+    result: "Drop-off just moved to the next screen. And at ~16 payments a day, the window was too short to see effects under ~35%.",
+    decision: "Before touching a funnel: fix the final metric and the window size.",
+  },
+];
+
+const cards = lang === "en" ? en : pt;
+const t =
+  lang === "en"
+    ? {
+        title: "Scoreboard: seven acquisition tests in 2026",
+        all: "All",
+        win: "Won",
+        null: "Tie / no effect",
+        mixed: "It depends",
+        bet: "Bet",
+        how: "How we measured",
+        result: "Result",
+        decision: "Decision",
+        hint: "Filter by result. Most tests did not win, and that is the point: each one closed a door or redirected money.",
+      }
+    : {
+        title: "Placar: sete testes de aquisição em 2026",
+        all: "Todos",
+        win: "Ganhou",
+        null: "Empate / sem efeito",
+        mixed: "Depende",
+        bet: "Aposta",
+        how: "Como medimos",
+        result: "Resultado",
+        decision: "Decisão",
+        hint: "Filtre pelo resultado. A maioria não ganhou, e essa é a graça: cada um fechou uma porta ou mudou o destino do dinheiro.",
+      };
+const counts = { win: 0, null: 0, mixed: 0 } as Record<Verdict, number>;
+cards.forEach(c => counts[c.verdict]++);
+---
+
+<figure class="pdt" data-pdt>
+  <p class="pdt-title">{t.title}</p>
+  <div class="pdt-filters" role="group">
+    <button type="button" aria-pressed="true" data-f="all">{t.all} · {cards.length}</button>
+    <button type="button" aria-pressed="false" data-f="win"><i class="v-win"></i>{t.win} · {counts.win}</button>
+    <button type="button" aria-pressed="false" data-f="null"><i class="v-null"></i>{t.null} · {counts.null}</button>
+    <button type="button" aria-pressed="false" data-f="mixed"><i class="v-mixed"></i>{t.mixed} · {counts.mixed}</button>
+  </div>
+  <div class="pdt-grid">
+    {cards.map(c => (
+      <article class={`pdt-card ${c.verdict}`} data-v={c.verdict}>
+        <p class="pdt-badge"><i class={`v-${c.verdict}`}></i>{t[c.verdict]}</p>
+        <h4>{c.title}</h4>
+        <dl>
+          <dt>{t.bet}</dt><dd>{c.bet}</dd>
+          <dt>{t.how}</dt><dd>{c.how}</dd>
+          <dt>{t.result}</dt><dd>{c.result}</dd>
+          <dt>{t.decision}</dt><dd class="dec">{c.decision}</dd>
+        </dl>
+      </article>
+    ))}
+  </div>
+  <figcaption>{t.hint}</figcaption>
+</figure>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-pdt]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const btns = root.querySelectorAll("[data-f]");
+    btns.forEach((b) =>
+      b.addEventListener("click", () => {
+        btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        const f = b.dataset.f;
+        root.querySelectorAll(".pdt-card").forEach((c) => {
+          c.hidden = f !== "all" && c.dataset.v !== f;
+        });
+      })
+    );
+  })();
+</script>
+
+<style>
+  .pdt{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .pdt-title{font-size:13px;font-weight:600;margin:0 0 12px}
+  .pdt-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .pdt-filters button{font:600 12px var(--font-sans);padding:7px 12px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .pdt-filters button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .pdt-filters button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .pdt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .pdt-card{padding:14px 16px;border:1px solid var(--border);background:var(--surface);border-radius:4px;min-width:0}
+  .pdt-card[hidden]{display:none}
+  .pdt-card.win{border-color:var(--accent)}
+  .pdt-card h4{font-size:14px;font-weight:700;margin:6px 0 8px;line-height:1.3}
+  .pdt-badge{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0;display:flex;align-items:center;gap:6px}
+  .pdt dl{margin:0;font-size:12.5px;line-height:1.45}
+  .pdt dt{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:8px}
+  .pdt dd{margin:2px 0 0}
+  .pdt dd.dec{font-weight:600}
+  i[class^="v-"]{display:inline-block;width:9px;height:9px;border-radius:50%}
+  .v-win{background:var(--accent)}
+  .v-null{background:transparent;border:2px solid var(--muted)}
+  .v-mixed{background:linear-gradient(90deg,var(--accent) 50%,var(--muted) 50%)}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:640px){.pdt{padding:16px}.pdt-grid{grid-template-columns:1fr}}
+</style>

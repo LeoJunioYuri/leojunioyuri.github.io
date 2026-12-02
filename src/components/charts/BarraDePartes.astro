@@ -1,0 +1,85 @@
+---
+/**
+ * Uma barra 100% empilhada com legenda: de que é feito um total (ex.: origem dos setups,
+ * motivos de saída). Passe o mouse ou toque numa parte para destacar e ler a nota dela.
+ */
+interface Item {
+  label: string;
+  value: number;
+  note?: string;
+}
+interface Props {
+  title: string;
+  items: Item[];
+  caption?: string;
+  lang?: "pt" | "en";
+}
+const { title, items, caption, lang = "pt" } = Astro.props;
+const total = items.reduce((s, i) => s + i.value, 0);
+const pf = new Intl.NumberFormat(lang === "en" ? "en-US" : "pt-BR", { maximumFractionDigits: 0 });
+// Tons do accent do site, do mais forte ao mais fraco; o último item ("outros") fica neutro.
+const shades = [1, 0.78, 0.58, 0.42, 0.3, 0.2];
+---
+
+<figure class="bdp" data-bdp>
+  <p class="bdp-title">{title}</p>
+  <div class="bdp-bar" role="img" aria-label={title}>
+    {items.map((it, i) => (
+      <span
+        class="bdp-seg"
+        data-i={i}
+        style={`width:${((it.value / total) * 100).toFixed(2)}%;opacity:${shades[i] ?? 0.2}`}
+        title={`${it.label}: ${pf.format((it.value / total) * 100)}%`}
+      >
+        {it.value / total >= 0.08 ? `${pf.format((it.value / total) * 100)}%` : ""}
+      </span>
+    ))}
+  </div>
+  <ul class="bdp-legend">
+    {items.map((it, i) => (
+      <li data-i={i} tabindex="0">
+        <i style={`opacity:${shades[i] ?? 0.2}`}></i>
+        <span class="bdp-l">{it.label}</span>
+        <b>{pf.format((it.value / total) * 100)}%</b>
+        {it.note && <em>{it.note}</em>}
+      </li>
+    ))}
+  </ul>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll("[data-bdp]:not([data-ready])").forEach((root) => {
+      root.setAttribute("data-ready", "");
+      const segs = root.querySelectorAll(".bdp-seg");
+      const lis = root.querySelectorAll(".bdp-legend li");
+      const on = (i) => {
+        segs.forEach((s) => s.classList.toggle("dim", i !== null && s.dataset.i !== i));
+        lis.forEach((l) => l.classList.toggle("hi", l.dataset.i === i));
+      };
+      [...segs, ...lis].forEach((el) => {
+        el.addEventListener("mouseenter", () => on(el.dataset.i));
+        el.addEventListener("focus", () => on(el.dataset.i));
+        el.addEventListener("click", () => on(el.dataset.i));
+      });
+      root.addEventListener("mouseleave", () => on(null));
+    });
+  })();
+</script>
+
+<style>
+  .bdp{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .bdp-title{font-size:13px;font-weight:600;margin:0 0 12px}
+  .bdp-bar{display:flex;height:34px;border-radius:3px;overflow:hidden;gap:2px;background:var(--bg)}
+  .bdp-seg{background:var(--accent);color:var(--accent-fg);font:600 12px var(--font-mono);display:flex;align-items:center;justify-content:center;transition:filter .15s,opacity .15s;cursor:default;min-width:3px}
+  .bdp-seg.dim{filter:grayscale(1) brightness(.6)}
+  .bdp-legend{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+  .bdp-legend li{display:grid;grid-template-columns:12px 1fr auto;column-gap:10px;align-items:baseline;font-size:13px;padding:4px 6px;border-radius:3px;outline:none}
+  .bdp-legend li.hi{background:var(--accent-soft)}
+  .bdp-legend i{width:12px;height:12px;border-radius:2px;background:var(--accent);align-self:center}
+  .bdp-legend b{font-family:var(--font-mono)}
+  .bdp-legend em{grid-column:2 / 4;font-style:normal;font-size:12px;color:var(--muted)}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:640px){.bdp{padding:16px}}
+</style>

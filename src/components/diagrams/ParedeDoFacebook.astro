@@ -1,0 +1,61 @@
+---
+/**
+ * A "parede" entre a loja dizer sim e o anúncio ir ao ar: os passos de conectar a conta da
+ * Meta. 383 das 545 lojas que disseram sim e não configuraram pararam nesse trecho, que não
+ * registrava em qual passo cada uma desistia.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t =
+  lang === "en"
+    ? {
+        title: "The wall between \"yes\" and \"ad live\"",
+        before: "Store said yes",
+        after: "Ad live",
+        steps: ["Facebook login", "Business account", "Ad account", "Page", "Partnership with Brendi", "Card"],
+        stat: "383 of the 545 stores that said yes and never got set up stopped somewhere in here.",
+        blind: "And we didn't know where: this stretch logged no step. Lesson: before redesigning a screen, measure each step.",
+      }
+    : {
+        title: "A parede entre o \"sim\" e o \"anúncio no ar\"",
+        before: "Loja disse sim",
+        after: "Anúncio no ar",
+        steps: ["Login no Facebook", "Conta business", "Conta de anúncios", "Página", "Parceria com a Brendi", "Cartão"],
+        stat: "383 das 545 lojas que disseram sim e não configuraram pararam em algum ponto daqui.",
+        blind: "E não sabíamos em qual: esse trecho não registrava nenhum passo. Lição: antes de redesenhar a tela, medir cada passo.",
+      };
+---
+
+<figure class="pdf">
+  <p class="pdf-title">{t.title}</p>
+  <div class="pdf-flow">
+    <span class="pdf-end ok">{t.before}</span>
+    <div class="pdf-wall">
+      {t.steps.map((s, i) => (
+        <span class="pdf-step"><b>{i + 1}</b>{s}</span>
+      ))}
+      <span class="pdf-fog" aria-hidden="true">?</span>
+    </div>
+    <span class="pdf-end">{t.after}</span>
+  </div>
+  <p class="pdf-stat">{t.stat}</p>
+  <figcaption>{t.blind}</figcaption>
+</figure>
+
+<style>
+  .pdf{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .pdf-title{font-size:13px;font-weight:600;margin:0 0 14px}
+  .pdf-flow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+  .pdf-end{font-size:12px;font-weight:700;padding:8px 10px;border:1px solid var(--border);border-radius:4px;background:var(--surface);text-align:center;max-width:110px}
+  .pdf-end.ok{border-color:var(--accent)}
+  .pdf-wall{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px;border:2px dashed var(--accent);border-radius:6px;background:var(--accent-soft)}
+  .pdf-step{display:flex;align-items:center;gap:6px;font-size:12px;padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:4px}
+  .pdf-step b{font:600 11px var(--font-mono);color:var(--muted)}
+  .pdf-fog{position:absolute;right:-10px;top:-12px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-weight:700;font-size:14px}
+  .pdf-stat{font-size:14px;font-weight:600;margin:14px 0 0}
+  figcaption{font-size:12px;color:var(--muted);margin-top:6px}
+  @media (max-width:640px){.pdf{padding:16px}.pdf-flow{grid-template-columns:1fr}.pdf-end{max-width:none}.pdf-wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>

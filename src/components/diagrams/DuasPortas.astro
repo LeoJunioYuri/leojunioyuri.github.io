@@ -1,0 +1,59 @@
+---
+/**
+ * A proposta de entrada para 2027: o porte da loja (pedidos por semana) decide a porta.
+ * Pequena entra pondo dinheiro (depósito dobrado); maior entra com bônus.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t =
+  lang === "en"
+    ? {
+        title: "2027 proposal: two entry doors",
+        q: "How many orders a week does the store do?",
+        a: { when: "Under 10", name: "Doubled deposit", what: "Store deposits R$200, Brendi adds R$200: 4 weeks of R$100 in ads. Fee only after the first sale.", why: "Stores that put in money stay. Pays back in ~3 months." },
+        b: { when: "10 or more", name: "Bonus", what: "R$400 in ads for a month, no deposit.", why: "Almost all sell (98–100%) with 13–14× returns. The open question is the bonus size." },
+        out: "No more free trial for stores that still sell little.",
+      }
+    : {
+        title: "Proposta para 2027: duas portas de entrada",
+        q: "Quantos pedidos por semana a loja faz?",
+        a: { when: "Menos de 10", name: "Depósito dobrado", what: "A loja deposita R$200, a Brendi coloca mais R$200: 4 semanas de R$100 em anúncio. Taxa só depois da 1ª venda.", why: "Quem põe dinheiro fica. Volta em ~3 meses." },
+        b: { when: "10 ou mais", name: "Bônus", what: "R$400 em anúncio por um mês, sem depósito.", why: "Quase todas vendem (98–100%) com retorno de 13–14×. A dúvida é o tamanho do bônus." },
+        out: "Sai o teste grátis para quem ainda vende pouco.",
+      };
+---
+
+<figure class="dpo">
+  <p class="dpo-title">{t.title}</p>
+  <div class="dpo-q">{t.q}</div>
+  <div class="dpo-branches">
+    {[t.a, t.b].map(d => (
+      <div class="dpo-door">
+        <span class="dpo-when">{d.when}</span>
+        <p class="dpo-name">{d.name}</p>
+        <p class="dpo-what">{d.what}</p>
+        <p class="dpo-why">{d.why}</p>
+      </div>
+    ))}
+  </div>
+  <figcaption>{t.out}</figcaption>
+</figure>
+
+<style>
+  .dpo{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .dpo-title{font-size:13px;font-weight:600;margin:0 0 14px}
+  .dpo-q{margin:0 auto;max-width:360px;text-align:center;font-size:14px;font-weight:700;padding:10px 14px;border:2px solid var(--accent);border-radius:999px;background:var(--accent-soft);position:relative}
+  .dpo-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px;position:relative}
+  .dpo-branches::before{content:"";position:absolute;top:-20px;left:25%;right:25%;height:14px;border:2px solid var(--border);border-bottom:none;border-radius:6px 6px 0 0}
+  .dpo-branches::after{content:"";position:absolute;top:-28px;left:50%;height:8px;border-left:2px solid var(--border)}
+  .dpo-door{padding:14px 16px;border:1px solid var(--border);background:var(--surface);border-radius:4px}
+  .dpo-when{display:inline-block;font:600 11px var(--font-mono);padding:3px 8px;border-radius:999px;background:var(--accent);color:var(--accent-fg)}
+  .dpo-name{font-size:15px;font-weight:700;margin:8px 0 6px}
+  .dpo-what{font-size:13px;line-height:1.5;margin:0}
+  .dpo-why{font-size:12.5px;line-height:1.45;color:var(--muted);margin:8px 0 0}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px;text-align:center}
+  @media (max-width:640px){.dpo{padding:16px}.dpo-branches{grid-template-columns:1fr}.dpo-branches::before,.dpo-branches::after{display:none}}
+</style>

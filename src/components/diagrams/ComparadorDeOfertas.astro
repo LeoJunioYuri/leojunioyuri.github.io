@@ -1,0 +1,153 @@
+---
+/**
+ * Comparador das ofertas de entrada no tráfego pago, por porte da loja (pedidos por semana
+ * antes de começar). Mostra quantas venderam no 1º mês, o retorno do anúncio, quantas seguem
+ * vendendo e o payback para a Brendi numa régua onde 1× é empatar. Números medidos entre
+ * jun e nov/2026; cada payback diz a sua base.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type Offer = {
+  name: string;
+  sold: number | null;
+  roas: string;
+  stay: number | null;
+  stayLabel: string;
+  pay: [number, number] | null;
+  payLabel: string;
+  base: string;
+};
+type Size = { id: string; tab: string; offers: Offer[] };
+
+const pt: Size[] = [
+  {
+    id: "small",
+    tab: "Loja pequena (menos de 10 pedidos/semana)",
+    offers: [
+      { name: "Teste grátis no cadastro", sold: 81, roas: "3,0×", stay: 35, stayLabel: "vendendo depois de 5–9 semanas", pay: [0.19, 0.19], payLabel: "0,19×", base: "Taxa recebida até agora ÷ custo (bônus + semanas sem taxa). Não se paga." },
+      { name: "Depósito de R$300, dobrado", sold: 89, roas: "3,3×", stay: 48, stayLabel: "vendendo na 12ª semana", pay: [0.58, 1.2], payLabel: "0,58× a 1,2×", base: "Em ~20 semanas: 1,2× do bônus em dinheiro; 0,58× contando as 6 semanas sem taxa." },
+      { name: "Depósito de R$200, dobrado", sold: 90, roas: "3,2×", stay: 69, stayLabel: "vendendo na 6ª–7ª semana", pay: [1.6, 3.2], payLabel: "1,6× a 3,2×", base: "Projeção de 20 semanas com taxa e assinatura, sem semanas grátis." },
+    ],
+  },
+  {
+    id: "large",
+    tab: "Loja maior (10+ pedidos/semana)",
+    offers: [
+      { name: "Depósito de R$300, dobrado", sold: 99, roas: "13,4×", stay: 80, stayLabel: "vendendo na 12ª semana", pay: [0.96, 2.05], payLabel: "0,96× a 2,05×", base: "Em ~20 semanas: 2,05× do bônus em dinheiro; 0,96× contando as 6 semanas sem taxa." },
+      { name: "Depósito de R$200, dobrado", sold: 100, roas: "14,3×", stay: 91, stayLabel: "vendendo na 6ª–7ª semana", pay: null, payLabel: "—", base: "Amostra pequena e recente; ainda sem 12ª semana." },
+      { name: "Campanha de R$400, sem depósito", sold: 98, roas: "5,1×", stay: 95, stayLabel: "vendendo, ainda sem pagar taxa", pay: [0.85, 1.58], payLabel: "0,85× a 1,58×", base: "Projeção de 20 semanas com taxa e assinatura. A 1ª cobrança (02/12) vai dizer quantas ficam. ROAS mediano dos 14 primeiros dias." },
+    ],
+  },
+];
+
+const en: Size[] = [
+  {
+    id: "small",
+    tab: "Small store (under 10 orders/week)",
+    offers: [
+      { name: "Free trial at signup", sold: 81, roas: "3.0×", stay: 35, stayLabel: "selling after 5–9 weeks", pay: [0.19, 0.19], payLabel: "0.19×", base: "Fees collected so far ÷ cost (bonus + fee-free weeks). Does not pay back." },
+      { name: "R$300 deposit, doubled", sold: 89, roas: "3.3×", stay: 48, stayLabel: "selling in week 12", pay: [0.58, 1.2], payLabel: "0.58× to 1.2×", base: "After ~20 weeks: 1.2× of the cash bonus; 0.58× counting the 6 fee-free weeks." },
+      { name: "R$200 deposit, doubled", sold: 90, roas: "3.2×", stay: 69, stayLabel: "selling in week 6–7", pay: [1.6, 3.2], payLabel: "1.6× to 3.2×", base: "20-week projection with fee and subscription, no free weeks." },
+    ],
+  },
+  {
+    id: "large",
+    tab: "Larger store (10+ orders/week)",
+    offers: [
+      { name: "R$300 deposit, doubled", sold: 99, roas: "13.4×", stay: 80, stayLabel: "selling in week 12", pay: [0.96, 2.05], payLabel: "0.96× to 2.05×", base: "After ~20 weeks: 2.05× of the cash bonus; 0.96× counting the 6 fee-free weeks." },
+      { name: "R$200 deposit, doubled", sold: 100, roas: "14.3×", stay: 91, stayLabel: "selling in week 6–7", pay: null, payLabel: "—", base: "Small, recent sample; no week 12 yet." },
+      { name: "R$400 campaign, no deposit", sold: 98, roas: "5.1×", stay: 95, stayLabel: "selling, not paying fees yet", pay: [0.85, 1.58], payLabel: "0.85× to 1.58×", base: "20-week projection with fee and subscription. The first charge (Dec 2) will tell how many stay. Median ROAS over the first 14 days." },
+    ],
+  },
+];
+
+const sizes = lang === "en" ? en : pt;
+const t =
+  lang === "en"
+    ? { title: "Which entry offer pays off, by store size", sold: "sold in the 1st month", roas: "ad return", pay: "payback for Brendi", even: "break-even", hint: "Switch the store size. Same offer, different store, different answer: size decides more than the offer." }
+    : { title: "Qual oferta de entrada se paga, por porte da loja", sold: "venderam no 1º mês", roas: "retorno do anúncio", pay: "payback para a Brendi", even: "empata", hint: "Troque o porte. Mesma oferta, loja diferente, resposta diferente: o porte decide mais que a oferta." };
+const MAX = 3.5;
+const pos = (v: number) => `${((v / MAX) * 100).toFixed(1)}%`;
+---
+
+<figure class="cdo" data-cdo>
+  <p class="cdo-title">{t.title}</p>
+  <div class="cdo-tabs" role="tablist">
+    {sizes.map((s, i) => (
+      <button type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} data-tab={s.id}>{s.tab}</button>
+    ))}
+  </div>
+  {sizes.map((s, si) => (
+    <div class="cdo-panel" data-panel={s.id} hidden={si !== 0}>
+      {s.offers.map(o => (
+        <article class="cdo-offer">
+          <h4>{o.name}</h4>
+          <div class="cdo-kpis">
+            <p><b>{o.sold}%</b><span>{t.sold}</span></p>
+            <p><b>{o.roas}</b><span>{t.roas}</span></p>
+            <p><b>{o.stay}%</b><span>{o.stayLabel}</span></p>
+          </div>
+          <div class="cdo-pay">
+            <span class="cdo-pay-label">{t.pay}: <b>{o.payLabel}</b></span>
+            <div class="cdo-scale" aria-hidden="true">
+              <span class="cdo-even" style={`left:${pos(1)}`}><em>{t.even}</em></span>
+              {o.pay && (
+                o.pay[0] === o.pay[1]
+                  ? <span class="cdo-dot" style={`left:${pos(o.pay[0])}`}></span>
+                  : <span class={`cdo-range ${o.pay[0] < 1 ? "cross" : ""}`} style={`left:${pos(o.pay[0])};width:calc(${pos(o.pay[1])} - ${pos(o.pay[0])})`}></span>
+              )}
+            </div>
+            <p class="cdo-base">{o.base}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  ))}
+  <figcaption>{t.hint}</figcaption>
+</figure>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-cdo]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const tabs = root.querySelectorAll("[data-tab]");
+    tabs.forEach((b) =>
+      b.addEventListener("click", () => {
+        tabs.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+        root.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
+      })
+    );
+  })();
+</script>
+
+<style>
+  .cdo{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .cdo-title{font-size:13px;font-weight:600;margin:0 0 12px}
+  .cdo-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .cdo-tabs button{font:600 12px var(--font-sans);padding:7px 12px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer}
+  .cdo-tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .cdo-tabs button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .cdo-offer{padding:14px 16px;border:1px solid var(--border);background:var(--surface);border-radius:4px;margin-bottom:10px}
+  .cdo-offer h4{font-size:14px;font-weight:700;margin:0 0 10px}
+  .cdo-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .cdo-kpis p{margin:0}
+  .cdo-kpis b{display:block;font:600 18px var(--font-mono)}
+  .cdo-kpis span{display:block;font-size:11px;line-height:1.3;color:var(--muted)}
+  .cdo-pay-label{font-size:12px;color:var(--muted)}
+  .cdo-pay-label b{color:var(--fg);font-family:var(--font-mono)}
+  .cdo-scale{position:relative;height:16px;margin:8px 0 4px;background:var(--bg);border:1px solid var(--border);border-radius:2px}
+  .cdo-even{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--muted)}
+  .cdo-even em{position:absolute;top:calc(100% + 1px);left:4px;font-size:10px;font-style:normal;color:var(--muted);white-space:nowrap}
+  .cdo-range{position:absolute;top:3px;height:8px;background:var(--accent);border-radius:4px}
+  .cdo-range.cross{background:linear-gradient(90deg,var(--muted),var(--accent))}
+  .cdo-dot{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--muted)}
+  .cdo-base{font-size:11.5px;color:var(--muted);margin:18px 0 0}
+  .cdo-pay{margin-top:4px}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:640px){.cdo{padding:16px}.cdo-kpis b{font-size:15px}}
+</style>

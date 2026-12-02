@@ -1,0 +1,137 @@
+---
+/**
+ * Simulador do teto: com E lojas entrando por semana e uma fração c parando por semana, a base
+ * rodando tende a E ÷ c. Dois controles e três cenários prontos. A base da Brendi (lojas com
+ * pedido na semana) era ~11 mil em nov/2026; a meta de 2027 é 55% dela rodando tráfego pago.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t =
+  lang === "en"
+    ? {
+        title: "Simulator: how far growth goes",
+        entries: "Stores entering per week",
+        churn: "Share that stops per week",
+        ceiling: "Ceiling (entries ÷ stops)",
+        ofBase: "of a 12k-store base (2027)",
+        goal: "2027 goal: 55%",
+        weeks: "Weeks to get 90% of the way there",
+        presets: "Scenarios",
+        today: "Today",
+        doors: "Only the two entry doors",
+        floor: "55%, floor",
+        stretch: "Stretch",
+        hint: "Doubling entries and halving stops give the same ceiling. But doubling entries means doubling setups, which is already the bottleneck; stops are cheaper to attack.",
+        fmt: "en-US",
+      }
+    : {
+        title: "Simulador: até onde o crescimento vai",
+        entries: "Lojas entrando por semana",
+        churn: "Parte que para por semana",
+        ceiling: "Teto (entradas ÷ paradas)",
+        ofBase: "de uma base de 12 mil lojas (2027)",
+        goal: "Meta 2027: 55%",
+        weeks: "Semanas para chegar a 90% do caminho",
+        presets: "Cenários",
+        today: "Hoje",
+        doors: "Só as duas portas de entrada",
+        floor: "55%, piso",
+        stretch: "Stretch",
+        hint: "Dobrar as entradas e cortar as paradas pela metade dão o mesmo teto. Só que dobrar entradas pede o dobro de configuração, que já é o gargalo; as paradas saem mais barato.",
+        fmt: "pt-BR",
+      };
+const presets = [
+  { k: "today", e: 334, c: 6.8 },
+  { k: "doors", e: 260, c: 5.5 },
+  { k: "floor", e: 330, c: 5.0 },
+  { k: "stretch", e: 400, c: 5.0 },
+];
+---
+
+<figure class="tsi" data-tsi>
+  <p class="tsi-title">{t.title}</p>
+  <div class="tsi-presets">
+    <span>{t.presets}:</span>
+    {presets.map(p => (
+      <button type="button" data-e={p.e} data-c={p.c}>{t[p.k as "today"]}</button>
+    ))}
+  </div>
+  <div class="tsi-controls">
+    <label>
+      <span>{t.entries}: <b data-ev></b></span>
+      <input type="range" min="100" max="600" step="1" value="334" data-e-in />
+    </label>
+    <label>
+      <span>{t.churn}: <b data-cv></b></span>
+      <input type="range" min="2" max="10" step="0.1" value="6.8" data-c-in />
+    </label>
+  </div>
+  <div class="tsi-out">
+    <p><span>{t.ceiling}</span><b data-cap></b><em data-pct></em></p>
+    <p><span>{t.weeks}</span><b data-wk></b></p>
+  </div>
+  <div class="tsi-bar" aria-hidden="true">
+    <span class="tsi-fill" data-fill></span>
+    <span class="tsi-goal" style="left:55%"><em>{t.goal}</em></span>
+  </div>
+  <figcaption>{t.hint}</figcaption>
+</figure>
+
+<script is:inline define:vars={{ t }}>
+  (() => {
+    const root = document.querySelector("[data-tsi]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const BASE = 12000;
+    const nf = new Intl.NumberFormat(t.fmt);
+    const pf = new Intl.NumberFormat(t.fmt, { maximumFractionDigits: 1 });
+    const eIn = root.querySelector("[data-e-in]"), cIn = root.querySelector("[data-c-in]");
+    const render = () => {
+      const e = Number(eIn.value), c = Number(cIn.value) / 100;
+      const cap = e / c;
+      const pct = (cap / BASE) * 100;
+      root.querySelector("[data-ev]").textContent = nf.format(e);
+      root.querySelector("[data-cv]").textContent = `${pf.format(c * 100)}%`;
+      root.querySelector("[data-cap]").textContent = nf.format(Math.round(cap / 10) * 10);
+      root.querySelector("[data-pct]").textContent = `${pf.format(pct)}% ${t.ofBase}`;
+      // B(t) se aproxima de E/c como 1-(1-c)^t; 90% do caminho em ln(0,1)/ln(1-c) semanas.
+      root.querySelector("[data-wk]").textContent = nf.format(Math.round(Math.log(0.1) / Math.log(1 - c)));
+      const fill = root.querySelector("[data-fill]");
+      fill.style.width = `${Math.min(pct, 100)}%`;
+      fill.classList.toggle("ok", pct >= 55);
+    };
+    eIn.addEventListener("input", render);
+    cIn.addEventListener("input", render);
+    root.querySelectorAll("[data-e]").forEach((b) =>
+      b.addEventListener("click", () => { eIn.value = b.dataset.e; cIn.value = b.dataset.c; render(); })
+    );
+    render();
+  })();
+</script>
+
+<style>
+  .tsi{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .tsi-title{font-size:13px;font-weight:600;margin:0 0 12px}
+  .tsi-presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;font-size:12px;color:var(--muted)}
+  .tsi-presets button{font:600 12px var(--font-sans);padding:6px 10px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer}
+  .tsi-presets button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .tsi-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .tsi-controls label{display:flex;flex-direction:column;gap:6px;font-size:13px}
+  .tsi-controls b{font-family:var(--font-mono)}
+  .tsi-controls input{accent-color:var(--accent);width:100%}
+  .tsi-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 10px}
+  .tsi-out p{margin:0;padding:12px 14px;border:1px solid var(--border);background:var(--surface);border-radius:4px}
+  .tsi-out span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .tsi-out b{display:block;font:600 24px var(--font-mono);margin-top:4px}
+  .tsi-out em{font-style:normal;font-size:12px;color:var(--muted)}
+  .tsi-bar{position:relative;height:18px;margin-top:22px;background:var(--surface);border:1px solid var(--border);border-radius:2px}
+  .tsi-fill{position:absolute;inset:0 auto 0 0;background:var(--muted);opacity:.7;transition:width .2s}
+  .tsi-fill.ok{background:var(--accent);opacity:.9}
+  .tsi-goal{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--fg)}
+  .tsi-goal em{position:absolute;top:-18px;left:4px;font-size:11px;font-style:normal;white-space:nowrap}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:640px){.tsi{padding:16px}.tsi-controls,.tsi-out{grid-template-columns:1fr}}
+</style>

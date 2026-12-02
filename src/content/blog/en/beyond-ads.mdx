@@ -1,0 +1,299 @@
+---
+title: "Beyond ads: how we are expanding acquisition strategies for Brendi's restaurants"
+description: "Paid ads are only one door. What we built in 2026 to bring new customers to Brendi's restaurants without paying per click: Google Business Profile, Kleber on Instagram, a scratch card in the iFood bag and a referral program. With the numbers for each and what we still can't prove."
+date: 2026-12-02
+lang: "en"
+category: "growth"
+draft: true
+tags: ["Growth", "Acquisition", "Google Business Profile", "AI agents", "Measurement", "Restaurants"]
+translationOf: "pt/alem-do-anuncio"
+---
+
+import PortasDeEntrada from "@/components/diagrams/PortasDeEntrada.astro";
+import BarrasSimples from "@/components/charts/BarrasSimples.astro";
+import GoogleTesteFalso from "@/components/diagrams/GoogleTesteFalso.astro";
+import FunilRaspadinha from "@/components/charts/FunilRaspadinha.astro";
+
+In the [previous post](/en/writing/growth-engineer-is-a-test-engineer) I told how
+Brendi's paid traffic went from ~1,400 to ~2,800 stores selling per week in
+three months. Ads work, but they are a single door. A restaurant's customer also
+arrives by searching on Google, seeing an Instagram post, getting an iFood order
+or hearing about it from a friend.
+
+This post is about the other doors we opened in 2026, how much each one has
+brought so far and what we still can't prove. Many of them were built by
+**Rogério Soares**, who works with me on the acquisition team. Kleber, the
+scratch card and the iFood manager are his. There is a credits section at the
+end.
+
+(Brendi is a Brazilian platform that gives restaurants their own ordering menu.
+iFood and 99 are the big delivery marketplaces in Brazil.)
+
+## Why go beyond ads
+
+Three reasons.
+
+**The customer already knows the restaurant.** An Owner.com survey of American
+consumers found that [42% use delivery apps mainly to reorder from restaurants
+they already know](https://owner.com/blog/third-party-vs-direct-ordering), and
+only 11% to discover new ones. If the customer already knows you, the job is to
+be in the right place when they look and to give them a reason to order direct.
+
+**Every order on the own channel is an order with no marketplace commission.**
+The restaurant's menu on Brendi belongs to the restaurant. The same customer
+ordering there instead of on iFood leaves more money with the restaurant.
+
+**Small team, many stores.** In October we decided to stop building new
+features until December and focus on bringing in stores likely to get results
+and on improving what already existed. The tools in this post came in the same
+package as paid traffic (R$60 per week), at no extra cost to the store.
+
+In November we also changed the goal of Anderson, our paid traffic agent: it
+stopped being "sell through the ad" and became **a new customer on the own
+channel**. The source (ad, Google, Instagram, scratch card) only explains what
+helped.
+
+There are two layers. On top, the end customer reaching the restaurant's menu.
+Below, the restaurant reaching Brendi's tools.
+
+<PortasDeEntrada lang="en" />
+
+## Google Business Profile: up to date where customers look
+
+Before ordering, many people look the restaurant up on Google: hours, whether
+it is open, rating, menu, phone. The Google Business Profile is that card.
+Google itself says a complete profile makes customers [2.7 times more likely to
+consider the business reputable and 70% more likely to
+visit](https://support.google.com/business/answer/10515606?hl=en).
+
+The problem is that almost no restaurant owner keeps that card up to date.
+Hours change and Google keeps the old ones. Reviews go unanswered.
+
+With what we built, the owner authorizes Google once and Brendi starts managing
+the profile alongside them:
+
+- **Hours, menu, logo and cover** come from Brendi, which becomes the only place
+  to edit them.
+- **The order button** points to the store's menu on Brendi, with no
+  commission, and a tag so we know which orders came from it.
+- **4 and 5 star reviews** get an automatic reply. 1 to 3 star reviews become a
+  draft for the owner to approve and a notice so they know.
+
+We launched it for the whole base on October 21. Before that, two months with
+a few pilot stores, waiting for Google to approve our use of its APIs.
+
+### What has happened so far
+
+In six weeks, **about 1,300 stores connected their profile**. Brendi answers
+**close to 2,000 reviews per week**, across about 500 stores. Almost all are 4
+or 5 stars. The low ones, 15 to 40 per week, go to the owner.
+
+And the orders arriving through the profile's button grew like this:
+
+<BarrasSimples
+  lang="en"
+  title="Orders that came through the Google profile link, per week"
+  bars={[
+    { label: "Oct 19", value: 330, note: "launch week (Oct 21)" },
+    { label: "Oct 26", value: 650 },
+    { label: "Nov 2", value: 970 },
+    { label: "Nov 9", value: 900 },
+    { label: "Nov 16", value: 1170 },
+    { label: "Nov 23", value: 1190, note: "about 470 stores with at least one order from Google" },
+  ]}
+  caption="Delivered orders with the Google profile tag, Monday to Sunday. Rounded. Before the launch there were 10 to 25 per week, from the pilot stores."
+/>
+
+It was not all smooth. Close to 470 stores authorized Google but never picked
+which profile to connect, and about 80 got stuck waiting for Google to accept
+Brendi as a manager. We also learned the hard way that the profile's main hours
+can't be the ordering hours: a bakery showed up as "Closed" on Google while its
+counter was open.
+
+### Did it raise sales?
+
+A thousand orders a week sounds like a lot. But the right question is not "how
+many orders came through Google". It is "how many **extra** orders did the
+store get because of Google". The customer who clicked the profile's button
+might have ordered anyway, through another link.
+
+To answer it, we compared two groups:
+
+- **567 stores that connected Google** in the first two weeks;
+- **776 similar stores that never connected**: they were also advertising
+  before and after, in the same period.
+
+And we looked at how each group's own-channel orders grew, 4 weeks before
+against 4 weeks after the launch. This is called difference-in-differences. If
+the stores that connected grew more than the similar ones, the gap would be
+Google's effect. [Matheus Facure's
+book](https://matheusfacure.github.io/python-causality-handbook/13-Difference-in-Differences.html)
+explains it well, with an example about billboards in Porto Alegre.
+
+But there is a trap, the same one from the previous post: the stores that
+connect Google first may be exactly the more engaged ones, which were already
+growing faster. To check, we ran a **fake test**: the same calculation for the
+two months *before* the launch, when nobody had Google. If a gap shows up there,
+it can't be Google's.
+
+<GoogleTesteFalso lang="en" />
+
+After the launch, stores that connected grew about 2.5% more than similar ones.
+But before the launch, with no Google at all, the gap was already the same
+(2.8%). So: **we can't say yet that Google raised sales.** The gap we see comes
+from the stores, not from the tool.
+
+That doesn't mean Google is useless. It means that, in 4 weeks, the effect is
+too small to show through the noise. Orders through the profile are about 1 per
+store per week, close to 1.5% of those stores' own-channel orders. A bit more
+than half of them (56%) are the customer's first order at that store. The
+channel exists and brings new people, it is just still small.
+
+We will rerun the numbers at 12 weeks and also look at what Google reports
+about searches and clicks on the profile.
+
+## Kleber: the social media manager that posts for the store
+
+Kleber is Rogério's work. He launched it on August 14, and three days later it
+was available to every paid traffic store.
+
+The idea came from a simple observation of his: most restaurant owners don't
+post because they don't have time, don't have good photos and don't know what
+to write. Kleber is an AI agent that does that job. Every week it builds a plan,
+creates posts from real photos of the store's dishes and sends them to the
+owner for approval. It only posts on Instagram after a "yes". It also answers
+comments on its own.
+
+In November it got carousels, instant Stories, posts on the Google profile and
+a notice to the owner when a low review arrives.
+
+<BarrasSimples
+  lang="en"
+  title="Posts Kleber published on the stores' Instagram, per month"
+  bars={[
+    { label: "Aug", value: 4400, note: "about 900 stores (launched Aug 14)" },
+    { label: "Sep", value: 4800, note: "about 860 stores" },
+    { label: "Oct", value: 7700, note: "about 1,350 stores" },
+    { label: "Nov", value: 17400, note: "about 2,400 stores" },
+  ]}
+  caption="Posts actually published on Instagram, counted by the month they were created. Rounded."
+/>
+
+One number shows where the work is: of the posts Kleber created in November,
+**4 in 10 expired because the owner didn't answer in time**. Only 2 in 10 were
+rejected. The bottleneck is not the quality of the post, it is the owner's
+attention. That's why there is an option to approve everything automatically.
+
+What we **haven't** measured yet: how many orders Kleber's posts bring. The
+Instagram bio link is the biggest source of tagged orders on Brendi, but it
+existed before Kleber. On December 1, Rogério added a "via Instagram" mark on
+each customer's first order in the order manager, and with it we can start
+telling them apart.
+
+## Scratch card: from the marketplace to the own channel
+
+Also Rogério's. An order the store delivers through iFood or 99 goes out with a
+paper QR code. The customer scratches it on their phone and, if they win, the
+prize is valid on an order through the store's own menu on Brendi. In his words
+at launch: this is how we bring the customer from the marketplace to the own
+channel.
+
+It started rolling out on September 3 and, on September 22, was available to
+every paid traffic store. At the end of November it opened to every store on
+Brendi. Today about 1,500 stores have it on.
+
+<FunilRaspadinha lang="en" />
+
+The funnel narrows sharply at the end: out of every 100 tickets, about 2 become
+an order on the own menu. But each of those is exactly the customer we wanted:
+**53% of those orders were the customer's first on the store's own channel**.
+In November, there were about 200 scratch card orders per week.
+
+Two honest caveats. We have no control group, so I don't know how many of these
+customers would have found the menu anyway. And the prize has a cost for the
+store. The next question is whether this customer orders on the own channel
+again without a prize.
+
+## Refer and earn: one store brings another
+
+This one is mine, from May. It is the bottom layer of the picture: it doesn't
+bring customers to the restaurant, it brings restaurants to paid traffic. A
+store that already uses it refers another one with a coupon; both get weeks of
+ads paid by Brendi, and the referrer moves up a level as it refers more.
+
+<BarrasSimples
+  lang="en"
+  title="Stores that joined paid traffic through a referral, per month (2026)"
+  bars={[
+    { label: "May", value: 2, note: "launched May 18" },
+    { label: "Jun", value: 7 },
+    { label: "Jul", value: 12 },
+    { label: "Aug", value: 34 },
+    { label: "Sep", value: 25 },
+    { label: "Oct", value: 77 },
+    { label: "Nov", value: 87, note: "about 35 different stores referred" },
+  ]}
+  caption="Referred stores that used the coupon at signup. December is left out because the month is not closed."
+/>
+
+In total, **about 250 stores came in through a referral**, from almost 100
+stores that referred. **6 in 10 referred stores turned into real revenue** (they
+paid after the free weeks). In November that was roughly 1 in 20 of the stores
+that joined paid traffic.
+
+It is a small channel, but it grows without media spend, and a store referred by
+another arrives with borrowed trust. As with the rest, there is no control
+group: some of these stores would have joined anyway.
+
+## iFood manager and popups
+
+The **iFood manager**, also Rogério's, analyzes the store's orders and finances
+on iFood and suggests what to do, with a price calculator. It works as a door:
+a useful tool that brings the store closer to Brendi. Since the end of November
+it is open to every store. We haven't measured its use yet.
+
+The **popups and notices** inside the dashboard, offering paid traffic to stores
+that never used it or that left, I covered in the
+[previous post](/en/writing/growth-engineer-is-a-test-engineer). In short: what
+counts is the store setting up and selling, not clicking, and a popup without a
+control group measures attribution, not effect.
+
+## What I learned
+
+**Counting orders by tag is easy. Proving an effect is something else.** The
+Google chart goes up nicely and, still, the fake test showed we can't say yet
+that it raised sales. Every new door deserves that question before it becomes a
+slide.
+
+**Small channels add up.** None of these doors is the size of ads. But Google
+brings about a thousand orders a week, the scratch card about 200 own-channel
+orders, and referrals more than 80 stores a month. These are slices of
+customers that cost no clicks.
+
+**The bottleneck is often the owner, not the tool.** With Kleber, 4 in 10 posts
+expire with no answer. With Google, hundreds of stores stop halfway through
+connecting. Making the "yes" easier pays more than making the tool smarter.
+
+**Missing control groups.** That is the debt in almost everything here. The
+next door we open will be born with a random share of stores held out for a
+while.
+
+## What's next
+
+- Rerun the Google numbers at 12 weeks.
+- Measure whether the customer who came through the scratch card orders again
+  without a prize.
+- Use the "via Instagram" mark to measure Kleber.
+- Bring it all together in Anderson's goal: a new customer on the own channel,
+  with the source explaining what helped.
+
+## Credits
+
+We are a team of two looking after more than 2,000 stores. In the week of
+November 21 to 27, Rogério merged 231 PRs. Kleber, the scratch card and the
+iFood manager are his, and he is the one who took Kleber to Google. Many of the
+doors in this post exist because he looked at the restaurant owner and asked
+what was missing. Thank you, Rogério.
+
+The numbers in this post were measured on December 2, 2026, on Brendi's
+production data, and are rounded.

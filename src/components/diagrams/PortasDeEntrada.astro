@@ -1,0 +1,108 @@
+---
+/**
+ * As portas de entrada que a Brendi abre além do anúncio, em duas camadas: o cliente final
+ * chegando ao cardápio próprio da loja, e a loja chegando às ferramentas da Brendi. Cada porta
+ * mostra quem construiu e o quanto já está medido (dez/2026).
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+type Status = "measured" | "partial" | "none";
+type Door = { name: string; what: string; who: string; status: Status };
+const t = en
+  ? {
+      title: "The doors we are opening beyond ads",
+      layer1: "1. A customer reaches the restaurant",
+      layer2: "2. A restaurant reaches Brendi's tools",
+      center: "The restaurant's own menu on Brendi",
+      centerSub: "no marketplace commission",
+      status: { measured: "measured", partial: "measured, effect not proven", none: "not measured yet" },
+      doors1: [
+        { name: "Paid ads", what: "Anderson runs the Meta campaign", who: "Leo", status: "measured" },
+        { name: "Google", what: "Profile kept up to date, reviews answered", who: "Leo + Rogério", status: "partial" },
+        { name: "Instagram", what: "Kleber plans, creates and posts", who: "Rogério", status: "none" },
+        { name: "Marketplace order", what: "Scratch card in the iFood/99 bag", who: "Rogério", status: "partial" },
+      ] as Door[],
+      doors2: [
+        { name: "Refer and earn", what: "One restaurant brings another", who: "Leo", status: "partial" },
+        { name: "iFood manager", what: "Marketplace analysis that pulls the store in", who: "Rogério", status: "none" },
+        { name: "Popups and notices", what: "Offers inside the dashboard", who: "Leo + Rogério", status: "partial" },
+      ] as Door[],
+    }
+  : {
+      title: "As portas que estamos abrindo além do anúncio",
+      layer1: "1. O cliente chega à loja",
+      layer2: "2. A loja chega às ferramentas da Brendi",
+      center: "Cardápio próprio da loja na Brendi",
+      centerSub: "sem comissão de marketplace",
+      status: { measured: "medido", partial: "medido, efeito não provado", none: "ainda sem medição" },
+      doors1: [
+        { name: "Anúncio", what: "O Anderson cuida da campanha na Meta", who: "Leo", status: "measured" },
+        { name: "Google", what: "Perfil em dia e avaliações respondidas", who: "Leo + Rogério", status: "partial" },
+        { name: "Instagram", what: "O Kleber planeja, cria e posta", who: "Rogério", status: "none" },
+        { name: "Pedido de marketplace", what: "Raspadinha na sacola do iFood/99", who: "Rogério", status: "partial" },
+      ] as Door[],
+      doors2: [
+        { name: "Indique e Ganhe", what: "Uma loja traz a outra", who: "Leo", status: "partial" },
+        { name: "Gestor iFood", what: "Análise do marketplace que puxa a loja", who: "Rogério", status: "none" },
+        { name: "Popups e avisos", what: "Ofertas dentro do painel", who: "Leo + Rogério", status: "partial" },
+      ] as Door[],
+    };
+---
+
+<figure class="pde not-prose">
+  <p class="pde-title">{t.title}</p>
+  <p class="pde-layer">{t.layer1}</p>
+  <div class="pde-grid">
+    {t.doors1.map((d) => (
+      <div class="pde-door">
+        <p class="pde-name">{d.name}</p>
+        <p class="pde-what">{d.what}</p>
+        <p class="pde-who">{d.who}</p>
+        <span class={`pde-chip ${d.status}`}>{t.status[d.status]}</span>
+      </div>
+    ))}
+  </div>
+  <div class="pde-arrow" aria-hidden="true">↓</div>
+  <div class="pde-center">
+    <p>{t.center}</p>
+    <small>{t.centerSub}</small>
+  </div>
+  <p class="pde-layer second">{t.layer2}</p>
+  <div class="pde-grid three">
+    {t.doors2.map((d) => (
+      <div class="pde-door">
+        <p class="pde-name">{d.name}</p>
+        <p class="pde-what">{d.what}</p>
+        <p class="pde-who">{d.who}</p>
+        <span class={`pde-chip ${d.status}`}>{t.status[d.status]}</span>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .pde{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .pde p{margin:0}
+  .pde-title{font-size:13px;font-weight:600;margin-bottom:14px!important}
+  .pde-layer{font:600 11px var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px!important}
+  .pde-layer.second{margin-top:22px!important;padding-top:16px;border-top:1px dashed var(--border)}
+  .pde-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .pde-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pde-door{padding:12px;border:1px solid var(--border);background:var(--surface);border-radius:6px;display:flex;flex-direction:column;gap:4px;min-width:0}
+  .pde-name{font-weight:700;font-size:14px}
+  .pde-what{font-size:12px;line-height:1.4;flex:1}
+  .pde-who{font-size:11px;color:var(--muted)}
+  .pde-chip{align-self:flex-start;font:600 10px var(--font-mono);padding:2px 6px;border-radius:3px;border:1px solid var(--border);margin-top:4px}
+  .pde-chip.measured{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .pde-chip.partial{background:var(--accent-soft);border-color:var(--accent)}
+  .pde-chip.none{color:var(--muted)}
+  .pde-arrow{text-align:center;font-size:20px;color:var(--muted);margin:6px 0}
+  .pde-center{padding:12px;text-align:center;border:2px solid var(--accent);border-radius:6px;background:var(--accent-soft)}
+  .pde-center p{font-weight:700;font-size:14px}
+  .pde-center small{font-size:12px;color:var(--muted)}
+  @media (max-width:640px){.pde{padding:16px}.pde-grid,.pde-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>

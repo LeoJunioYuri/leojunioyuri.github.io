@@ -1,0 +1,120 @@
+---
+/**
+ * O Google Meu Negócio aumentou as vendas? Diferença em diferenças com teste falso.
+ * Lojas que conectaram o perfil entre 19/10 e 01/11/2026 (567) × lojas parecidas que nunca
+ * conectaram (776; ambas anunciando antes e depois). Pedidos entregues no canal próprio da
+ * Brendi. Janelas de 4 semanas: 24/08–20/09, 21/09–18/10 e 26/10–22/11 (a semana do lançamento
+ * fica de fora). Diferença ajustada pelo porte da loja; faixa = intervalo de 95% por bootstrap.
+ * Medido em 02/12/2026.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+const t = en
+  ? {
+      title: "Did Google raise sales? Growth in own-channel orders, connected stores × similar stores",
+      tabs: ["After Google (real test)", "Before Google (fake test)"],
+      groups: ["Connected Google (567 stores)", "Similar, never connected (776)"],
+      views: [
+        {
+          a: 3.2,
+          b: 1.1,
+          period: "4 weeks before × 4 weeks after the launch",
+          diff: "Gap, adjusted for store size: +2.5% (likely range −0.8% to +5.8%)",
+        },
+        {
+          a: 12.0,
+          b: 8.9,
+          period: "the 2 months before the launch, when no one had Google yet",
+          diff: "Gap, adjusted for store size: +2.8% (likely range −1.5% to +7.1%)",
+        },
+      ],
+      verdict:
+        "The same gap shows up before Google existed. The stores that connected were already growing a bit faster. What is left for Google is zero, or too small to see in 4 weeks.",
+      fmt: "en-US",
+    }
+  : {
+      title: "O Google aumentou as vendas? Crescimento dos pedidos no canal próprio, lojas que conectaram × lojas parecidas",
+      tabs: ["Depois do Google (teste de verdade)", "Antes do Google (teste falso)"],
+      groups: ["Conectaram o Google (567 lojas)", "Parecidas, nunca conectaram (776)"],
+      views: [
+        {
+          a: 3.2,
+          b: 1.1,
+          period: "4 semanas antes × 4 semanas depois do lançamento",
+          diff: "Diferença, ajustada pelo porte da loja: +2,5% (faixa provável de −0,8% a +5,8%)",
+        },
+        {
+          a: 12.0,
+          b: 8.9,
+          period: "os 2 meses antes do lançamento, quando ninguém tinha o Google ainda",
+          diff: "Diferença, ajustada pelo porte da loja: +2,8% (faixa provável de −1,5% a +7,1%)",
+        },
+      ],
+      verdict:
+        "A mesma diferença aparece antes de o Google existir. As lojas que conectaram já cresciam um pouco mais rápido. O que sobra para o Google é zero, ou pequeno demais para ver em 4 semanas.",
+      fmt: "pt-BR",
+    };
+const pf = new Intl.NumberFormat(t.fmt, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "always" });
+const ids = ["after", "before"];
+---
+
+<figure class="gtf" data-gtf>
+  <p class="gtf-title">{t.title}</p>
+  <div class="gtf-tabs" role="tablist">
+    {t.tabs.map((label, i) => (
+      <button type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} data-tab={ids[i]}>{label}</button>
+    ))}
+  </div>
+  {t.views.map((v, i) => (
+    <div data-panel={ids[i]} hidden={i !== 0}>
+      <p class="gtf-period">{v.period}</p>
+      {[v.a, v.b].map((val, g) => (
+        <div class:list={["gtf-row", { other: g === 1 }]}>
+          <span class="gtf-label">{t.groups[g]}</span>
+          <span class="gtf-bar"><span style={`width:${((val / 14) * 100).toFixed(1)}%`}></span></span>
+          <span class="gtf-v">{pf.format(val)}%</span>
+        </div>
+      ))}
+      <p class="gtf-diff">{v.diff}</p>
+    </div>
+  ))}
+  <p class="gtf-note">{t.verdict}</p>
+</figure>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-gtf]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const tabs = root.querySelectorAll("[data-tab]");
+    tabs.forEach((b) =>
+      b.addEventListener("click", () => {
+        tabs.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+        root.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
+      })
+    );
+  })();
+</script>
+
+<style>
+  .gtf{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .gtf-title{font-size:13px;font-weight:600;margin:0 0 12px}
+  .gtf-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .gtf-tabs button{font:600 12px var(--font-sans);padding:7px 12px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer}
+  .gtf-tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .gtf-tabs button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .gtf-period{font-size:12px;color:var(--muted);margin:0 0 12px}
+  .gtf-row{display:grid;grid-template-columns:minmax(0,230px) 1fr 64px;gap:12px;align-items:center;margin-bottom:10px}
+  .gtf-label{font-size:13px}
+  .gtf-bar{height:22px;background:var(--surface);border:1px solid var(--border);border-radius:2px;position:relative;overflow:hidden}
+  .gtf-bar span{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+  .gtf-row.other .gtf-bar span{background:var(--muted);opacity:.55}
+  .gtf-v{font:600 14px var(--font-mono);text-align:right}
+  .gtf-diff{font-size:13px;margin:4px 0 0;font-family:var(--font-mono)}
+  .gtf-note{font-size:13px;line-height:1.5;margin:16px 0 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft)}
+  @media (max-width:640px){.gtf{padding:16px}.gtf-row{grid-template-columns:1fr 60px;grid-template-areas:"l v" "b b"}.gtf-label{grid-area:l}.gtf-v{grid-area:v}.gtf-bar{grid-area:b}.gtf-diff{font-size:12px}}
+</style>

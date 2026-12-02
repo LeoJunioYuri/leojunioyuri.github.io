@@ -1,0 +1,193 @@
+---
+title: "Corpo e mente: como funciona o kit que roda os dez agentes da Brendi"
+description: "Uma aula sobre o Agent Kit: o que um agente declara, o que ele ganha pronto, como um turno roda, por que o modelo nunca aperta o botão e como a gente mede e testa tudo isso. Com a história dos cinco dias em que o Dani construiu a base, e o que a migração do Anderson trouxe para todos."
+date: 2026-12-02T12:00:00-03:00
+lang: "pt"
+category: "ia"
+draft: true
+tags: ["IA", "Agentes", "Engenharia", "Arquitetura", "Anderson"]
+translationOf: "en/body-and-mind-the-agent-kit"
+---
+
+import AnatomiaDeUmAgente from "@/components/diagrams/AnatomiaDeUmAgente.astro";
+import KitPrimeirosDias from "@/components/diagrams/KitPrimeirosDias.astro";
+import CadeiaDeColegas from "@/components/diagrams/CadeiaDeColegas.astro";
+import ReguaDoJuiz from "@/components/charts/ReguaDoJuiz.astro";
+
+Na Brendi, o dono do restaurante conversa com dez agentes de IA. O Anderson cuida dos anúncios, o Gabriel do cardápio, a Rosi da operação, o Fred da gestão, o Kleber do Instagram, e assim por diante. Cada um tem nome, jeito de falar e assunto próprio.
+
+Por baixo, os dez são quase a mesma coisa. Rodam no mesmo **Agent Kit**: um conjunto de pacotes no nosso monorepo que dá a qualquer agente o loop de conversa, as ferramentas comuns, os cards de ação, as rotinas, a memória, a cobrança, o juiz que dá nota a cada resposta e os testes.
+
+Este post é uma aula sobre esse kit. Quero explicar como ele funciona por dentro, de um jeito que um dev entenda sem ter visto o código. No meio, conto como ele nasceu, em cinco dias de outubro, pelas mãos do nosso CEO, e o que a migração do Anderson acrescentou para todos os outros.
+
+## Corpo e mente
+
+No começo de outubro, antes de qualquer código, uma página de definições no Notion dava o vocabulário que a gente usa até hoje. Um agente tem **corpo** e **mente**. O corpo é o que deixa ele sentir e agir no mundo: ler dados, mandar mensagem, mudar uma configuração. A mente é o que decide se age, o que faz e como.
+
+A mesma página separava as ferramentas em dois grupos: as que **todo agente tem** (falar com o dono, falar com outro agente, criar uma rotina, ler os dados da loja) e as que são **só dele** (o Anderson mexe em anúncio, o Gabriel em cardápio). E dava dois níveis de permissão: **autônomo** (pode fazer sozinho) e **supervisionado** (sempre pede autorização).
+
+O kit é essa ideia virando código. **O corpo é o kit, igual para todos. A mente é o arquivo de cada agente.** Clique nas peças para ver o que cada uma faz:
+
+<AnatomiaDeUmAgente lang="pt" />
+
+A consequência prática é simples: quase tudo que um agente sabe fazer, ele não escreveu. Quando o kit ganha uma peça, os dez ganham juntos.
+
+## Os cinco dias de outubro
+
+Em 30 de setembro, a guilda de agentes (uma pessoa de cada time que constrói agente) decidiu que os agentes que conversam com o dono iam morar no monorepo, e que todo agente devia chegar em produção com avaliação e observabilidade.
+
+Dez dias depois, o **Daniel Frageri**, o Dani, nosso CEO, abriu o PR #442: um pacote novo, `@brendi/agent-runtime`, com o loop do turno e duas ferramentas comuns, `send_message` e `ask_agent`. O Gabriel virou o primeiro agente em cima dele.
+
+O que veio depois eu nunca tinha visto um CEO fazer. Em cinco dias, de 10 a 14 de outubro, o Dani mergeou cerca de **70 PRs** e criou os quatro pacotes que formam o kit até hoje: o runtime, o servidor de MCP, as regras de venda compartilhadas e o push para o celular do dono. Cards de ação, relatórios com gráfico, rotinas no relógio da loja, objetivos obrigatórios, alertas por evento, conversas entre agentes visíveis para o dono. No dia 14, seis agentes de times diferentes entraram no kit no mesmo dia, e o Dani escreveu a regra que guia o repo desde então: **uma capacidade de todos os agentes se constrói uma vez, no kit, nunca no domínio de um agente**.
+
+<KitPrimeirosDias lang="pt" />
+
+Dois detalhes desse começo dizem muito sobre como a gente trabalha hoje. Primeiro, o Dani escrevia junto com agentes de código e pedia, em cada PR, a revisão de um revisor automático. Segundo, ele não parou na base: em 2 de novembro os agentes abriram para 10% das lojas, uma semana depois para 32%, e mais de 100 lojas já usavam todo dia sem nenhuma divulgação. Desde 2 de novembro, o juiz automático deu nota a **81 mil** respostas, de mais de 4.600 lojas.
+
+Proatividade, na prática, é isso: o CEO não pediu uma plataforma, ele escreveu a plataforma e deixou o caminho pronto para os times correrem em cima. Hoje, mais de 10 pessoas já commitaram no kit, e ele passou de **540 PRs** em oito semanas.
+
+Agora, a aula.
+
+## Aula 1: um agente é um arquivo
+
+Para criar um agente, você faz duas coisas. Põe uma entrada no diretório (nome, papel em uma frase, onde ele roda) e escreve um arquivo de definição:
+
+```ts
+export const nextAgent: AgentDefinition = {
+  key: 'next-agent',
+  systemPrompt: buildNextAgentSystemPrompt,
+  model: { project: AiProject.DEFAULT, model: OpenAiModel.GPT6_SOL, reasoningEffort: 'medium' },
+  mainGoals: NEXT_AGENT_GOALS,
+  memory: nextAgentMemory,
+  tools: ({ storeId }) => [readSomethingTool(storeId)],
+};
+```
+
+São **cinco campos obrigatórios**: quem ele é, o prompt, o modelo, os objetivos e a memória. Todo o resto é opcional. Algumas escolhas aqui valem a explicação:
+
+- **O prompt descreve só o trabalho.** O kit junta sozinho os objetivos, com quem o agente está falando (o dono, um colega ou uma rotina) e como usar as ferramentas comuns. Quem escreve o agente não repete isso.
+- **Objetivo é obrigatório pelo tipo.** `mainGoals` é uma lista com pelo menos um item. Agente sem objetivo não compila. Uma regra no TypeScript vale mais do que uma regra num documento, porque ninguém consegue esquecer.
+- **O nome técnico é a função, nunca a persona.** A pasta é `menuEngineer`, não `gabriel`. O nome "Gabriel" só aparece no diretório, no prompt e no avatar. Se a persona mudar, nenhum código nem dado sai do lugar.
+- **O papel no diretório é lido por outros agentes.** Aquela frase ("engenheiro de cardápio: preço, combos, cupons do cardápio...") é o que os colegas leem para decidir a quem perguntar. Ela é código e prompt ao mesmo tempo.
+
+## Aula 2: como um turno roda
+
+Um **turno** é tudo o que acontece entre uma mensagem chegar e o agente terminar de responder. A mensagem pode vir do dono, de um colega ou de uma rotina agendada. O kit faz sempre os mesmos passos:
+
+1. **Monta o contexto.** Junta a persona, os objetivos, as metas combinadas com aquela loja, quem está falando, as memórias mais próximas da última mensagem e as ferramentas que fazem sentido naquele modo.
+2. **Roda o loop.** O modelo pensa, pede uma ferramenta, o kit roda a ferramenta e devolve o resultado. São até **8 chamadas ao modelo por turno**: espaço para algumas leituras, uma pergunta a um colega e a resposta.
+3. **Responde.** O agente fala chamando `send_message`, quantas vezes quiser. Se o modelo escrever a resposta como texto solto, o kit entrega mesmo assim. Se não disser nada, sai uma frase fixa pedindo para o dono repetir. O dono nunca fica sem resposta.
+4. **Depois do turno, sem atrasar o dono.** O kit dispara o que roda por fora: extrair memória e mandar o turno para o juiz (cada um numa fila própria) e copiar a conversa para o banco de análise. Se uma dessas falhar, o turno do dono não falha.
+
+Esse quarto passo parece detalhe e não é. Ele é onde mora quase tudo que dá para medir depois, e é onde a migração do Anderson tropeçou (volto nisso mais abaixo).
+
+## Aula 3: o modelo propõe, o código executa
+
+Um agente que só conversa é fácil. O difícil é deixar ele mexer na loja: mudar preço, pausar um anúncio, criar um cupom. A regra do kit é que **o modelo nunca roda a ação**. Ele propõe.
+
+Funciona assim:
+
+- A ferramenta de proposta devolve um **card**: uma descrição, os parâmetros e um `actionPayload` com o tipo da ação. O card aparece na conversa com um botão.
+- O dono toca em confirmar. O servidor **reserva o card numa transação** antes de rodar. Dois toques rápidos rodam a ação uma vez só.
+- Quem roda é um **executor** registrado para aquele tipo de ação, com o payload que ficou gravado na conversa. Nunca com dados que vieram no pedido do botão.
+- O card pode ter validade, pode exigir que quem confirma seja gerente da loja, e o executor tem que ser **idempotente** (rodar duas vezes dá no mesmo), porque uma execução travada pode ser retomada.
+
+Por cima disso vêm os dois níveis da página de definições. Em planos mais altos, os agentes agem sozinhos dentro da verba que o Fred dá a cada um. Mas algumas ações **nunca** rodam sozinhas, em plano nenhum: apagar item do cardápio, conectar o iFood e tudo do Anderson que mexe com dinheiro (investimento, PIX, cupons).
+
+Um caso real mostra por que isso precisa morar no kit. Em 24 de novembro, um dono tocou em confirmar num card de arredondamento de preço e, logo depois, escreveu "sim" no chat. O agente ativou **outro** card, uma rotina. O motivo: confirmar por escrito escolhia o card **pela posição numa lista**, e a lista era montada de novo a cada chamada. O toque tirou o arredondamento da lista, e a rotina ocupou o lugar dele. Foi um caso claro em cerca de 60 confirmações por escrito.
+
+O conserto: confirmar por escrito passou a exigir o **id** do card, nunca a posição, e a lista passou a mostrar também os cards decididos nos últimos minutos, para o agente dizer "esse já foi" em vez de confirmar outro. Como a confirmação por escrito é do kit, o conserto valeu para os dez agentes no mesmo merge.
+
+## Aula 4: colegas que perguntam entre si
+
+Cada agente é dono de alguns dados. Só o Gabriel lê o desempenho do cardápio. Só a Rosi lê cancelamentos e avaliações. Só o Anderson lê os anúncios. Os outros **perguntam**, com `ask_agent`.
+
+Por dentro, é uma chamada HTTP para a função do colega. O colega roda um **turno inteiro**, com as ferramentas dele, para a mesma loja, e as mensagens que ele manda viram a resposta. Quem perguntou decide o que fazer com ela: repassar, resumir ou agir.
+
+Duas travas impedem o caos. Um agente **nunca pergunta a si mesmo nem a quem já está na cadeia**, então dois agentes não ficam perguntando um ao outro em círculo. E a cadeia tem **no máximo 3 perguntas seguidas** (4 agentes). O último responde com o que tem. Monte uma cadeia:
+
+<CadeiaDeColegas lang="pt" />
+
+É esse mecanismo que deixa o Fred fazer o alinhamento semanal: toda segunda, ele ouve oito colegas em paralelo, um por assunto, e divide a verba da semana entre eles.
+
+E é aqui que está a parte mais difícil de um sistema com vários agentes: **saber quem deve responder**. Dos turnos em que um agente "não conseguiu" no último mês, **41%** eram assunto de outro agente. O dono não sabe (nem deveria precisar saber) que motoboy é com o Hugo e cupom do cardápio é com o Gabriel.
+
+## Aula 5: dados da loja e números na tela
+
+Os agentes leem a loja por **servidores MCP** (um protocolo padrão para expor ferramentas a modelos). Há um servidor de relatórios que todo agente lê por padrão, e servidores próprios de cada domínio. Um detalhe de segurança importante: **o id da loja é preenchido pelo kit e escondido do modelo**. O modelo não tem como pedir dados de outra loja, porque ele nem vê esse campo.
+
+Para mostrar números, qualquer agente pode pôr um gráfico ou uma tabela ao lado da resposta com `show_report`. O modelo entrega um objeto num formato fixo (título, período, linhas, tipo de gráfico), e o schema recusa qualquer coisa fora dele. O prompt manda usar só números que vieram das ferramentas de dados daquele turno. É essa regra que mantém o gráfico verdadeiro, porque quem escreve as linhas é o modelo.
+
+## Aula 6: uma régua só para todos
+
+Desde 2 de novembro, **todo turno de chat do dono vai para um juiz automático**, depois que o dono já recebeu a resposta. O juiz vê a mensagem do dono e a resposta do agente e responde perguntas de sim ou não: o agente **não conseguiu** (disse que não tem acesso, mandou o dono para outro lugar)? **Resolveu** (o dono conseguiu o que pediu)? **Encantou** (foi além do pedido)?
+
+Toda noite, às 4h15, uma rotina lê os turnos marcados como "não conseguiu", dá a cada um uma causa e um dono (o agente cujo papel cobre aquele assunto) e agrupa tudo em **lacunas**: "donos pedem X e nenhum agente faz". Uma lacuna marcada como corrigida **reabre sozinha** se chegar um turno novo dela.
+
+O que essa régua mostrou foi útil justamente porque não era o que a gente esperava:
+
+<ReguaDoJuiz lang="pt" />
+
+Mais de um terço dos "não conseguiu" não eram falha do agente: em 21% o juiz errou, e em 13% recusar era o certo (algo que só o suporte pode fazer, por exemplo). Sem a rotina da noite, a gente estaria consertando agente que não estava quebrado.
+
+Uma lição sobre a régua, que eu aprendi errando. Em novembro, eu quis que o juiz separasse as "recusas certas" do Anderson das falhas. Fiz a mudança, ela entrou, e eu reverti no mesmo dia. O juiz é **o mesmo para os dez agentes**: mudar a pergunta só para um quebrava a comparação com os outros e com os dias anteriores. Hoje eu meço as recusas certas do Anderson do meu lado, só lendo os dados, sem mexer na régua de todo mundo.
+
+## Aula 7: testar sem gastar token
+
+Agente de IA é difícil de testar porque a resposta muda a cada execução e o mundo em volta (os dados da loja) também. O kit resolve isso com três peças.
+
+- **Sandbox.** Um turno de verdade, com o código de verdade, que não deixa rastro: não cobra, não manda push, não grava rotina, e qualquer card que rodaria fica marcado como "aplicado, nada mudou na loja".
+- **Rede congelada.** Nos testes, o `fetch` do processo é trocado. As leituras dos servidores MCP e as perguntas aos colegas respondem a partir de uma gravação daquele caso. Qualquer outra chamada de rede falha e entra num relatório. Se o código mudou e o turno faz uma chamada que a gravação não tem, o teste acusa a diferença.
+- **Gravações.** Um caso de teste tem o histórico da conversa, o "mundo" (o que cada ferramenta respondeu) e o que se espera: ferramentas que devem ou não ser chamadas, cards que devem ou não ser propostos, frases que a resposta deve ou não ter. Rodando em modo replay, o modelo também responde da gravação: **sem rede e sem tokens**.
+
+Hoje são **747 casos** espalhados pelos dez agentes, e os dez rodam esses casos no CI.
+
+A peça mais recente pega turnos de produção. Numa semana de novembro, mais de 20 PRs do Anderson entraram só com teste unitário, nenhuma testada nas conversas que motivaram a mudança, e as quatro maiores lacunas reabriram depois do "conserto". Daí nasceu um comando que pega os turnos reais de uma lacuna, roda de novo com o código da branch (na rede congelada, sem tocar em loja nenhuma) e pede ao mesmo juiz a nota de antes e depois.
+
+## O Anderson no kit
+
+Aqui entra a minha parte. O Anderson é o agente de tráfego pago que eu criei e construo há dois anos ([contei essa história aqui](/writing/dois-anos-de-brendi)). Quando o kit nasceu, o Anderson já existia fora dele, num sistema antigo, e era o mais difícil de migrar: mexe em dinheiro, tem análise semanal, recebe avisos do sistema de anúncios e tem um piloto automático que reordena o cardápio.
+
+A minha regra na migração foi a do Dani: **o que o Anderson precisava e o kit não tinha virava peça do kit, não do Anderson**. Foi assim que o kit ganhou, a partir da migração dele:
+
+| O Anderson precisava de | Virou no kit, para todos |
+|---|---|
+| Ações que só gerente confirma, e desfazer | Trava por papel na confirmação do card e desfazer |
+| O sistema de anúncios falar com o dono pelo chat | A rota de **avisos**: qualquer sistema põe uma mensagem, com card, na conversa de um agente |
+| A análise semanal, que é código, não prompt | **Rotinas dirigidas por código**, que o dono reagenda pelo chat |
+| Análise das conversas no banco | Cópia de toda mensagem de todo agente para o banco de análise, com disjuntor para não derrubar o chat |
+| Lembrar o que o dono disse | O **store padrão de memória**, obrigatório em todos ([o post da memória](/writing/memoria-em-dez-agentes)) |
+| O dono dizer "pode" em vez de tocar | Confirmar card por escrito, e depois pelo id |
+| Ver o vídeo que o dono manda | O vídeo do chat vira quadros e fala para o modelo |
+| Saber se o conserto funcionou | O replay dos turnos reais de uma lacuna |
+
+Em números: dos 266 commits na pasta do Anderson no monorepo, 208 são meus, e eu sou o segundo que mais commitou no pacote do kit. No juiz, o Anderson é o agente com mais volume, **26 mil turnos** de 81 mil. A taxa de "não conseguiu" dele caiu de cerca de **24% para 13%** em três semanas, e o "resolveu" subiu de 59% para 73% (a primeira semana não compara direito: até 5 de novembro o juiz não via os cards).
+
+### O que o kit esqueceu
+
+Nem tudo deu certo, e o erro mais instrutivo foi justamente no passo 4 do turno. O sistema antigo do Anderson disparava a extração de memória depois de cada conversa. O kit, naquela época, ainda não fazia isso. Quando o Anderson migrou, as extrações caíram de algumas centenas por dia para quase zero, **por cinco dias**, sem nenhum erro no log.
+
+Com o Kleber, a forma foi outra e o efeito foi o mesmo. O sistema antigo avisava o dono no sino e num popup do painel. O kit, só por push. Como 97% das respostas dos donos vinham pelo popup, a taxa de resposta às peças do Instagram em 48 horas caiu de cerca de **56% para 22%**. Também sem nenhum erro.
+
+O inventário da migração tinha rotas, ferramentas e tabelas. Não tinha os **efeitos que rodam depois do turno** nem **as superfícies por onde o dono responde**. Hoje, toda migração lista os dois antes de virar a chave e mede o volume de cada um na semana seguinte.
+
+## Os padrões que ficaram
+
+Se você está construindo uma plataforma de agentes, estes são os padrões do kit que eu levaria para qualquer lugar:
+
+1. **O que é de todos mora na plataforma.** Capacidade comum construída dentro de um agente vira dívida no segundo agente.
+2. **O modelo propõe, o código executa.** O executor roda com o que está gravado, numa transação, e é idempotente.
+3. **Regra que o modelo não pode esquecer vira tipo.** Objetivo e memória obrigatórios no `AgentDefinition` valem mais que qualquer parágrafo no prompt.
+4. **A regra que depende de uma ferramenta vai no resultado da ferramenta, não na persona.** Quando a persona do Anderson dizia "depois de propor, diga que está esperando a confirmação no card", ele chegou a escrever "abaixo há dois cards" sem ter proposto nenhum. O modelo imita o que vê no contexto. A frase certa só deve aparecer quando a ferramenta rodou de verdade.
+5. **Uma régua só, mudada por quem é dono dela.** Métrica que cada um ajusta para o próprio agente para de comparar.
+6. **Teste no que aconteceu.** Teste unitário prova o código. Só o replay dos turnos reais prova que o dono vai ter uma resposta melhor.
+7. **Migrar é listar o que acontece depois.** Os efeitos pós-turno e as superfícies de aviso somem sem dar erro.
+
+## O que ainda não está bom
+
+- Das **3.464 lacunas** que a rotina da noite abriu, 262 foram corrigidas, 198 descartadas e **3.004 seguem abertas**. A gente descobre falta mais rápido do que conserta.
+- Somando todos os agentes, o "não conseguiu" parou em torno de **16 a 17%** desde 9 de novembro. O Anderson continuou caindo; o conjunto, não.
+- O juiz vê só a mensagem, a resposta e os cards do turno, sem a conversa anterior nem as ferramentas. É barato e rápido, mas é uma régua de primeira leitura, não um gabarito.
+- Ainda não temos **simulação**: um dono de restaurante simulado conversando por vários turnos com um agente antes de ele ir para produção. Os testes de hoje são de um turno só.
+
+O kit tem oito semanas. A base que o Dani escreveu em cinco dias continua sendo a base: aguentou dez agentes, mais de 540 PRs de mais de dez pessoas e 81 mil conversas julgadas. Para mim, essa é a melhor medida de uma boa fundação: os outros conseguem construir em cima dela sem pedir licença.

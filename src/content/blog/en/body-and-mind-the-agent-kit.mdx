@@ -1,0 +1,193 @@
+---
+title: "Body and mind: how the kit behind Brendi's ten agents works"
+description: "A lesson on the Agent Kit: what an agent declares, what it gets for free, how a turn runs, why the model never presses the button, and how we measure and test all of it. With the story of the five days in which Dani built the base, and what moving Anderson onto it brought to everyone."
+date: 2026-12-02T12:00:00-03:00
+lang: "en"
+category: "ia"
+draft: true
+tags: ["AI", "Agents", "Engineering", "Architecture", "Anderson"]
+translationOf: "pt/corpo-e-mente-o-kit-dos-agentes"
+---
+
+import AnatomiaDeUmAgente from "@/components/diagrams/AnatomiaDeUmAgente.astro";
+import KitPrimeirosDias from "@/components/diagrams/KitPrimeirosDias.astro";
+import CadeiaDeColegas from "@/components/diagrams/CadeiaDeColegas.astro";
+import ReguaDoJuiz from "@/components/charts/ReguaDoJuiz.astro";
+
+At Brendi, a restaurant owner talks to ten AI agents. Anderson runs the ads, Gabriel the menu, Rosi the operation, Fred the management, Kleber the Instagram, and so on. Each one has a name, a way of talking and a subject of its own.
+
+Underneath, the ten are almost the same thing. They run on the same **Agent Kit**: a set of packages in our monorepo that gives any agent the conversation loop, the common tools, action cards, routines, memory, billing, the judge that grades every answer, and the tests.
+
+This post is a lesson on that kit. I want to explain how it works inside, in a way a developer can follow without having seen the code. Along the way, I tell how it was born, in five days of October, by the hands of our CEO, and what moving Anderson onto it added for everyone else.
+
+## Body and mind
+
+In early October, before any code, a page of definitions in Notion gave us the vocabulary we still use. An agent has a **body** and a **mind**. The body is what lets it sense and act in the world: read data, send a message, change a setting. The mind is what decides whether to act, what to do and how.
+
+The same page split tools into two groups: the ones **every agent has** (talk to the owner, talk to another agent, create a routine, read the store's data) and the ones that are **its own** (Anderson touches ads, Gabriel touches the menu). And it set two permission levels: **autonomous** (may do it alone) and **supervised** (always asks).
+
+The kit is that idea turned into code. **The body is the kit, the same for everyone. The mind is each agent's file.** Click the pieces to see what each one does:
+
+<AnatomiaDeUmAgente lang="en" />
+
+The practical consequence is simple: almost everything an agent knows how to do, it did not write. When the kit gains a piece, all ten gain it together.
+
+## The five days of October
+
+On September 30, the agents guild (one person from each team that builds agents) decided that the agents that talk to the owner would live in the monorepo, and that every agent should reach production with evaluation and observability.
+
+Ten days later, **Daniel Frageri**, Dani, our CEO, opened PR #442: a new package, `@brendi/agent-runtime`, with the turn loop and two common tools, `send_message` and `ask_agent`. Gabriel became the first agent on top of it.
+
+What came next I had never seen a CEO do. In five days, from October 10 to 14, Dani shipped about **70 PRs** and created the four packages that still make up the kit: the runtime, the MCP server, the shared sales rules and the push to the owner's phone. Action cards, reports with charts, routines on the store's clock, required goals, event alerts, agent-to-agent conversations the owner can see. On the 14th, six agents from different teams joined the kit on the same day, and Dani wrote the rule that has guided the repo since: **a capability every agent gets is built once, in the kit, never in one agent's domain**.
+
+<KitPrimeirosDias lang="en" />
+
+Two details of that start say a lot about how we work today. First, Dani wrote alongside coding agents and asked an automatic reviewer to review every PR. Second, he did not stop at the base: on November 2 the agents opened to 10% of the stores, a week later to 32%, and more than 100 stores were already using them every day without any promotion. Since November 2, the automatic judge has graded **81 thousand** answers, from more than 4,600 stores.
+
+That is what proactivity looks like in practice: the CEO did not ask for a platform, he wrote the platform and left the road paved for the teams to run on. More than ten people have committed to the kit by now, and it has passed **540 PRs** in eight weeks.
+
+Now, the lesson.
+
+## Lesson 1: an agent is a file
+
+To create an agent, you do two things. You add an entry to the directory (name, a one-sentence role, where it runs) and you write a definition file:
+
+```ts
+export const nextAgent: AgentDefinition = {
+  key: 'next-agent',
+  systemPrompt: buildNextAgentSystemPrompt,
+  model: { project: AiProject.DEFAULT, model: OpenAiModel.GPT6_SOL, reasoningEffort: 'medium' },
+  mainGoals: NEXT_AGENT_GOALS,
+  memory: nextAgentMemory,
+  tools: ({ storeId }) => [readSomethingTool(storeId)],
+};
+```
+
+There are **five required fields**: who it is, the prompt, the model, the goals and the memory. Everything else is optional. A few choices here are worth explaining:
+
+- **The prompt describes only the job.** The kit appends the goals, who the agent is talking to (the owner, a colleague or a routine) and how to use the common tools. Whoever writes the agent does not repeat that.
+- **A goal is required by the type.** `mainGoals` is a list with at least one item. An agent without a goal does not compile. A rule in TypeScript beats a rule in a document, because nobody can forget it.
+- **The technical name is the function, never the persona.** The folder is `menuEngineer`, not `gabriel`. The name "Gabriel" only shows up in the directory, the prompt and the avatar. If the persona changes, no code or data moves.
+- **The role in the directory is read by other agents.** That sentence ("menu engineer: pricing, combos, menu coupons...") is what colleagues read to decide whom to ask. It is code and prompt at the same time.
+
+## Lesson 2: how a turn runs
+
+A **turn** is everything between a message arriving and the agent finishing its answer. The message can come from the owner, from a colleague or from a scheduled routine. The kit always takes the same steps:
+
+1. **Builds the context.** It joins the persona, the goals, the targets agreed with that store, who is talking, the memories closest to the last message and the tools that make sense in that mode.
+2. **Runs the loop.** The model thinks, asks for a tool, the kit runs the tool and hands back the result. Up to **8 model calls per turn**: room for a few reads, one question to a colleague and the answer.
+3. **Answers.** The agent speaks by calling `send_message`, as many times as it wants. If the model writes the answer as plain text, the kit delivers it anyway. If it says nothing, a fixed line asks the owner to say it again. The owner never gets silence.
+4. **After the turn, without slowing the owner down.** The kit fires what runs on the side: extracting memory and sending the turn to the judge (each on its own queue) and copying the conversation to the analytics database. If any of these fails, the owner's turn does not.
+
+That fourth step looks like a detail and is not. It is where almost everything we can measure later lives, and it is where Anderson's migration tripped (more on that below).
+
+## Lesson 3: the model proposes, the code executes
+
+An agent that only talks is easy. The hard part is letting it change the store: change a price, pause an ad, create a coupon. The kit's rule is that **the model never runs the action**. It proposes.
+
+It works like this:
+
+- The proposing tool returns a **card**: a description, the parameters and an `actionPayload` with the action's type. The card shows up in the conversation with a button.
+- The owner taps confirm. The server **claims the card in a transaction** before running it. Two quick taps run the action once.
+- What runs is an **executor** registered for that action type, with the payload stored in the conversation. Never with data that came in the button's request.
+- A card can expire, can require the person confirming to be a store manager, and the executor must be **idempotent** (running twice ends the same), because a stuck run may be taken over.
+
+On top of that come the two levels from the definitions page. On higher plans, agents act alone within the budget Fred gives each of them. But some actions **never** run alone, on any plan: deleting a menu item, connecting iFood and everything of Anderson's that moves money (investment, PIX, coupons).
+
+A real case shows why this has to live in the kit. On November 24, an owner tapped confirm on a price-rounding card and, right after, wrote "yes" in the chat. The agent activated **another** card, a routine. The reason: a written confirmation picked the card **by its place in a list**, and the list was rebuilt on every call. The tap took the rounding out of the list, and the routine took its place. It was one clear case in about 60 written confirmations.
+
+The fix: a written confirmation now requires the card's **id**, never its place, and the list also shows the cards decided in the last few minutes, so the agent says "that one is done" instead of confirming another. Since written confirmation belongs to the kit, the fix reached all ten agents in the same merge.
+
+## Lesson 4: colleagues that ask each other
+
+Each agent owns some data. Only Gabriel reads how the menu performs. Only Rosi reads cancellations and reviews. Only Anderson reads the ads. The others **ask**, with `ask_agent`.
+
+Inside, it is an HTTP call to the colleague's function. The colleague runs a **full turn**, with its own tools, for the same store, and the messages it sends become the answer. The asker decides what to do with it: relay it, summarize it or act on it.
+
+Two locks keep this from turning into chaos. An agent **never asks itself or anyone already in the chain**, so two agents cannot keep asking each other in a circle. And the chain has **at most 3 asks in a row** (4 agents). The last one answers with what it has. Build a chain:
+
+<CadeiaDeColegas lang="en" />
+
+That mechanism is what lets Fred run the weekly alignment: every Monday he hears eight colleagues in parallel, one per subject, and splits the week's budget among them.
+
+And this is the hardest part of a system with several agents: **knowing who should answer**. Of the turns in which an agent "couldn't" in the last month, **41%** were another agent's subject. The owner does not know (and should not need to know) that couriers are Hugo's and menu coupons are Gabriel's.
+
+## Lesson 5: store data and numbers on screen
+
+Agents read the store through **MCP servers** (a standard protocol to expose tools to models). There is a reports server every agent reads by default, and servers of each domain. One important security detail: **the store id is filled in by the kit and hidden from the model**. The model has no way to ask for another store's data, because it does not even see that field.
+
+To show numbers, any agent can put a chart or a table next to its answer with `show_report`. The model hands over an object in a fixed shape (title, period, rows, chart type), and the schema refuses anything else. The prompt says to use only numbers that came from that turn's data tools. That rule is what keeps the chart true, because the model is the one writing the rows.
+
+## Lesson 6: one ruler for everyone
+
+Since November 2, **every owner chat turn goes to an automatic judge**, after the owner already got the answer. The judge sees the owner's message and the agent's answer and answers yes-or-no questions: did the agent **fail to do it** (said it has no access, sent the owner elsewhere)? Did it **resolve** it (the owner got what they asked for)? Did it **delight** (go beyond the request)?
+
+Every night at 4:15, a routine reads the turns marked "couldn't", gives each one a cause and an owner (the agent whose role covers that subject) and groups everything into **gaps**: "owners ask for X and no agent does it". A gap marked fixed **reopens on its own** if a new turn of it comes in.
+
+What this ruler showed was useful precisely because it was not what we expected:
+
+<ReguaDoJuiz lang="en" />
+
+More than a third of the "couldn't" were not the agent's failure: in 21% the judge was wrong, and in 13% refusing was right (something only support can do, for example). Without the nightly routine, we would be fixing agents that were not broken.
+
+A lesson about the ruler that I learned by getting it wrong. In November, I wanted the judge to set Anderson's correct refusals apart from his failures. I made the change, it merged, and I reverted it the same day. The judge is **the same for all ten agents**: changing the question for one broke the comparison with the others and with earlier days. Today I measure Anderson's correct refusals on my side, read-only, without touching everyone's ruler.
+
+## Lesson 7: testing without spending tokens
+
+An AI agent is hard to test because the answer changes on every run, and so does the world around it (the store's data). The kit solves this with three pieces.
+
+- **Sandbox.** A real turn, with the real code, that leaves no trace: no billing, no push, no stored routine, and any card that would run is marked "applied, nothing changed in the store".
+- **Frozen network.** In tests, the process's `fetch` is replaced. Reads from the MCP servers and questions to colleagues answer from that case's recording. Any other network call fails and lands in a report. If the code changed and the turn makes a call the recording does not have, the test flags the drift.
+- **Recordings.** A test case holds the conversation's history, the "world" (what each tool answered) and what is expected: tools that must or must not be called, cards that must or must not be proposed, phrases the answer must or must not contain. In replay mode, the model also answers from the recording: **no network and no tokens**.
+
+There are **747 cases** across the ten agents today, and all ten run them in CI.
+
+The newest piece uses production turns. In one week of November, more than 20 of Anderson's PRs merged on unit tests alone, none tried on the conversations that motivated them, and the four biggest gaps reopened after their "fix". That gave birth to a command that takes a gap's real turns, runs them again on the branch's code (on the frozen network, touching no store) and asks the same judge for the grade before and after.
+
+## Anderson on the kit
+
+This is where my part comes in. Anderson is the paid-traffic agent I created and have been building for two years ([I told that story here](/en/writing/two-years-at-brendi)). When the kit was born, Anderson already existed outside it, in an older system, and was the hardest to move: he moves money, runs a weekly analysis, gets notices from the ads system and has an autopilot that reorders the menu.
+
+My rule for the migration was Dani's: **what Anderson needed and the kit did not have became a piece of the kit, not of Anderson**. This is what the kit gained from his migration:
+
+| Anderson needed | It became, in the kit, for everyone |
+|---|---|
+| Actions only a manager confirms, and undo | A role lock on card confirmation, and undo |
+| The ads system talking to the owner through the chat | The **notices** route: any system puts a message, with a card, in an agent's conversation |
+| The weekly analysis, which is code, not a prompt | **Code-driven routines** the owner reschedules in the chat |
+| Analysis of the conversations in the database | A copy of every message of every agent to the analytics database, with a circuit breaker so it never takes the chat down |
+| Remembering what the owner said | The **default memory store**, required in every agent ([the memory post](/en/writing/memory-for-ten-agents)) |
+| The owner saying "go ahead" instead of tapping | Confirming a card in writing, later by id |
+| Seeing the video the owner sends | The chat's video turned into frames and speech for the model |
+| Knowing whether a fix worked | The replay of a gap's real turns |
+
+In numbers: of the 266 commits in Anderson's folder in the monorepo, 208 are mine, and I am the second biggest committer to the kit's package. In the judge, Anderson is the agent with the most volume, **26 thousand turns** out of 81 thousand. His "couldn't" rate fell from about **24% to 13%** in three weeks, and "resolved" went from 59% to 73% (the first week is not a fair start: until November 5 the judge did not see the cards).
+
+### What the kit forgot
+
+Not everything went right, and the most instructive mistake was exactly in step 4 of the turn. Anderson's old system triggered memory extraction after every conversation. The kit, back then, did not do that yet. When Anderson moved, extractions fell from a few hundred a day to almost zero, **for five days**, with no error in the log.
+
+With Kleber, the shape was different and the effect the same. The old system notified the owner with a bell and a popup in the dashboard. The kit, only by push. Since 97% of owners' answers came through the popup, the share of Instagram pieces answered within 48 hours fell from about **56% to 22%**. Also with no error.
+
+The migration inventory had routes, tools and tables. It did not have the **effects that run after the turn** or **the surfaces through which the owner answers**. Today, every migration lists both before flipping the switch and measures the volume of each in the following week.
+
+## The patterns that stayed
+
+If you are building an agent platform, these are the kit's patterns I would take anywhere:
+
+1. **What belongs to everyone lives in the platform.** A common capability built inside one agent becomes debt by the second agent.
+2. **The model proposes, the code executes.** The executor runs with what is stored, in a transaction, and is idempotent.
+3. **A rule the model cannot forget becomes a type.** Required goals and memory in `AgentDefinition` are worth more than any paragraph in the prompt.
+4. **A rule that depends on a tool goes in the tool's result, not in the persona.** When Anderson's persona said "after proposing, say you are waiting for the confirmation on the card", he once wrote "below there are two cards" without having proposed any. The model imitates what it sees in its context. The right sentence should only show up when the tool actually ran.
+5. **One ruler, changed by whoever owns it.** A metric each team tunes for its own agent stops comparing anything.
+6. **Test on what happened.** A unit test proves the code. Only replaying real turns proves the owner will get a better answer.
+7. **Migrating means listing what happens afterwards.** Post-turn effects and notice surfaces disappear without an error.
+
+## What is still not good
+
+- Of the **3,464 gaps** the nightly routine opened, 262 were fixed, 198 dismissed and **3,004 are still open**. We find what is missing faster than we fix it.
+- Across all agents, "couldn't" has sat around **16 to 17%** since November 9. Anderson kept falling; the whole did not.
+- The judge sees only the message, the answer and the turn's cards, without the earlier conversation or the tools. It is cheap and fast, but it is a first-read ruler, not an answer key.
+- We do not have **simulation** yet: a simulated restaurant owner talking to an agent over several turns before it goes to production. Today's tests are a single turn.
+
+The kit is eight weeks old. The base Dani wrote in five days is still the base: it has carried ten agents, more than 540 PRs from more than ten people and 81 thousand judged conversations. To me, that is the best measure of a good foundation: other people can build on it without asking for permission.

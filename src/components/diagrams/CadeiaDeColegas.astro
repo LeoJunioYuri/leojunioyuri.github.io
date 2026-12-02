@@ -1,0 +1,162 @@
+---
+/**
+ * Simulador do ask_agent: o dono fala com o Fred e o leitor monta a cadeia de perguntas entre
+ * colegas. Regras do kit (agentAsk + MAX_AGENT_CHAIN = 3): nunca perguntar a si mesmo nem a quem
+ * já está na cadeia; no máximo 3 perguntas seguidas (4 agentes), e o último responde sem perguntar.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const agents = [
+  { key: "fred", name: "Fred" },
+  { key: "anderson", name: "Anderson" },
+  { key: "gabriel", name: "Gabriel" },
+  { key: "marta", name: "Marta" },
+  { key: "rosi", name: "Rosi" },
+  { key: "hugo", name: "Hugo" },
+  { key: "kleber", name: "Kleber" },
+  { key: "melissa", name: "Melissa" },
+];
+const t =
+  lang === "en"
+    ? {
+        title: "Agents asking agents: build a chain and see where the kit stops it",
+        owner: "Owner",
+        start: "The owner asks Fred: \"why did my sales drop this week?\" Who should the last agent in the chain ask?",
+        asks: "asks",
+        reset: "Start over",
+        ok: (a: string, b: string) => `${a} asks ${b}. ${b} runs a full turn with its own tools, and its messages go back to ${a}.`,
+        loop: (b: string) => `Refused: ${b} is already in this chain. Two agents can never ask each other in a circle.`,
+        full: (a: string) => `Limit reached: 3 asks in a row, 4 agents. ${a} has to answer with what it has, without asking anyone.`,
+      }
+    : {
+        title: "Agente perguntando pra agente: monte uma cadeia e veja onde o kit trava",
+        owner: "Dono",
+        start: "O dono pergunta ao Fred: \"por que minhas vendas caíram essa semana?\". Quem o último agente da cadeia deve perguntar?",
+        asks: "perguntas",
+        reset: "Recomeçar",
+        ok: (a: string, b: string) => `${a} pergunta para ${b}. ${b} roda um turno inteiro com as próprias ferramentas, e as mensagens voltam para ${a}.`,
+        loop: (b: string) => `Recusado: ${b} já está nesta cadeia. Dois agentes nunca perguntam um ao outro em círculo.`,
+        full: (a: string) => `Limite: 3 perguntas seguidas, 4 agentes. ${a} tem que responder com o que tem, sem perguntar a ninguém.`,
+      };
+const strings = {
+  owner: t.owner,
+  start: t.start,
+  asks: t.asks,
+  ok: t.ok("{a}", "{b}"),
+  loop: t.loop("{b}"),
+  full: t.full("{a}"),
+};
+---
+
+<figure class="cdc" data-cdc data-strings={JSON.stringify(strings)}>
+  <p class="cdc-title">{t.title}</p>
+  <div class="cdc-chain" data-chain aria-live="polite"></div>
+  <p class="cdc-count"><span data-count>0</span>/3 {t.asks}</p>
+  <div class="cdc-buttons">
+    {agents.map((a) => (
+      <button type="button" class="cdc-agent" data-agent={a.name}>{a.name}</button>
+    ))}
+  </div>
+  <p class="cdc-msg" data-msg>{t.start}</p>
+  <button type="button" class="cdc-reset" data-reset>{t.reset}</button>
+</figure>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll("[data-cdc]:not([data-ready])").forEach((root) => {
+      root.setAttribute("data-ready", "");
+      const s = JSON.parse(root.dataset.strings);
+      const chainEl = root.querySelector("[data-chain]");
+      const msg = root.querySelector("[data-msg]");
+      const count = root.querySelector("[data-count]");
+      const btns = root.querySelectorAll("[data-agent]");
+      let chain = ["Fred"];
+      let bad = null;
+      const fill = (tpl, a, b) => tpl.replaceAll("{a}", a).replaceAll("{b}", b || "");
+      const render = () => {
+        chainEl.innerHTML = "";
+        const nodes = [s.owner, ...chain];
+        nodes.forEach((n, i) => {
+          if (i > 0) {
+            const arr = document.createElement("span");
+            arr.className = "cdc-arrow";
+            arr.textContent = "→";
+            chainEl.appendChild(arr);
+          }
+          const el = document.createElement("span");
+          el.className = "cdc-node" + (i === 0 ? " owner" : "") + (i === nodes.length - 1 && i > 0 ? " last" : "");
+          el.textContent = n;
+          chainEl.appendChild(el);
+        });
+        if (bad) {
+          const arr = document.createElement("span");
+          arr.className = "cdc-arrow bad";
+          arr.textContent = "⇢";
+          chainEl.appendChild(arr);
+          const el = document.createElement("span");
+          el.className = "cdc-node bad";
+          el.textContent = bad;
+          chainEl.appendChild(el);
+        }
+        const asks = chain.length - 1;
+        count.textContent = String(asks);
+        btns.forEach((b) => (b.disabled = asks >= 3));
+      };
+      btns.forEach((b) =>
+        b.addEventListener("click", () => {
+          const who = b.dataset.agent;
+          const last = chain[chain.length - 1];
+          bad = null;
+          if (chain.includes(who)) {
+            bad = who;
+            msg.textContent = fill(s.loop, last, who);
+            msg.dataset.kind = "bad";
+          } else {
+            chain.push(who);
+            if (chain.length - 1 >= 3) {
+              msg.textContent = fill(s.ok, last, who) + " " + fill(s.full, who);
+              msg.dataset.kind = "full";
+            } else {
+              msg.textContent = fill(s.ok, last, who);
+              msg.dataset.kind = "ok";
+            }
+          }
+          render();
+        })
+      );
+      root.querySelector("[data-reset]").addEventListener("click", () => {
+        chain = ["Fred"];
+        bad = null;
+        msg.textContent = s.start;
+        delete msg.dataset.kind;
+        render();
+      });
+      render();
+    });
+  })();
+</script>
+
+<style>
+  .cdc{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .cdc-title{font-size:13px;font-weight:600;margin:0 0 14px}
+  .cdc-chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:36px;padding:10px;border:1px dashed var(--border);border-radius:4px;background:var(--surface)}
+  .cdc :global(.cdc-node){font:600 12px var(--font-mono);padding:5px 10px;border:1px solid var(--border);border-radius:999px;background:var(--bg)}
+  .cdc :global(.cdc-node.owner){background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .cdc :global(.cdc-node.last){border-color:var(--accent);background:var(--accent-soft)}
+  .cdc :global(.cdc-node.bad){border-style:dashed;color:var(--muted);text-decoration:line-through}
+  .cdc :global(.cdc-arrow){font:600 14px var(--font-mono);color:var(--muted)}
+  .cdc :global(.cdc-arrow.bad){color:var(--muted)}
+  .cdc-count{font:600 12px var(--font-mono);color:var(--muted);margin:8px 0 10px}
+  .cdc-buttons{display:flex;flex-wrap:wrap;gap:6px}
+  .cdc-agent,.cdc-reset{font:600 12px var(--font-sans);padding:7px 12px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer}
+  .cdc-agent:hover:not(:disabled){border-color:var(--accent)}
+  .cdc-agent:disabled{opacity:.4;cursor:not-allowed}
+  .cdc-agent:focus-visible,.cdc-reset:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .cdc-msg{font-size:13px;line-height:1.55;margin:14px 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft)}
+  .cdc-msg[data-kind="bad"],.cdc-msg[data-kind="full"]{border-left-color:var(--fg)}
+  .cdc-reset{background:none}
+  @media (max-width:640px){.cdc{padding:16px}}
+</style>

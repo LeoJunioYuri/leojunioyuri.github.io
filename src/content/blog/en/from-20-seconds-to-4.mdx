@@ -1,0 +1,177 @@
+---
+title: "From 20 seconds to 4: how we got rid of our ads API's cold start"
+description: "For three months, every new version of our ads API left restaurant owners waiting. We tried more machines, preloading, splitting the package in four. What worked was loading less, at the right time. The whole story, with what worked, what didn't, numbers measured the same way before and after, and how to check your own service."
+date: 2026-12-02T12:00:00-03:00
+lang: "en"
+category: "engenharia"
+draft: false
+tags: ["Engineering", "Infra", "Firebase", "Cloud Run", "Performance", "Lessons"]
+translationOf: "pt/de-20-segundos-para-4"
+---
+
+## Summary
+
+- **The problem:** every time we shipped new code, the ads panel API got slow for a few minutes. The restaurant owner felt it, waiting for the page to load.
+- **What didn't fix it on its own:** more machines, always-on servers, preloading the code, splitting the package in four. Each helped a little; one made it worse.
+- **What fixed it:** each API became its own service, loading only the code it uses, and getting everything ready before serving the first customer.
+- **The result:** a new server is ready in **3.8 seconds**, against **20** in October. Requests over 10 seconds went from ~820 to ~180 a day, with almost twice the traffic.
+- **The lesson:** loading less beats adding machines. And before and after only compare when measured the same way.
+
+At the end there's a section for anyone who wants to check this on their own service.
+
+### Words you'll see in the text
+
+- **Cold start:** the time a freshly started server takes to get ready. Explained right below.
+- **Copy:** each server running the same code. A busy service has several, and Google starts and stops copies as demand changes.
+- **Deploy:** shipping a new version of the code.
+- **Request:** each call a screen makes to the server ("give me this store's financial summary").
+- **Median, 95%, 99%:** line up every timing from fastest to slowest. The median is the one in the middle; "95%" is the time that 95 out of 100 don't exceed. The 99% shows the slowest cases, which is where customers complain.
+- **Cache:** keeping a ready answer so you don't fetch it again.
+
+## What a cold start is
+
+Picture a restaurant that only turns the stove on when a customer walks in. The first customer waits for the stove to heat up. The next ones don't.
+
+The cloud works the same way. Our API runs on Cloud Run, Google's service that starts and stops copies of the server as demand changes. When traffic grows, or when a new version of the code ships, it starts new copies. Until a copy has loaded the code and connected to the database, whoever arrives waits. That stove-heating time is the **cold start**.
+
+Two Cloud Run rules make it worse than it sounds:
+
+- **A new version replaces every copy at once.** Traffic moves 100% to the new version, and all of its copies start cold.
+- **"Ready" means "answering the phone", not "kitchen ready".** Cloud Run counts a copy as ready when it starts accepting connections, not when it has finished loading the code. If the code loads afterwards, the first callers pay for the wait.
+
+## Who it hurt
+
+**Outside, the restaurant owner.** The ads panel calls the API on every page. After each new version, for about two minutes, one request in ten took over 10 seconds. At the end of September I measured it: 92 to 97% of the requests over 10 seconds happened right after a deploy.
+
+**Inside, the team:**
+
+- **Copies that never got ready.** Some froze while starting until the 240-second limit, and Google killed them. About 59% of those failures came within 10 minutes of a deploy.
+- **Alerts pointing at the wrong place.** "The database didn't respond" errors fired while the database sat idle. What was stuck was our server, as I wrote in [From 12.9 s to 0.16 s](/en/writing/the-database-took-the-blame).
+- **And it happened all the time.** Ads was the area that shipped the most code in the company: about 14 deploys a day, and almost every one swapped the API's version.
+
+## First attempt: more machines
+
+In August, before I tied the slowness to deploys, we went after the symptom: always-on copies, more processor, fewer simultaneous requests per copy, and the code started loading as soon as a copy started.
+
+On the chart, it worked:
+
+| | Aug 14–21 | Aug 23–30 |
+|---|---|---|
+| Time of the slowest requests (99%) | 15.8 s | 0.9 s |
+| New copies per week | 2,044 | 1,507 |
+
+Slow requests collapsed, but new copies only dropped by a quarter. An always-on copy protects you from a traffic spike, not from a deploy: each new version replaces every copy, the always-on ones included. It relieved the pain without fixing it. And it bills you every month.
+
+## The innocent suspects
+
+In early September, copies freezing at startup became the priority. The obvious suspects were two libraries updated shortly before, and too little memory.
+
+The data cleared all three. Other services were already failing before those changes, and on the copies that froze everything ran about 10 times slower, including parts that weren't our code. It was Google's machine short of breath at that moment, not something we had done.
+
+What we could change was the size of the suitcase each copy downloaded: about 476 MB of dependencies that, because of a packaging detail, looked new on every deploy even when nothing had changed. We fixed it the next day, and it helped a little, because a shared company library really did change about 110 times a month.
+
+## The fix that made it worse
+
+On September 23, measuring the whole company, an odd number showed up: the ads API took **28 seconds** to get ready, against 12 to 15 for the other services.
+
+The culprit was August's change. The way it had been written, "load the code early" became "serve no one until everything has loaded". The copy spent 28 seconds not serving, and Google started more copies to make up for it.
+
+That's when I understood it's a trade-off, not a win: **either the copy is slow to get ready, or the first customer is slow.** We removed the preloading. And then the other side of the trade-off showed up.
+
+## Splitting the package in four
+
+We still had to understand why the API swapped versions 14 times a day. The answer: in Firebase, everything in the same deploy package ships together, and ours had 79 functions. The panel API, the campaign routines, billing, and both AI agents. Changing the text of a WhatsApp message republished the API.
+
+On October 8, I split that package in four: the API, the routines, the Anderson agent and the Kleber agent. Without deleting a single function in production (I wrote a test that simulated the deploy and required zero deletions before running it for real).
+
+It was half a result. Each deploy hurt half as much (about 82 slow requests per new version, down from 163), but the API still shipped in 26 of 29 deploys. The reason: the four parts still shared the same code underneath. Through its dependencies, the API pulled in 40% of all the ads code. **Splitting the package doesn't split the code.**
+
+## Loading before serving, on purpose this time
+
+Without preloading, the October 13 deploy showed the other side of the trade-off. New copies said "ready" in 10 to 16 seconds, Google sent them all the traffic within a minute, and each one queued about 12 requests while it loaded the code for the first time. That was 60 requests over 10 seconds in two minutes.
+
+The next day, we went back to loading the code before serving, this time on purpose, and opened the database connections too. It looks like September's mistake, but the math is different: until the new copy is ready, the previous version keeps serving, and it's already warm. **Getting ready slowly beats getting ready empty.**
+
+That ended the post-deploy spike. But starting was still heavy: in the week of October 21–28, a new copy still took 20 seconds.
+
+## What fixed it: each API in its own service
+
+Since mid-October, I had been moving the ads area from the old repository to the company's new one. First Anderson's tools server, then the owner panel, then the internal dashboards. On November 5, the old code left for good: 27 thousand lines gone.
+
+In the new repository, each API is its own service, and the platform's packaging tool (built by the platform team, not by me) builds each service a package with only the code it actually uses. The panel no longer loads the routines, the agents or the internal reports. The heavy reports, which had once frozen the owners' server, moved to a separate service.
+
+On top of that, three small adjustments:
+
+1. **Load everything while the copy starts.** It takes 1.5 seconds, already counted in the numbers below, and the first customer finds everything ready.
+2. **Three panel copies always on.** With one or two, one busy copy is already half the capacity.
+3. **Only in production.** Preloading doesn't run in tests or on a developer's computer.
+
+## The result, measured the same way
+
+September's data has already expired in Google's monitoring. So I compared the oldest week still available, October 21–28, with the API still in the old repository, against the week ending December 2, measured the same way on both sides.
+
+| | Before (Oct 21–28) | After (Nov 25–Dec 2) |
+|---|---|---|
+| New copy ready, median | 20.1 s | **3.8 s** |
+| New copy ready, 95% of cases | 43.4 s | **6.3 s** |
+| Requests over 10 s, per day | ~820 | **~180** |
+| Response, median | ~40 ms | ~39 ms |
+| Response, 95% of cases | 583 ms | **393 ms** |
+| Response, 99% of cases | 1,410 ms | **758 ms** |
+| Requests per week | 4.7 million | 8.5 million |
+
+The typical response stayed the same. The gain is in the slow cases, which is where customers feel it: they dropped by almost half, and those over 10 seconds fell to less than a quarter. All while serving almost twice as many requests.
+
+Also in the last week: no copy killed while starting, no request turned away for lack of a copy, and no new copy needed for a traffic spike.
+
+Compared with Brendi's busiest services:
+
+| Service | New copy ready, median |
+|---|---|
+| Stores API | 10.5 s |
+| Orders API | 9.6 s |
+| Login | 7.2 s |
+| Couriers API | 7.2 s |
+| Menu | 6.5 s |
+| Products API | 5.9 s |
+| **Ads panel** | **3.8 s** |
+| The two fastest among the busiest | 1.4 to 1.9 s |
+
+Among the large services, the ads panel is one of the fastest to start. Across the whole company, about 600 services, it sits near the middle.
+
+## The measuring trap
+
+Halfway through the analysis, I almost wrote the wrong conclusion. A September report said the API's median response was 13 ms. Today's is 39. It looked like the API had become three times slower.
+
+It hadn't. They were two different measurements:
+
+- **Different source.** The 13 came from the record of each request; the 39 from Google's monitoring dashboard, which groups timings into buckets.
+- **Different traffic.** In September, 61% of calls were a single menu lookup. Today it's under 1%, and the biggest share (42% in a peak hour) is a check from the restaurant panel. Comparing the median of two different mixes doesn't tell you whether anything got worse.
+
+Measured the same way, October against today, the median stayed the same. One more detail: Google stores timings in buckets that grow 10% from one to the next, so these numbers have about 10% of slack. That's why a quick calculation of mine gave 4.1 seconds instead of 3.8.
+
+## What's left
+
+The slowness that remains isn't about starting. Requests over 3 seconds spend almost all their time waiting on a partner: the financial summary waits about 9.6 seconds on the bank that issues the cards, and the panel's ad list, when it isn't stored, waits about 2.7 seconds on Meta. The next step there is keeping answers and fetching in parallel, not adding machines.
+
+## How to check your own service
+
+If your service runs on Cloud Run, you can run the same diagnosis in about 15 minutes:
+
+1. **How long does a new copy take to get ready?** In the Google Cloud console, open the service in Cloud Run, **Metrics** tab, **Container startup latency** chart. Look at the median and the 95%. As a reference: at Brendi, the median across services is close to 4 seconds.
+2. **Why are new copies being born?** In the service's logs, search for the message `Starting new instance`. It says why: `AUTOSCALING` is a traffic spike, `DEPLOYMENT_ROLLOUT` is a deploy, and `MANUAL_OR_CUSTOMER_MIN_INSTANCE` is the always-on copies being replaced. If most are deploys, more machines won't fix it.
+3. **Does the slowness cluster right after deploys?** Take the times of your last deploys and check whether slow requests pile up in the following minutes.
+4. **Does your service ship along with things unrelated to it?** If a deploy of another part republishes your service, the problem is the package, not the machine.
+5. **What does it load that it doesn't use?** The less code and dependencies a copy loads, the faster it starts. That was the change that paid off most here.
+6. **Who pays for the loading: the copy or the first customer?** Choose on purpose. When the previous version keeps serving while the new one starts, loading everything first is usually the better option.
+7. **Before comparing, measure both sides the same way.** Same source, same kind of week, same kind of traffic.
+
+## What stays with me
+
+**More machines treat the symptom.** Always-on copies and more processor held things together, but they don't protect you from a deploy and they cost every month.
+
+**Preloading is a trade-off, not a win.** Either the copy is slow to get ready, or the first customer is slow. Choose knowing who pays.
+
+**Splitting the package doesn't split the code.** What fixed it was each service loading only what it uses.
+
+**Before celebrating or panicking, measure both sides the same way.** 13 ms against 39 ms almost became a wrong conclusion in this very post.

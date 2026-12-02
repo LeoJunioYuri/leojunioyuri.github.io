@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-01T08:04:29.725Z",
+  "updatedAt": "2026-12-02T09:43:27.058Z",
   "games": [
     {
       "name": "God of War",
       "appid": 1593500,
-      "minutes2weeks": 615,
+      "minutes2weeks": 386,
       "minutesTotal": 1799,
       "image": "https://media.steampowered.com/steamcommunity/public/images/apps/1593500/8aa5e7e0e55cad682c7f2e65e075c3bc04dfc1cb.jpg",
       "url": "https://store.steampowered.com/app/1593500"
@@ -62,7 +62,7 @@
     {
       "name": "God of War",
       "appid": 1593500,
-      "minutes2weeks": 615,
+      "minutes2weeks": 386,
       "minutesTotal": 1799,
       "image": "https://media.steampowered.com/steamcommunity/public/images/apps/1593500/8aa5e7e0e55cad682c7f2e65e075c3bc04dfc1cb.jpg",
       "url": "https://store.steampowered.com/app/1593500"
@@ -131,7 +131,7 @@
       "name": "007 First Light",
       "appid": 3768760,
       "url": "https://store.steampowered.com/app/3768760",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/be65391533f072e79699be70ef2d47b7b2ac57ee/header_alt_assets_5.jpg?t=1795703859"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/be65391533f072e79699be70ef2d47b7b2ac57ee/header_alt_assets_5.jpg?t=1796125511"
     },
     {
       "name": "Assassin's Creed Black Flag Resynced",
@@ -143,7 +143,7 @@
       "name": "Drakantos",
       "appid": 2454980,
       "url": "https://store.steampowered.com/app/2454980",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2454980/header.jpg?t=1796086142"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2454980/header.jpg?t=1796145454"
     },
     {
       "name": "Life is Strange: Reunion",

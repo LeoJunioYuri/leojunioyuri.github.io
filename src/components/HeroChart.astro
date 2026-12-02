@@ -1,21 +1,33 @@
 ---
 // Animated MetaAds growth bars — background decoration for the hero section.
-// Data: active restaurants Oct/24 → Jun/26 (V1+V2 Supabase merged with V3 AlloyDB).
+// Average weekly active stores (ad spend > 0) per month.
+// Oct/24 → Jan/26 come from V1+V2 (Supabase merged with V3) and are frozen here.
+// Feb/26 onward comes from src/data/brendi-chart.json, refreshed every 6h by
+// scripts/fetch-brendi-chart.mjs (Metabase public card, rounded down to 10).
+import chart from "@/data/brendi-chart.json";
+
+const FROZEN: [string, number][] = [
+  ["2024-10", 2],   ["2024-11", 5],   ["2024-12", 8],
+  ["2025-01", 20],  ["2025-02", 40],  ["2025-03", 80],
+  ["2025-04", 130], ["2025-05", 200], ["2025-06", 250],
+  ["2025-07", 316], ["2025-08", 280], ["2025-09", 240],
+  ["2025-10", 195], ["2025-11", 168], ["2025-12", 155],
+  ["2026-01", 148],
+];
+const lastFrozen = FROZEN[FROZEN.length - 1][0];
+const values = [
+  ...FROZEN.map(([, v]) => v),
+  ...chart.months.filter((m) => m.month > lastFrozen).map((m) => m.active),
+];
 ---
 
-<canvas id="hero-chart" data-parallax="chart" aria-hidden="true" style="position:absolute;inset:0;"></canvas>
+<canvas id="hero-chart" data-parallax="chart" data-values={JSON.stringify(values)} aria-hidden="true" style="position:absolute;inset:0;"></canvas>
 
 <script>
-  const DATA: [string, number][] = [
-    ['Out/24', 2],   ['Nov/24', 5],   ['Dez/24', 8],
-    ['Jan/25', 20],  ['Fev/25', 40],  ['Mar/25', 80],
-    ['Abr/25', 130], ['Mai/25', 200], ['Jun/25', 250],
-    ['Jul/25', 316], ['Ago/25', 280], ['Set/25', 240],
-    ['Out/25', 195], ['Nov/25', 168], ['Dez/25', 155],
-    ['Jan/26', 148], ['Fev/26', 310], ['Mar/26', 360],
-    ['Abr/26', 430], ['Mai/26', 570], ['Jun/26', 684],
-  ];
-  const MAX = 750;
+  const el = document.getElementById('hero-chart') as HTMLCanvasElement | null;
+  const DATA: number[] = JSON.parse(el?.dataset.values || '[]');
+  // Headroom above the tallest bar; tiers are relative so the look survives growth.
+  const MAX = Math.max(1, ...DATA) * 1.1;
 
   function accentRgb(): string {
     const hex = getComputedStyle(document.documentElement)
@@ -52,18 +64,18 @@
     const chartH = Math.min(Math.round(cssH * 0.87), 620);
     const padT = cssH - chartH;
 
-    DATA.forEach(([, v], i) => {
+    DATA.forEach((v, i) => {
       const h = (v / MAX) * chartH * progress;
       const x = i * (barW + gap);
       const y = padT + chartH - h;
 
       let fill: string | CanvasGradient;
-      if (v >= 400) {
+      if (v >= MAX * 0.5) {
         const g = ctx.createLinearGradient(0, y, 0, cssH);
         g.addColorStop(0, `rgba(${rgb}, 0.55)`);
         g.addColorStop(1, `rgba(${rgb}, 0.04)`);
         fill = g;
-      } else if (v >= 100) {
+      } else if (v >= MAX * 0.13) {
         const g = ctx.createLinearGradient(0, y, 0, cssH);
         g.addColorStop(0, `rgba(${rgb}, 0.32)`);
         g.addColorStop(1, `rgba(${rgb}, 0.03)`);

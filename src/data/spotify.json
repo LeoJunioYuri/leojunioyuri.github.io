@@ -1,61 +1,61 @@
 {
-  "updatedAt": "2026-12-06T04:48:02.961Z",
+  "updatedAt": "2026-12-06T14:51:40.367Z",
   "tracks": [
     {
-      "name": "Bartender",
-      "artist": "Lady A",
-      "url": "https://open.spotify.com/track/1qFQKFt9fp1LU9QsvFbyPS",
-      "image": "https://i.scdn.co/image/ab67616d00004851bec59dc23943c239931998bf",
-      "playedAt": "2026-12-06T04:12:17.509Z"
+      "name": "Survivor",
+      "artist": "Destiny's Child",
+      "url": "https://open.spotify.com/track/2Mpj1Ul5OFPyyP4wB62Rvi",
+      "image": "https://i.scdn.co/image/ab67616d00004851163cdae7f1e2c82786a84e3e",
+      "playedAt": "2026-12-06T13:36:57.119Z"
     },
     {
-      "name": "Came Here to Forget",
-      "artist": "Blake Shelton",
-      "url": "https://open.spotify.com/track/1N7qGCKRRnvjoy8MGyHgpS",
-      "image": "https://i.scdn.co/image/ab67616d00004851cd822154e0369fa0d46431b9",
-      "playedAt": "2026-12-06T04:08:58.743Z"
-    },
-    {
-      "name": "Church Bells",
-      "artist": "Carrie Underwood",
-      "url": "https://open.spotify.com/track/67citk3uzWs5qbaIVKTeg8",
-      "image": "https://i.scdn.co/image/ab67616d00004851b21ed6dc1544ed48e66050bc",
-      "playedAt": "2026-12-06T04:05:17.884Z"
-    },
-    {
-      "name": "weren't for the wind",
-      "artist": "Ella Langley",
-      "url": "https://open.spotify.com/track/2A22iI0x4EYAVXNpKPhNEM",
-      "image": "https://i.scdn.co/image/ab67616d00004851edf9ec71330d53881ee0c2d9",
-      "playedAt": "2026-12-06T04:02:02.915Z"
-    },
-    {
-      "name": "What Hurts The Most",
-      "artist": "Rascal Flatts",
-      "url": "https://open.spotify.com/track/4bVuIlGQBMWS7vIhcx8Ae4",
-      "image": "https://i.scdn.co/image/ab67616d00004851aa6b03f85a0f2cb16e88ec0c",
-      "playedAt": "2026-12-06T03:58:48.805Z"
-    },
-    {
-      "name": "Kiss Tomorrow Goodbye",
+      "name": "I Don't Want This Night To End",
       "artist": "Luke Bryan",
-      "url": "https://open.spotify.com/track/3loYYWdPlLiUCq1jiSPfT6",
+      "url": "https://open.spotify.com/track/7c1KTn1z8Gw8ouYdcF4qaG",
       "image": "https://i.scdn.co/image/ab67616d00004851dab325d38db91d858446d4b4",
-      "playedAt": "2026-12-06T03:52:23.019Z"
+      "playedAt": "2026-12-06T13:32:42.619Z"
     },
     {
-      "name": "Fall In Love",
-      "artist": "Bailey Zimmerman",
-      "url": "https://open.spotify.com/track/0rCFRyEy4WXjRXNpO80Dzs",
-      "image": "https://i.scdn.co/image/ab67616d0000485145bde1d17477fb892aaa7802",
-      "playedAt": "2026-12-06T03:48:59.432Z"
-    },
-    {
-      "name": "Two Black Cadillacs",
+      "name": "Undo It",
       "artist": "Carrie Underwood",
-      "url": "https://open.spotify.com/track/5mFYtqhN4T2D9IPSaZnVDw",
-      "image": "https://i.scdn.co/image/ab67616d0000485156d3eebe8ec115cbc3d99069",
-      "playedAt": "2026-12-06T03:45:06.918Z"
+      "url": "https://open.spotify.com/track/1Fo2N5iXRi37maMboaig7O",
+      "image": "https://i.scdn.co/image/ab67616d00004851bc7b2aadca9a5534ddcec29b",
+      "playedAt": "2026-12-06T13:29:02.240Z"
+    },
+    {
+      "name": "Rock and A Hard Place",
+      "artist": "Bailey Zimmerman",
+      "url": "https://open.spotify.com/track/1TE8AAk9koG0UJco6ZAUfx",
+      "image": "https://i.scdn.co/image/ab67616d0000485145bde1d17477fb892aaa7802",
+      "playedAt": "2026-12-06T13:23:28.121Z"
+    },
+    {
+      "name": "Right Where I Need To Be",
+      "artist": "Gary Allan",
+      "url": "https://open.spotify.com/track/3hfMKCMfKcKctpjtH0TB76",
+      "image": "https://i.scdn.co/image/ab67616d000048514b453e65ac05cc5455c884a1",
+      "playedAt": "2026-12-06T13:20:00.128Z"
+    },
+    {
+      "name": "Rearview Town",
+      "artist": "Jason Aldean",
+      "url": "https://open.spotify.com/track/3V3X4pbpA6ApGeYjKW9ZgV",
+      "image": "https://i.scdn.co/image/ab67616d0000485174ac8d740530487e3bd50378",
+      "playedAt": "2026-12-06T13:16:57.531Z"
+    },
+    {
+      "name": "Before He Cheats",
+      "artist": "Carrie Underwood",
+      "url": "https://open.spotify.com/track/0ZUo4YjG4saFnEJhdWp9Bt",
+      "image": "https://i.scdn.co/image/ab67616d00004851c20ffeb64e39773de0f6c232",
+      "playedAt": "2026-12-06T13:13:52.882Z"
+    },
+    {
+      "name": "Man! I Feel Like A Woman!",
+      "artist": "Shania Twain",
+      "url": "https://open.spotify.com/track/2mqaYmF0XmV8egZB6jQOtN",
+      "image": "https://i.scdn.co/image/ab67616d00004851f4fc5ce3068e340f35037770",
+      "playedAt": "2026-12-06T13:10:32.469Z"
     }
   ],
   "topTracks": {
@@ -183,17 +183,17 @@
       },
       {
         "rank": 6,
-        "name": "Far Horizons",
-        "artist": "Jeremy Soule, The Elder Scrolls",
-        "url": "https://open.spotify.com/track/5gN0QgUj2FlvG8LTdkh1YB",
-        "image": "https://i.scdn.co/image/ab67616d00004851bbd54b6904a458f8912bff7f"
-      },
-      {
-        "rank": 7,
         "name": "Unshatter",
         "artist": "Linkin Park",
         "url": "https://open.spotify.com/track/6r2JE3s7XVnGfwiWCymyWf",
         "image": "https://i.scdn.co/image/ab67616d0000485185091942613ffa9be596af76"
+      },
+      {
+        "rank": 7,
+        "name": "Far Horizons",
+        "artist": "Jeremy Soule, The Elder Scrolls",
+        "url": "https://open.spotify.com/track/5gN0QgUj2FlvG8LTdkh1YB",
+        "image": "https://i.scdn.co/image/ab67616d00004851bbd54b6904a458f8912bff7f"
       },
       {
         "rank": 8,

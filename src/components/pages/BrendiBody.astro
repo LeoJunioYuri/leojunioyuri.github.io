@@ -129,6 +129,60 @@ const highlight = pt
       cta: "Read the two-year story, including the numbers that don't look good →",
     };
 
+const decisions = pt
+  ? [
+      {
+        title: "O modelo propõe, o código decide",
+        body: "O Anderson nunca aplica uma decisão direto. Sete regras determinísticas podem vetar o que o modelo propôs: anúncio novo fica protegido, regra do dono é veto, e mudança de dinheiro sempre pede confirmação. Já foram 3.500 decisões barradas.",
+        href: "/writing/corpo-e-mente-o-kit-dos-agentes",
+        cta: "Como o kit dos agentes funciona",
+      },
+      {
+        title: "Medir o agente em cada conversa",
+        body: "Com meu time, cada versão passa por evals de replay no CI e cada turno de chat é avaliado por um LLM juiz. Respostas resolvidas foram de 60% para 77% em quatro semanas, em 25 mil conversas por mês.",
+        href: "/writing/o-sorteio-saiu-torto",
+        cta: "Como testamos o Anderson em produção",
+      },
+      {
+        title: "Eventos no lugar de 163 mil chamadas HTTP por semana",
+        body: "O produto principal ligava para o serviço de anúncios a cada mudança de cardápio. Troquei as chamadas por eventos de domínio, com reconciliação contra o estado atual, e a área passou a ter banco PostgreSQL próprio.",
+        href: "/writing/o-produto-parou-de-ligar-pro-ads",
+        cta: "A migração, com os tropeços",
+      },
+      {
+        title: "Tratar crescimento como teste",
+        body: "As mudanças na entrada de lojas passaram a rodar como experimentos medidos. Em três meses, as lojas vendendo por semana foram de ~1.400 para 3.000+, e 94% das lojas novas vendem pelo anúncio em até 8 semanas.",
+        href: "/writing/growth-engineer-e-engenheiro-de-teste",
+        cta: "Os testes que ganharam e os que empataram",
+      },
+    ]
+  : [
+      {
+        title: "The model proposes, code decides",
+        body: "Anderson never applies a decision directly. Seven deterministic rules can veto what the model proposed: new ads are protected, owner rules are hard vetoes, and money changes always need the owner's confirmation. They have blocked 3,500 decisions so far.",
+        href: "/en/writing/body-and-mind-the-agent-kit",
+        cta: "How the agent kit works",
+      },
+      {
+        title: "Measure the agent on every conversation",
+        body: "With my team, every version goes through replay evals in CI and every chat turn is scored by an LLM judge. Resolved answers rose from 60% to 77% in four weeks, across 25K conversations a month.",
+        href: "/en/writing/the-draw-came-out-crooked",
+        cta: "How we test Anderson in production",
+      },
+      {
+        title: "Events instead of 163K HTTP calls a week",
+        body: "The main product used to call the ads service on every menu change. I replaced those calls with domain events, reconciled against current state, and gave the area its own PostgreSQL database.",
+        href: "/en/writing/product-stopped-calling-ads",
+        cta: "The migration, stumbles included",
+      },
+      {
+        title: "Treat growth as testing",
+        body: "Changes to how restaurants join now run as measured experiments. In three months, restaurants selling through ads each week went from ~1,400 to 3,000+, and 94% of new restaurants get a sale within 8 weeks.",
+        href: "/en/writing/growth-engineer-is-a-test-engineer",
+        cta: "The tests that won and the ones that tied",
+      },
+    ];
+
 const engItems = pt
   ? [
       "Migração Firestore → PostgreSQL/AlloyDB: 220+ migrations Prisma, leituras híbridas durante cutover, zero downtime",
@@ -179,6 +233,12 @@ const engItems = pt
           ? `De ${M.firstRestaurants} restaurantes (out/2024) para ${M.monthlyAdvertisers} anunciando por mês, ${M.media} em mídia gerida e ${M.sales} em vendas rastreadas — com IA gerindo campanhas de forma autônoma.`
           : `From ${M.firstRestaurants} restaurants (Oct 2024) to ${M.monthlyAdvertisers} advertising a month, ${M.media} in media managed and ${M.sales} in tracked sales — with AI running campaigns autonomously.`}
       </p>
+      <p class="mt-5 max-w-2xl border-l-2 border-[var(--accent)] pl-4 text-sm text-[var(--fg)]">
+        <span class="font-semibold">{pt ? "Meu papel:" : "My role:"}</span>{" "}
+        {pt
+          ? "principal engenheiro do produto de aquisição, do founding team. Lidero o time e cerca de 10 freelancers, e atuo no suporte do dia a dia aos restaurantes."
+          : "primary engineer of the acquisition product, on the founding team. I lead the team and about 10 freelance operators, and handle day-to-day restaurant support myself."}
+      </p>
     </header>
 
     <!-- Metrics grid -->
@@ -190,6 +250,9 @@ const engItems = pt
         </div>
       ))}
     </dl>
+
+    <!-- Anderson demo video -->
+    <AndersonDemo lang={lang} />
 
     <!-- Context -->
     <section class="mt-16">
@@ -213,15 +276,49 @@ const engItems = pt
       </div>
     </section>
 
+    <!-- Decisions that mattered -->
+    <section class="mt-16">
+      <h2 class="text-2xl font-bold tracking-tight">
+        {pt ? "Decisões que mais pesaram" : "Decisions that mattered"}
+      </h2>
+      <ol class="mt-6 grid gap-4 sm:grid-cols-2">
+        {decisions.map((d, i) => (
+          <li class="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <span class="font-mono text-sm text-[var(--accent)]">{String(i + 1).padStart(2, "0")}</span>
+            <h3 class="mt-1 text-lg font-bold leading-snug tracking-tight">{d.title}</h3>
+            <p class="mt-2 text-sm text-[var(--muted)]">{d.body}</p>
+            <a href={d.href} class="mt-4 inline-flex text-sm font-semibold text-[var(--accent)] hover:underline">
+              {d.cta} →
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- Highlight: key decision -->
+    <section class="mt-8 rounded-2xl border border-[var(--accent)] bg-[var(--accent-soft)] p-6 sm:p-8">
+      <p class="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+        {highlight.label}
+      </p>
+      <h2 class="mt-2 text-xl font-bold tracking-tight">{highlight.title}</h2>
+      <p class="mt-3 text-[var(--fg)]">{highlight.body}</p>
+      <a
+        href={highlight.href}
+        class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:underline"
+      >
+        {highlight.cta}
+      </a>
+    </section>
+
     <!-- System diagram -->
-    <div class="mt-10">
+    <div class="mt-16">
       <MetaAdsSystem lang={lang} />
     </div>
 
     <!-- 3 Pillars -->
     <section class="mt-16">
       <h2 class="text-2xl font-bold tracking-tight">
-        {pt ? "Os três pilares" : "The three pillars"}
+        {pt ? "Como funciona: três partes" : "How it works: three parts"}
       </h2>
       <div class="mt-6 flex flex-col gap-6">
         {pillars.map((p) => (
@@ -248,9 +345,6 @@ const engItems = pt
         ))}
       </div>
     </section>
-
-    <!-- Anderson demo video -->
-    <AndersonDemo lang={lang} />
 
     <!-- Product screenshots gallery -->
     <div class="mt-10">
@@ -356,21 +450,6 @@ const engItems = pt
         loading="lazy"
       />
     </div>
-
-    <!-- Highlight: key decision -->
-    <section class="mt-16 rounded-2xl border border-[var(--accent)] bg-[var(--accent-soft)] p-6 sm:p-8">
-      <p class="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
-        {highlight.label}
-      </p>
-      <h2 class="mt-2 text-xl font-bold tracking-tight">{highlight.title}</h2>
-      <p class="mt-3 text-[var(--fg)]">{highlight.body}</p>
-      <a
-        href={highlight.href}
-        class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:underline"
-      >
-        {highlight.cta}
-      </a>
-    </section>
 
     <!-- Engineering highlights -->
     <section class="mt-16">

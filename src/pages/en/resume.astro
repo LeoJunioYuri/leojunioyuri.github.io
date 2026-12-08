@@ -1,27 +1,32 @@
 ---
 import { metrics } from "@/metrics";
+import { SITE } from "@/consts";
 
 const M = metrics("en");
-import { SITE } from "@/consts";
 
 const title = "Resume — Leonardo Basso";
 const description = "Product Engineer · Brendi · leojunioyuri.github.io";
 
+// Bullets may carry inline HTML (the Anderson demo link); rendered with set:html.
 const experiences = [
   {
     role: "Product Engineer · Founding Team",
     company: "Brendi",
     period: "Oct 2024 — present",
     location: "São José dos Campos, Brazil",
+    context:
+      "AI platform 10,000+ restaurants in Brazil use to sell through their own channel instead of marketplaces; backed by Propel. Primary engineer of the acquisition product; I lead the team and ~10 freelance operators, and handle day-to-day restaurant support myself.",
     bullets: [
-      `Led the development of Brendi's autonomous ads platform for restaurants, scaling it from 0 to production within Brendi's ${M.restaurants} restaurant customer base — ${M.sales} in tracked sales and ~10x average ROAS.`,
-      `Served as the primary engineer owning architecture, implementation and product evolution, eliminating recurring manual work in the financial flow with a custom budgeting, billing and revenue layer managing ${M.monthly}/month in customer media spend.`,
-      "Designed and implemented serverless APIs handling 20M+ requests/month, p95 ≈ 130ms and 0.013% 5xx error rate on GCP + PostgreSQL/AlloyDB with layered backend architecture.",
-      "Built an LLM agent for autonomous campaign management, generating data-driven creatives, pausing underperforming ads and reactivating winning campaigns using pgvector memory and 7 deterministic guardrails.",
-      "Developed an end-to-end sales tracking system — ad → click → menu → order — via Meta Pixel + CAPI, connecting ad spend, campaigns, consumers and orders to ROAS, CAC and per-store revenue metrics.",
-      "Set up observability and analytics with PostHog for feature-flagged rollouts, Sentry for production monitoring and Metabase for analytics and data-driven decision-making.",
+      `Grew the product from ${M.firstRestaurants} to ${M.monthlyAdvertisers} restaurants advertising a month in two years. Ads now bring them 230K+ orders and US$2.5M+ in sales a month, about 10x their ad spend.`,
+      `Designed and built <a href="/en/brendi/#demo">Anderson</a>, the LLM agent that runs each restaurant's campaigns for about US$0.12 in model cost a week: 82K runs across 5,200 restaurants, 24K ads created and 21K paused by the agent itself.`,
+      "Made the agent safe in production: the model proposes and code decides. 7 deterministic rules veto its decisions (new ads are protected; owner rules, kept in pgvector long-term memory, are hard vetoes) and have blocked 3,500 so far; money changes always need the owner's confirmation.",
+      "With my team, measure quality with replay evals in CI and an LLM judge on every chat turn: resolved answers rose from 60% to 77% in four weeks, across 25K conversations a month.",
+      "Led the acquisition experiments that more than doubled restaurants selling through ads each week, from ~1,400 to 3,000+ in three months. 94% of new restaurants get a sale within 8 weeks.",
+      "Cut 8-week churn of new restaurants from ~60% to ~18% through growth, product and retention work.",
+      "Built the AI creative pipeline: vision analysis of menu photos, image generation and enhancement (OpenAI image models), and AI video creation and editing (Kling, ffmpeg). 7,700 videos generated and 74K ads created across 5,200 restaurants.",
+      "Built the product's entire money layer, from billing to payouts, managing US$250K+ a month in ad spend.",
+      "Designed the area's architecture: APIs serving 30M+ requests a month and its own PostgreSQL database; solo, replaced 163K weekly HTTP calls with domain events; led the migration that cut API cold start from 20 s to 4 s.",
     ],
-    current: true,
   },
   {
     role: "Software Engineer",
@@ -29,10 +34,9 @@ const experiences = [
     period: "Aug 2023 — Jul 2024",
     location: "Remote",
     bullets: [
-      "Developed features for an enterprise platform serving a large Brazilian educational organization, reaching 100,000+ interactions in 4 months.",
-      "Modelled processes and integrations across all-in-one platforms (BPM, ECM, CRM), connecting business workflows to legacy systems for enterprise clients.",
+      "Built features for an enterprise platform serving a large Brazilian educational organization: 100,000+ interactions in 4 months.",
+      "Modelled processes and integrations (BPM, ECM, CRM) connecting business workflows to legacy systems for enterprise clients.",
     ],
-    current: false,
   },
   {
     role: "Full Stack Intern",
@@ -40,22 +44,22 @@ const experiences = [
     period: "Mar 2021 — Jan 2023",
     location: "Remote",
     bullets: [
-      "Developed frontend and backend components for the redesign of an integrated management platform for Brazil's largest mining client.",
-      "Worked with JavaScript, TypeScript, React, C#, .NET, Java and Spring Boot, including Jest/xUnit testing and CI/CD pipelines on Azure.",
+      "Built frontend and backend components for the redesign of a management platform for Brazil's largest mining company (TypeScript, React, C#/.NET, Spring Boot, CI/CD on Azure).",
     ],
-    current: false,
   },
 ];
 
+const talks = [
+  'Speaker, OpenAI para Devs (Rio de Janeiro and Florianópolis, 2026): "Paid traffic at scale with AI agents".',
+  'Engineering blog: <a href="/en/writing">leojunioyuri.github.io/en/writing</a> — "An agent that gets better every two weeks: how we test Anderson in production", "The product stopped calling Ads: 163k HTTP calls a week replaced by events".',
+];
+
 const skills = [
-  { label: "Languages", items: "TypeScript · JavaScript · C# · SQL" },
-  { label: "Frontend", items: "Vue.js · Nuxt · React · Next.js · Tailwind CSS" },
-  { label: "Backend / Cloud", items: "Node.js · GCP · Cloud Functions · Cloud Tasks · Firebase · Docker · GitHub Actions" },
-  { label: "Databases", items: "PostgreSQL · AlloyDB · MySQL · Firestore · Supabase · pgvector" },
-  { label: "AI & Integrations", items: "OpenAI · LLMs · Meta Marketing API · Meta Pixel / CAPI · WhatsApp API · Starkbank API" },
-  { label: "Observability & Analytics", items: "PostHog · Sentry · Metabase" },
-  { label: "Tools", items: "Prisma · Zod · Git · CI/CD" },
-  { label: "Languages (spoken)", items: "Portuguese (native) · English (full professional) · Spanish (intermediate) · Italian (elementary)" },
+  { label: "Languages", items: "TypeScript, JavaScript, SQL, C#" },
+  { label: "Backend & Cloud", items: "Node.js, PostgreSQL, pgvector, GCP (Cloud Run, Cloud Tasks, Pub/Sub), Firebase, Docker, GitHub Actions" },
+  { label: "AI", items: "LLM agents, tool calling, evals, guardrails, OpenAI API, image and video generation models" },
+  { label: "Product & Data", items: "Vue.js, React, Meta Marketing API, Pixel/CAPI, PostHog, Sentry, Metabase" },
+  { label: "Spoken", items: "Portuguese (native), English (full professional), Spanish (intermediate), Italian (elementary)" },
 ];
 ---
 
@@ -128,6 +132,11 @@ const skills = [
         section { margin-top: 14px; }
         .exp { margin-bottom: 10px; }
       }
+      .exp-context { font-style: italic; font-size: 9.5pt; margin-top: 3px; }
+      .exp li a, .talks li a { color: inherit; text-decoration: underline; text-decoration-thickness: .5pt; text-underline-offset: 1.5pt; }
+      .talks { padding-left: 14px; list-style: disc; font-size: 9.5pt; }
+      .talks li { margin-bottom: 2px; }
+      .skills-grid { grid-template-columns: 1fr !important; }
     </style>
   </head>
   <body>
@@ -160,8 +169,7 @@ const skills = [
     <section>
       <h2>Summary</h2>
       <p style="font-size:9.5pt;">
-        Product Engineer with experience building full-stack products, AI systems, data platforms and financial automations at scale.
-        Primary engineer behind Brendi's autonomous ads platform for restaurants, with {M.sales} in tracked sales, {M.monthly}/month in managed media budget and 20M+ monthly production requests.
+        Product engineer who builds LLM agents in production. I built and lead acquisition at Brendi, the area that brings new customers to restaurants' own delivery channels. An agent I designed runs ads for {M.monthlyAdvertisers} restaurants and brings them US$2.5M+ in tracked sales a month. Speaker at OpenAI para Devs (2026).
       </p>
     </section>
 
@@ -173,9 +181,17 @@ const skills = [
             <span class="exp-title">{exp.role} <span class="exp-company">· {exp.company}</span></span>
             <div class="exp-meta"><div>{exp.period}</div><div>{exp.location}</div></div>
           </div>
-          <ul>{exp.bullets.map(b => <li>{b}</li>)}</ul>
+          {exp.context && <p class="exp-context">{exp.context}</p>}
+          <ul>{exp.bullets.map(b => <li set:html={b} />)}</ul>
         </div>
       ))}
+    </section>
+
+    <section>
+      <h2>Talks &amp; Writing</h2>
+      <ul class="talks">
+        {talks.map(t => <li set:html={t} />)}
+      </ul>
     </section>
 
     <section>
@@ -186,8 +202,7 @@ const skills = [
           <div class="exp-meta"><div>Aug 2018 — Dec 2023</div><div>Lavras, MG</div></div>
         </div>
         <ul>
-          <li>President of CIMVEST (2021): built the first investment & financial education hub at UFLA, growing from 10 to 40 members. 1st Symposium with 300+ attendees.</li>
-          <li>Tech Lead & Frontend Developer at Comp Júnior (2019–2021): junior software company at UFLA, technical leadership and project delivery for real clients.</li>
+          <li>President of CIMVEST, the university's investment and financial education group (grew it from 10 to 40 members); Tech Lead at Comp Júnior, the student software company.</li>
         </ul>
       </div>
     </section>

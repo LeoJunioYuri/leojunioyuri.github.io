@@ -11,16 +11,19 @@ const t = useTranslations(lang);
 
 const items: Record<Lang, string[]> = {
   pt: [
-    "Construindo e aprendendo sobre agents de IA para ser agências de tráfego pago para clientes — gerindo anúncios de ponta a ponta e trazendo aumento de vendas.",
-    "Começando a escrever sobre os desafios e aprendizados do dia a dia em escalar um produto para milhares de usuários.",
+    "Liderando a engenharia de aquisição da Brendi: o Anderson, agente que gere os anúncios de quase 4.000 restaurantes por mês, e os testes que trazem lojas novas.",
+    "Medindo a qualidade do agente toda semana: evals de replay no CI e um LLM juiz em cada turno de conversa.",
+    "Escrevendo sobre o que quebra em escala, um post de engenharia por vez.",
     "Tentando encontrar tempo em tudo isso para colocar em dia minha lista de jogos, filmes e séries.",
   ],
   en: [
-    "Building and learning about AI agents that act as paid-traffic agencies for clients — managing ads end to end and driving sales growth.",
-    "Starting to write about the day-to-day challenges and lessons of scaling a product to thousands of users.",
+    "Leading acquisition engineering at Brendi: Anderson, the agent that runs ads for almost 4,000 restaurants a month, and the experiments that bring new restaurants in.",
+    "Measuring the agent's quality every week: replay evals in CI and an LLM judge on every chat turn.",
+    "Writing about what breaks at scale, one engineering post at a time.",
     "Trying to find time in all of this to catch up on my backlog of games, films and series.",
   ],
 };
+const updated = lang === "pt" ? "Atualizado em dezembro de 2026" : "Updated December 2026";
 
 const path = lang === "pt" ? "/now" : "/en/now";
 const nowLabel = lang === "pt" ? "Inspirado na ideia de" : "Inspired by the";
@@ -38,6 +41,7 @@ const nowSuffix = lang === "pt" ? "." : " page idea.";
       {t("now.title")}
     </h1>
     <p class="mt-3 text-lg text-[var(--muted)]">{t("now.subtitle")}</p>
+    <p class="mt-1 text-sm text-[var(--muted)]">{updated}</p>
     <ul data-reveal-scroll class="mt-10 flex flex-col gap-4">
       {
         items[lang].map((i) => (

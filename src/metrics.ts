@@ -9,9 +9,10 @@ import data from "@/data/brendi-metrics.json";
  * "Update /life data" workflow.
  */
 
-/** Cumulative media managed. The metrics table only starts in Nov 2025, so
- *  it can't be derived from the card — kept as a manual floor. */
-const MEDIA_MILLIONS = 4;
+/** Cumulative media managed. The card's table only starts in Nov 2025, so it
+ *  can't be derived there — kept as a manual floor. Measured 2026-12-08:
+ *  R$2.2M before Nov 2025 (weekly v2 table) + R$6.3M since = R$8.5M. */
+const MEDIA_MILLIONS = 8;
 
 /** Restaurants advertising in a month. Manual floor, same ruler as the resume:
  *  3,917 stores with ad spend in Nov 2026 (first week of Oct 2024: 6). */
@@ -32,7 +33,10 @@ export function metrics(lang: Lang) {
     active: `${n(data.active)}+`,
     media: `R$${MEDIA_MILLIONS}M+`,
     sales: `R$${data.salesMillions}M+`,
-    monthly: `R$${data.monthlyThousands}k+`,
+    monthly:
+      data.monthlyThousands >= 1000
+        ? `R$${(data.monthlyThousands / 1000).toLocaleString(lang === "pt" ? "pt-BR" : "en", { maximumFractionDigits: 1 })}M+`
+        : `R$${data.monthlyThousands}k+`,
     months: String(monthsBuilding()),
     monthlyAdvertisers: MONTHLY_ADVERTISERS[lang === "pt" ? "pt" : "en"],
     firstRestaurants: String(FIRST_RESTAURANTS),

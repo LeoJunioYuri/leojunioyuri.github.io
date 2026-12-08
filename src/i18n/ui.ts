@@ -21,7 +21,7 @@ export const ui = {
     "hero.tagline":
       "Product Engineer construindo automação com IA para fazer restaurantes venderem mais.",
     "hero.lede":
-      `Construí o tráfego pago da Brendi — ${MP.restaurants} restaurantes atendidos, ${MP.active} ativos hoje, com ${MP.media} em mídia gerida e ${MP.sales} em vendas rastreadas.`,
+      `Construí a plataforma autônoma de anúncios da Brendi — ${MP.restaurants} restaurantes atendidos, ${MP.active} ativos hoje, com ${MP.media} em mídia gerida e ${MP.sales} em vendas rastreadas.`,
     "hero.location": "São José dos Campos, Brasil",
     "parallax.toast":
       "Modo Parallax — meu apelido na UFLA. Dizem que eu usava o efeito até demais.",
@@ -34,11 +34,11 @@ export const ui = {
     "stats.months": "meses construindo",
 
     "work.title": "O que construí",
-    "work.subtitle": "Sistema de tráfego pago autônomo para restaurantes.",
+    "work.subtitle": "Plataforma autônoma de anúncios para restaurantes.",
     "work.cta": "Ver o case completo na Brendi →",
 
-    "case.metaads.title": "Tráfego pago autônomo para restaurantes",
-    "case.metaads.desc": `Construí do zero o sistema end-to-end que gerencia campanhas de tráfego pago para ${MP.restaurants} restaurantes — do onboarding à IA que decide e otimiza, ao rastreamento de cada venda gerada.`,
+    "case.metaads.title": "Plataforma autônoma de anúncios para restaurantes",
+    "case.metaads.desc": `Construí do zero o sistema end-to-end que gerencia campanhas de anúncios para ${MP.restaurants} restaurantes — do onboarding à IA que decide e otimiza, ao rastreamento de cada venda gerada.`,
     "case.bullets": [
       "Plataforma SaaS: painel, investimento, onboarding e backoffice",
       "Gestor de Tráfego por IA: cria novos anúncios, ajusta orçamentos e otimiza",
@@ -53,7 +53,7 @@ export const ui = {
     "contact.body": "Gosto de conversar sobre produto, IA e crescimento. Se está construindo algo interessante ou tem uma pergunta, fique a vontade.",
     "contact.email": "Enviar email",
 
-    "case.platform.title": "Tráfego Pago Automatizado",
+    "case.platform.title": "Anúncios automatizados",
     "case.platform.desc":
       "O produto que restaurantes usam: Painel com métricas, investimento automatizado, cadastro e operação em escala.",
     "case.platform.points": [
@@ -63,7 +63,7 @@ export const ui = {
 
     "case.ai.title": "Campanhas de anúncios com IA",
     "case.ai.desc":
-      "A camada autônoma: decide, cria e otimiza campanhas de tráfego pago sem intervenção manual.",
+      "A camada autônoma: decide, cria e otimiza campanhas de anúncios sem intervenção manual.",
     "case.ai.points": [
       "Decisão autônoma de orçamento e segmentação",
       "Geração e rotação de criativos",
@@ -82,7 +82,7 @@ export const ui = {
     "highlight.label": "Estudo de caso em destaque",
     "highlight.title": "Versão 3: como mudar o destino do anúncio fez vender 10× mais",
     "highlight.body":
-      "A versão 3 do tráfego pago mudou o destino dos anúncios do WhatsApp para o cardápio digital. Uma mudança técnica pequena que gerou um impacto desproporcional: clientes vendendo 10× mais, retenção subindo e o faturamento da Brendi crescendo semana a semana de forma constante.",
+      "A versão 3 da plataforma mudou o destino dos anúncios do WhatsApp para o cardápio digital. Uma mudança técnica pequena que gerou um impacto desproporcional: clientes vendendo 10× mais, retenção subindo e o faturamento da Brendi crescendo semana a semana de forma constante.",
     "highlight.metricBefore": "WhatsApp",
     "highlight.metricAfter": "Cardápio",
     "highlight.metricValueBefore": "1×",
@@ -93,7 +93,7 @@ export const ui = {
     "about.body":
       "Sou Leonardo Basso, engenheiro de software e product engineer, formado em Ciência da Computação pela Universidade Federal de Lavras e com interesse especial pelo ponto em que produto, engenharia, IA e escala se encontram. Gosto de trabalhar com foco em resultado: entender problemas operacionais reais, transformar esses problemas em sistemas simples de usar e medir se eles realmente ajudam o negócio a crescer.",
     "about.body2":
-      "Nos últimos anos, meu foco tem sido construir produtos que conectam tecnologia e impacto — especialmente no mercado de restaurantes, delivery e tráfego pago. Na Brendi, com o nosso produto de tráfego pago, trabalho em uma camada que une IA, dados, integrações e marketing para ajudar negócios locais a conquistarem novos clientes em escala, tudo de forma automática, com o mínimo de intervenção humana.",
+      "Nos últimos anos, meu foco tem sido construir produtos que conectam tecnologia e impacto — especialmente no mercado de restaurantes, delivery e tráfego pago. Na Brendi, com a nossa plataforma autônoma de anúncios, trabalho em uma camada que une IA, dados, integrações e marketing para ajudar negócios locais a conquistarem novos clientes em escala, tudo de forma automática, com o mínimo de intervenção humana.",
     "about.body3":
       "Fora do código, também me interesso por música, história, artes marciais, filmes, jogos, investimentos, vinho e discussões sobre crescimento em todos os âmbitos da vida — claro, sempre com muito humor.",
     "about.stack": "Trabalho com",
@@ -181,7 +181,7 @@ export const ui = {
     "hero.tagline":
       "Product Engineer building AI automation to make restaurants sell more.",
     "hero.lede":
-      `I built Brendi's paid ads product — ${ME.restaurants} restaurants served, ${ME.active} active today, with ${ME.media} in media managed and ${ME.sales} in tracked sales.`,
+      `I built Brendi's autonomous ads platform — ${ME.restaurants} restaurants served, ${ME.active} active today, with ${ME.media} in media managed and ${ME.sales} in tracked sales.`,
     "hero.location": "São José dos Campos, Brazil · EU citizen",
     "parallax.toast":
       "Parallax mode — my UFLA nickname. They say I overused the effect.",
@@ -194,11 +194,11 @@ export const ui = {
     "stats.months": "months building",
 
     "work.title": "What I shipped",
-    "work.subtitle": "Autonomous paid-traffic system for restaurants.",
+    "work.subtitle": "Autonomous ads platform for restaurants.",
     "work.cta": "See the full Brendi case →",
 
-    "case.metaads.title": "Autonomous paid ads for restaurants",
-    "case.metaads.desc": `Built from scratch the end-to-end system that manages paid-traffic campaigns for ${ME.restaurants} restaurants — from onboarding to the AI that decides and optimizes, to tracking every sale generated.`,
+    "case.metaads.title": "Autonomous ads platform for restaurants",
+    "case.metaads.desc": `Built from scratch the end-to-end system that manages ad campaigns for ${ME.restaurants} restaurants — from onboarding to the AI that decides and optimizes, to tracking every sale generated.`,
     "case.bullets": [
       "SaaS platform: dashboard, billing, onboarding, backoffice",
       "AI Traffic Manager: creates new ads, adjusts budgets and optimizes",
@@ -213,7 +213,7 @@ export const ui = {
     "contact.body": "I like talking about product, AI and growth. If you're building something interesting or have a question, reach out.",
     "contact.email": "Send email",
 
-    "case.platform.title": "Automated Paid Traffic",
+    "case.platform.title": "Automated ads",
     "case.platform.desc":
       "The product restaurants use: metrics dashboard, automated investment, onboarding, and operation at scale.",
     "case.platform.points": [
@@ -223,7 +223,7 @@ export const ui = {
 
     "case.ai.title": "AI-Powered Ad Campaigns",
     "case.ai.desc":
-      "The autonomous layer: it decides, creates, and optimizes paid-traffic campaigns with no manual work.",
+      "The autonomous layer: it decides, creates, and optimizes ad campaigns with no manual work.",
     "case.ai.points": [
       "Autonomous budget and targeting decisions",
       "Creative generation and rotation",
@@ -242,7 +242,7 @@ export const ui = {
     "highlight.label": "Featured case study",
     "highlight.title": "Version 3: changing the ad destination drove 10× more sales",
     "highlight.body":
-      "Version 3 of the paid ads product redirected ads from WhatsApp to the digital menu. A small technical change that had a disproportionate impact: clients selling 10× more, retention climbing, and Brendi's revenue growing week over week consistently.",
+      "Version 3 of the platform redirected ads from WhatsApp to the digital menu. A small technical change that had a disproportionate impact: clients selling 10× more, retention climbing, and Brendi's revenue growing week over week consistently.",
     "highlight.metricBefore": "WhatsApp",
     "highlight.metricAfter": "Menu",
     "highlight.metricValueBefore": "1×",
@@ -253,7 +253,7 @@ export const ui = {
     "about.body":
       "I'm Leonardo Basso, a software and product engineer with a degree in Computer Science from the Federal University of Lavras, with a particular interest in the intersection of product, engineering, AI and scale. I like working with a focus on outcomes: understanding real operational problems, turning them into simple systems, and measuring whether they actually help the business grow.",
     "about.body2":
-      "Over the last few years, my focus has been building products that connect technology and impact — especially in the restaurant, delivery and paid-traffic space. At Brendi, with our paid ads product, I work on a layer that combines AI, data, integrations and marketing to help local businesses acquire new customers at scale, fully automated, with minimal human intervention.",
+      "Over the last few years, my focus has been building products that connect technology and impact — especially in the restaurant, delivery and paid-traffic space. At Brendi, with our autonomous ads platform, I work on a layer that combines AI, data, integrations and marketing to help local businesses acquire new customers at scale, fully automated, with minimal human intervention.",
     "about.body3":
       "Outside the code, I'm also into music, history, martial arts, films, games, investments, wine and conversations about growth in all areas of life — always with a lot of humor.",
     "about.stack": "I work with",

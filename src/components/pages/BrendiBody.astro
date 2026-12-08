@@ -4,6 +4,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import MetaAdsSystem from "@/components/diagrams/MetaAdsSystem.astro";
 import CampaignLoop from "@/components/diagrams/CampaignLoop.astro";
 import AndersonLoop from "@/components/diagrams/AndersonLoop.astro";
+import AndersonDemo from "@/components/AndersonDemo.astro";
 import type { Lang } from "@/consts";
 
 interface Props { lang: Lang; }
@@ -243,6 +244,9 @@ const engItems = pt
         ))}
       </div>
     </section>
+
+    <!-- Anderson demo video -->
+    <AndersonDemo lang={lang} />
 
     <!-- Product screenshots gallery -->
     <div class="mt-10">

@@ -45,12 +45,19 @@ const bullets = t("case.bullets") as readonly string[];
       ))}
     </ul>
 
-    <div class="mt-6">
+    <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
       <a
         href={lang === "pt" ? "/brendi" : "/en/brendi"}
         class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] px-5 py-2.5 text-sm font-semibold text-[var(--fg)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
       >
         {t("work.cta")}
+      </a>
+      <a
+        href={lang === "pt" ? "/brendi#demo" : "/en/brendi#demo"}
+        class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)] hover:underline"
+      >
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+        {lang === "pt" ? "Ver o agente em ação · 2 min" : "Watch the agent at work · 2 min"}
       </a>
     </div>
   </article>

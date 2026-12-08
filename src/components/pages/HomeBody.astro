@@ -3,14 +3,11 @@ import { metrics } from "@/metrics";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Hero from "@/components/Hero.astro";
 import Cases from "@/components/Cases.astro";
-import Highlight from "@/components/Highlight.astro";
 import About from "@/components/About.astro";
-import Stack from "@/components/Stack.astro";
 import Interests from "@/components/Interests.astro";
 import WritingPreview from "@/components/WritingPreview.astro";
 import Contact from "@/components/Contact.astro";
 import { useTranslations } from "@/i18n/utils";
-import { getPosts, slugOf } from "@/content-utils";
 import type { Lang } from "@/consts";
 
 interface Props {
@@ -19,10 +16,6 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const M = metrics(lang);
-
-const featuredSlug = "metaads-v3-turnaround";
-const posts = await getPosts(lang);
-const featuredAvailable = posts.some((p) => slugOf(p.id) === featuredSlug);
 
 const path = lang === "pt" ? "/" : "/en/";
 
@@ -38,21 +31,16 @@ const detectScript =
   lang={lang}
   title="Leonardo Basso — Product Engineer"
   description={lang === "pt"
-    ? `Leonardo Basso é Product Engineer construindo automação com IA para restaurantes. Construiu a plataforma autônoma de anúncios da Brendi — ${M.restaurants} restaurantes atendidos, ${M.media} em mídia gerida e ${M.sales} em vendas para os restaurantes.`
-    : `Leonardo Basso is a Product Engineer building AI automation for restaurant growth. He built Brendi's autonomous ads platform, which has served ${M.restaurants} restaurants, with ${M.media} in media managed and ${M.sales} in sales.`}
+    ? `Leonardo Basso é product engineer e constrói agentes de IA em produção. Construiu e lidera a engenharia de aquisição da Brendi, onde um agente gere os anúncios de ${M.monthlyAdvertisers} restaurantes por mês.`
+    : `Leonardo Basso is a product engineer who builds LLM agents in production. He built and leads acquisition engineering at Brendi, where an agent runs ads for ${M.monthlyAdvertisers} restaurants a month.`}
   path={path}
 >
   <script is:inline set:html={detectScript} />
 
   <Hero lang={lang} />
   <Cases lang={lang} />
-  <Highlight
-    lang={lang}
-    postSlug={featuredAvailable ? featuredSlug : undefined}
-  />
-  <About lang={lang} />
-  <Stack lang={lang} />
-  <Interests lang={lang} />
   <WritingPreview lang={lang} />
+  <About lang={lang} />
+  <Interests lang={lang} />
   <Contact lang={lang} />
 </BaseLayout>

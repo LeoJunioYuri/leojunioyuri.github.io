@@ -19,9 +19,9 @@ export const ui = {
 
     "hero.role": "Product Engineer",
     "hero.tagline":
-      "Product Engineer construindo automação com IA para fazer restaurantes venderem mais.",
+      "Product engineer que constrói agentes de IA em produção.",
     "hero.lede":
-      `Construí a plataforma autônoma de anúncios da Brendi — ${MP.restaurants} restaurantes atendidos, ${MP.active} ativos hoje, com ${MP.media} em mídia gerida e ${MP.sales} em vendas rastreadas.`,
+      `Construí e lidero a engenharia de aquisição da Brendi, onde um agente que projetei gere os anúncios de ${MP.monthlyAdvertisers} restaurantes por mês. Desde 2024: ${MP.restaurants} restaurantes atendidos, ${MP.media} em mídia gerida e ${MP.sales} em vendas rastreadas.`,
     "hero.location": "São José dos Campos, Brasil",
     "parallax.toast":
       "Modo Parallax — meu apelido na UFLA. Dizem que eu usava o efeito até demais.",
@@ -91,9 +91,9 @@ export const ui = {
 
     "about.title": "Sobre",
     "about.body":
-      "Sou Leonardo Basso, engenheiro de software e product engineer, formado em Ciência da Computação pela Universidade Federal de Lavras e com interesse especial pelo ponto em que produto, engenharia, IA e escala se encontram. Gosto de trabalhar com foco em resultado: entender problemas operacionais reais, transformar esses problemas em sistemas simples de usar e medir se eles realmente ajudam o negócio a crescer.",
+      "Sou Leonardo Basso, product engineer formado em Ciência da Computação pela Universidade Federal de Lavras (UFLA). Entrei no founding team da Brendi em 2024 e construí o produto de aquisição desde os seis primeiros restaurantes: a plataforma, a camada financeira, a atribuição de vendas e o Anderson, o agente LLM que hoje gere as campanhas de cada restaurante.",
     "about.body2":
-      "Nos últimos anos, meu foco tem sido construir produtos que conectam tecnologia e impacto — especialmente no mercado de restaurantes, delivery e tráfego pago. Na Brendi, com a nossa plataforma autônoma de anúncios, trabalho em uma camada que une IA, dados, integrações e marketing para ajudar negócios locais a conquistarem novos clientes em escala, tudo de forma automática, com o mínimo de intervenção humana.",
+      "O que mais me interessa é fazer agentes serem seguros e mensuráveis em produção: o modelo propõe, o código decide, e cada mudança passa por evals de replay e por um LLM juiz. Hoje lidero a engenharia de aquisição e continuo no suporte do dia a dia aos restaurantes, porque é ali que aparece a próxima coisa a construir.",
     "about.body3":
       "Fora do código, também me interesso por música, história, artes marciais, filmes, jogos, investimentos, vinho e discussões sobre crescimento em todos os âmbitos da vida — claro, sempre com muito humor.",
     "about.stack": "Trabalho com",
@@ -179,9 +179,9 @@ export const ui = {
 
     "hero.role": "Product Engineer",
     "hero.tagline":
-      "Product Engineer building AI automation to make restaurants sell more.",
+      "Product engineer who builds LLM agents in production.",
     "hero.lede":
-      `I built Brendi's autonomous ads platform — ${ME.restaurants} restaurants served, ${ME.active} active today, with ${ME.media} in media managed and ${ME.sales} in tracked sales.`,
+      `I built and lead acquisition engineering at Brendi, where an agent I designed runs ads for ${ME.monthlyAdvertisers} restaurants a month. Since 2024: ${ME.restaurants} restaurants served, ${ME.media} in media managed and ${ME.sales} in tracked sales.`,
     "hero.location": "São José dos Campos, Brazil · EU citizen",
     "parallax.toast":
       "Parallax mode — my UFLA nickname. They say I overused the effect.",
@@ -251,9 +251,9 @@ export const ui = {
 
     "about.title": "About",
     "about.body":
-      "I'm Leonardo Basso, a software and product engineer with a degree in Computer Science from the Federal University of Lavras, with a particular interest in the intersection of product, engineering, AI and scale. I like working with a focus on outcomes: understanding real operational problems, turning them into simple systems, and measuring whether they actually help the business grow.",
+      "I'm Leonardo Basso, a product engineer with a Computer Science degree from the Federal University of Lavras (UFLA). I joined Brendi's founding team in 2024 and built its acquisition product from the first six restaurants: the platform, the money layer, sales attribution, and Anderson, the LLM agent that now runs each restaurant's campaigns.",
     "about.body2":
-      "Over the last few years, my focus has been building products that connect technology and impact — especially in the restaurant, delivery and paid-traffic space. At Brendi, with our autonomous ads platform, I work on a layer that combines AI, data, integrations and marketing to help local businesses acquire new customers at scale, fully automated, with minimal human intervention.",
+      "What I care about most is making agents safe and measurable in production: the model proposes, code decides, and every change goes through replay evals and an LLM judge. Today I lead acquisition engineering and still handle day-to-day restaurant support myself, because that is where the next thing to build shows up.",
     "about.body3":
       "Outside the code, I'm also into music, history, martial arts, films, games, investments, wine and conversations about growth in all areas of life — always with a lot of humor.",
     "about.stack": "I work with",

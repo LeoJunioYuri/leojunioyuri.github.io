@@ -1,8 +1,7 @@
 ---
 import type { Lang } from "@/consts";
-import { useTranslations, localizedPath, readingTime } from "@/i18n/utils";
+import { useTranslations, localizedPath, readingTime, formatDate } from "@/i18n/utils";
 import { getPosts, slugOf } from "@/content-utils";
-import PostCard from "@/components/PostCard.astro";
 
 interface Props {
   lang: Lang;
@@ -10,53 +9,72 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const posts = (await getPosts(lang)).slice(0, 3);
+// Hand-picked entry points, in reading order — not the latest posts.
+const picks: Record<Lang, string[]> = {
+  en: [
+    "the-draw-came-out-crooked",
+    "body-and-mind-the-agent-kit",
+    "product-stopped-calling-ads",
+    "growth-engineer-is-a-test-engineer",
+    "two-years-at-brendi",
+  ],
+  pt: [
+    "o-sorteio-saiu-torto",
+    "corpo-e-mente-o-kit-dos-agentes",
+    "o-produto-parou-de-ligar-pro-ads",
+    "growth-engineer-e-engenheiro-de-teste",
+    "dois-anos-de-brendi",
+  ],
+};
+
+const all = await getPosts(lang);
+const bySlug = new Map(all.map((p) => [slugOf(p.id), p]));
+const picked = picks[lang].map((s) => bySlug.get(s)).filter((p) => p !== undefined);
+// If a pick is renamed or unpublished, fall back to the latest posts.
+const posts = picked.length >= 3 ? picked : all.slice(0, 5);
 ---
 
 <section
   id="writing"
   class="scroll-mt-20 border-t border-[var(--border)] bg-[var(--surface)]"
 >
-  <div class="mx-auto max-w-3xl px-5 py-20 sm:px-6">
+  <div class="mx-auto max-w-3xl px-5 py-16 sm:px-6">
     <div class="flex items-end justify-between gap-4">
       <div>
         <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">
           {t("writing.title")}
         </h2>
-        <p class="mt-2 max-w-xl text-[var(--muted)]">{t("writing.subtitle")}</p>
+        <p class="mt-2 max-w-xl text-[var(--muted)]">{t("writing.picks")}</p>
       </div>
       <a
         href={localizedPath(lang, "writing")}
-        class="hidden shrink-0 text-sm font-semibold text-[var(--accent)] hover:underline sm:inline"
+        class="shrink-0 text-sm font-semibold text-[var(--accent)] hover:underline"
       >
-        {t("writing.all")} →
+        {t("writing.all")} ({all.length}) →
       </a>
     </div>
 
-    <div data-reveal-scroll class="mt-10 flex flex-col gap-10">
+    <ol data-reveal-scroll class="mt-8 divide-y divide-[var(--border)] border-y border-[var(--border)]">
       {
-        posts.length === 0 ? (
-          <p class="text-[var(--muted)]">{t("writing.empty")}</p>
-        ) : (
-          posts.map((p) => {
-            const slug = slugOf(p.id);
-            return (
-              <PostCard
-                lang={lang}
-                slug={slug}
-                title={p.data.title}
-                description={p.data.description}
-                date={p.data.date}
-                category={p.data.category}
-                tags={p.data.tags}
-                readingTime={readingTime(p.body ?? "")}
-                pinned={p.data.pinned}
-                draft={p.data.draft}
-              />
-            );
-          })
-        )
+        posts.map((p) => (
+          <li>
+            <a
+              href={localizedPath(lang, `writing/${slugOf(p.id)}`)}
+              class="group block py-5"
+            >
+              <h3 class="font-semibold tracking-tight text-[var(--fg)] group-hover:text-[var(--accent)] sm:text-lg">
+                {p.data.title}
+              </h3>
+              <p class="mt-1 line-clamp-2 text-sm text-[var(--muted)]">
+                {p.data.description}
+              </p>
+              <p class="mt-2 text-xs text-[var(--muted)]">
+                {formatDate(p.data.date, lang)} · {readingTime(p.body ?? "")} {t("writing.readingTime")}
+              </p>
+            </a>
+          </li>
+        ))
       }
-    </div>
+    </ol>
   </div>
 </section>

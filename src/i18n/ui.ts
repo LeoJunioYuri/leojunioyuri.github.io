@@ -26,7 +26,7 @@ export const ui = {
     "parallax.toast":
       "Modo Parallax — meu apelido na UFLA. Dizem que eu usava o efeito até demais.",
     "hero.cta.work": "Ver o que construí",
-    "hero.cta.writing": "Ler os bastidores",
+    "hero.cta.writing": "Ver o agente em ação · 2 min",
 
     "stats.restaurants": "restaurantes atendidos",
     "stats.media": "em mídia gerida (acum.)",
@@ -34,16 +34,16 @@ export const ui = {
     "stats.months": "meses construindo",
 
     "work.title": "O que construí",
-    "work.subtitle": "Plataforma autônoma de anúncios para restaurantes.",
+    "work.subtitle": "Um produto, construído desde os seis primeiros restaurantes.",
     "work.cta": "Ver o case completo na Brendi →",
 
     "case.metaads.title": "Plataforma autônoma de anúncios para restaurantes",
-    "case.metaads.desc": `Construí do zero o sistema end-to-end que gerencia campanhas de anúncios para ${MP.restaurants} restaurantes — do onboarding à IA que decide e otimiza, ao rastreamento de cada venda gerada.`,
+    "case.metaads.desc": `O produto que gere os anúncios de ${MP.monthlyAdvertisers} restaurantes por mês, com um agente LLM cuidando das campanhas de cada um. Sou o principal engenheiro e lidero o time.`,
     "case.bullets": [
-      "Plataforma SaaS: painel, investimento, onboarding e backoffice",
-      "Gestor de Tráfego por IA: cria novos anúncios, ajusta orçamentos e otimiza",
-      `Data & Attribution: ${MP.sales} em vendas rastreadas ponta a ponta`,
-      `${MP.restaurants} restaurantes · ${MP.media} em mídia gerida`,
+      "Anderson, o agente LLM: 82 mil rodadas semanais, cerca de US$0,12 cada",
+      "Guardrails em código: 7 regras que vetam o modelo, 3.500 decisões barradas",
+      `Camada financeira: da cobrança ao repasse, ${MP.monthly} por mês em verba`,
+      `Atribuição: ${MP.sales} em vendas rastreadas do anúncio ao pedido`,
     ],
 
     "stack.title": "Stack",
@@ -114,6 +114,7 @@ export const ui = {
     "writing.title": "Escrita",
     "writing.subtitle":
       "Notas sobre o que construí, os desafios de escala e o que aprendi pelo caminho.",
+    "writing.picks": "Cinco textos para começar, escolhidos por mim.",
     "writing.empty": "Em breve.",
     "writing.readingTime": "min de leitura",
     "views.one": "visita",
@@ -186,7 +187,7 @@ export const ui = {
     "parallax.toast":
       "Parallax mode — my UFLA nickname. They say I overused the effect.",
     "hero.cta.work": "See what I shipped",
-    "hero.cta.writing": "Read behind the scenes",
+    "hero.cta.writing": "Watch the agent · 2 min",
 
     "stats.restaurants": "restaurants served",
     "stats.media": "in media managed (cum.)",
@@ -194,16 +195,16 @@ export const ui = {
     "stats.months": "months building",
 
     "work.title": "What I shipped",
-    "work.subtitle": "Autonomous ads platform for restaurants.",
+    "work.subtitle": "One product, built from the first six restaurants.",
     "work.cta": "See the full Brendi case →",
 
     "case.metaads.title": "Autonomous ads platform for restaurants",
-    "case.metaads.desc": `Built from scratch the end-to-end system that manages ad campaigns for ${ME.restaurants} restaurants — from onboarding to the AI that decides and optimizes, to tracking every sale generated.`,
+    "case.metaads.desc": `The product that runs ads for ${ME.monthlyAdvertisers} restaurants a month, with an LLM agent in charge of each one's campaigns. I am its primary engineer and lead the team.`,
     "case.bullets": [
-      "SaaS platform: dashboard, billing, onboarding, backoffice",
-      "AI Traffic Manager: creates new ads, adjusts budgets and optimizes",
-      `Data & Attribution: ${ME.sales} in sales tracked end-to-end`,
-      `${ME.restaurants} restaurants · ${ME.media} in media managed`,
+      "Anderson, the LLM agent: 82K weekly runs at about US$0.12 each",
+      "Guardrails in code: 7 rules that veto the model, 3,500 decisions blocked",
+      `Money layer: billing to payouts, ${ME.monthly} a month in ad spend`,
+      `Attribution: ${ME.sales} in sales tracked from ad to order`,
     ],
 
     "stack.title": "Stack",
@@ -274,6 +275,7 @@ export const ui = {
     "writing.title": "Writing",
     "writing.subtitle":
       "Notes on what I built, the scaling challenges, and what I learned along the way.",
+    "writing.picks": "Five posts to start with, picked by me.",
     "writing.empty": "Coming soon.",
     "writing.readingTime": "min read",
     "views.one": "visit",

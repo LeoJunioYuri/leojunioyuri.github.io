@@ -13,6 +13,11 @@ import data from "@/data/brendi-metrics.json";
  *  it can't be derived from the card — kept as a manual floor. */
 const MEDIA_MILLIONS = 4;
 
+/** Restaurants advertising in a month. Manual floor, same ruler as the resume:
+ *  3,917 stores with ad spend in Nov 2026 (first week of Oct 2024: 6). */
+const MONTHLY_ADVERTISERS = { pt: "quase 4.000", en: "almost 4,000" };
+const FIRST_RESTAURANTS = 6;
+
 /** First month building MetaAds (Career: "Oct 2024 — present"). */
 const START = { year: 2024, month: 10 };
 
@@ -29,5 +34,7 @@ export function metrics(lang: Lang) {
     sales: `R$${data.salesMillions}M+`,
     monthly: `R$${data.monthlyThousands}k+`,
     months: String(monthsBuilding()),
+    monthlyAdvertisers: MONTHLY_ADVERTISERS[lang === "pt" ? "pt" : "en"],
+    firstRestaurants: String(FIRST_RESTAURANTS),
   };
 }

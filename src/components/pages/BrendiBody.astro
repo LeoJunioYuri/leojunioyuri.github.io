@@ -17,8 +17,8 @@ const path = pt ? "/brendi" : "/en/brendi";
 const meta = {
   title: pt ? "Brendi — Case completo" : "Brendi — Full case study",
   description: pt
-    ? `Como construí o MetaAds na Brendi: de 2 lojas a ${M.restaurants} restaurantes com IA gerindo campanhas de forma autônoma.`
-    : `How I built MetaAds at Brendi: from 2 stores to ${M.restaurants} restaurants with AI running campaigns autonomously.`,
+    ? `Como construí o tráfego pago da Brendi: de ${M.firstRestaurants} restaurantes a ${M.monthlyAdvertisers} anunciando por mês, com IA gerindo campanhas de forma autônoma.`
+    : `How I built paid ads at Brendi: from ${M.firstRestaurants} restaurants to ${M.monthlyAdvertisers} advertising a month, with AI running campaigns autonomously.`,
 };
 
 const metrics = pt
@@ -43,7 +43,7 @@ const pillars = pt
   ? [
       {
         n: "01", icon: "🏪",
-        title: "MetaAds Platform",
+        title: "Plataforma de tráfego pago",
         desc: "Substitui uma agência de tráfego com custo 10x menor. Ativa toda semana, opera de forma autônoma e entrega ao dono o que realmente importa: pedidos, ROAS e custo por pedido.",
         items: [
           "Criativos por IA: banner, foto aprimorada (Gemini), vídeo curto (Kling, Veo, MimeClip)",
@@ -79,7 +79,7 @@ const pillars = pt
   : [
       {
         n: "01", icon: "🏪",
-        title: "MetaAds Platform",
+        title: "Paid ads platform",
         desc: "Replaces a paid-traffic agency at 10x lower cost. Activates every week, runs autonomously, and delivers what the owner actually needs: orders, ROAS and cost per order.",
         items: [
           "AI creatives: banner, enhanced photo (Gemini), short video (Kling, Veo, MimeClip)",
@@ -168,12 +168,12 @@ const engItems = pt
         Brendi · {pt ? "2024 — hoje" : "2024 — present"}
       </p>
       <h1 class="mt-2 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-        {pt ? "MetaAds: um sistema que move números" : "MetaAds: a system that moves numbers"}
+        {pt ? "Tráfego pago: um sistema que move números" : "Paid ads: a system that moves numbers"}
       </h1>
       <p class="mt-4 max-w-2xl text-xl text-[var(--muted)]">
         {pt
-          ? `De 2 lojas ativas para ${M.restaurants} restaurantes, ${M.media} em mídia gerida e ${M.sales} em vendas rastreadas — com IA gerindo campanhas de forma autônoma.`
-          : `From 2 active stores to ${M.restaurants} restaurants, ${M.media} in media managed and ${M.sales} in tracked sales — with AI running campaigns autonomously.`}
+          ? `De ${M.firstRestaurants} restaurantes (out/2024) para ${M.monthlyAdvertisers} anunciando por mês, ${M.media} em mídia gerida e ${M.sales} em vendas rastreadas — com IA gerindo campanhas de forma autônoma.`
+          : `From ${M.firstRestaurants} restaurants (Oct 2024) to ${M.monthlyAdvertisers} advertising a month, ${M.media} in media managed and ${M.sales} in tracked sales — with AI running campaigns autonomously.`}
       </p>
     </header>
 
@@ -196,20 +196,20 @@ const engItems = pt
         {pt ? (
           <>
             <p>A Brendi resolve um problema real: restaurantes independentes precisam de clientes, mas diferente do iFood — onde o marketplace traz o cliente — no canal próprio isso é responsabilidade deles. Contratar agência custa caro e não escala. Fazer sozinho é inviável.</p>
-            <p>O MetaAds é a resposta: um sistema que faz o trabalho de uma agência de tráfego pago de forma autônoma, com o objetivo de entregar 10x mais resultado e ser 10x mais barato. Configuração, investimento automático, gestão de campanhas, orçamento, priorização — e um agente de IA que cria, pausa e reativa anúncios baseado em dados, com foco em trazer mais vendas.</p>
+            <p>O tráfego pago da Brendi é a resposta: um sistema que faz o trabalho de uma agência de tráfego pago de forma autônoma, com o objetivo de entregar 10x mais resultado e ser 10x mais barato. Configuração, investimento automático, gestão de campanhas, orçamento, priorização — e um agente de IA que cria, pausa e reativa anúncios baseado em dados, com foco em trazer mais vendas.</p>
             <p>Foram mais de {M.months} meses construindo e aprendendo — com dados e, principalmente, com os clientes. Hoje temos um modelo que gerou {M.sales} em vendas rastreadas e entrega retorno médio de 10x sobre o investimento. E estamos crescendo.</p>
           </>
         ) : (
           <>
             <p>Brendi solves a real problem: independent restaurants need customers, but unlike iFood — where the marketplace brings the customer — on their own channel, that's their responsibility. Hiring an agency is expensive and doesn't scale. Doing it alone is not viable.</p>
-            <p>MetaAds is the answer: a system that does the work of a paid-traffic agency autonomously, with the goal of delivering 10x more results and costing 10x less than an agency. Setup, automatic investment, ad management, budget, prioritization — and an AI agent that creates, pauses and reactivates ads based on data, focused on driving more sales.</p>
+            <p>Brendi's paid ads product is the answer: a system that does the work of a paid-traffic agency autonomously, with the goal of delivering 10x more results and costing 10x less than an agency. Setup, automatic investment, ad management, budget, prioritization — and an AI agent that creates, pauses and reactivates ads based on data, focused on driving more sales.</p>
             <p>More than {M.months} months building and learning — from data and, above all, from customers. Today we have a model that generated {M.sales} in tracked sales and delivers an average 10x return on investment. And we're growing.</p>
           </>
         )}
       </div>
     </section>
 
-    <!-- MetaAds System diagram -->
+    <!-- System diagram -->
     <div class="mt-10">
       <MetaAdsSystem lang={lang} />
     </div>
@@ -340,14 +340,14 @@ const engItems = pt
       <CampaignLoop lang={lang} />
     </div>
 
-    <!-- MetaAds demo GIF -->
+    <!-- Product demo GIF -->
     <div class="mt-8">
       <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
         {pt ? "O produto em ação" : "The product in action"}
       </p>
       <img
         src="/metaads-demo.webp"
-        alt={pt ? "MetaAds — criando um anúncio" : "MetaAds — creating an ad"}
+        alt={pt ? "Tráfego pago — criando um anúncio" : "Paid ads — creating an ad"}
         class="w-full rounded-xl border border-[var(--border)]"
         loading="lazy"
       />

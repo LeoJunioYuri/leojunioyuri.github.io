@@ -15,17 +15,18 @@ const experiences = [
     period: "Oct 2024 — present",
     location: "São José dos Campos, Brazil",
     context:
-      "AI platform 10,000+ restaurants in Brazil use to sell through their own channel instead of marketplaces; backed by Propel. Primary engineer of the acquisition product; I lead the team and ~10 freelance operators, and handle day-to-day restaurant support myself.",
+      "AI platform 10,000+ restaurants in Brazil use to sell through their own channel instead of marketplaces; backed by Propel. Primary engineer of the acquisition product; I lead the team and its freelance operators, and handle day-to-day restaurant support myself.",
     bullets: [
-      `Grew the product from ${M.firstRestaurants} to ${M.monthlyAdvertisers} restaurants advertising a month in two years. Ads now bring them 230K+ orders and US$2.5M+ in sales a month, about 10x their ad spend.`,
+      `Grew the product from ${M.firstRestaurants} to ${M.monthlyAdvertisers} restaurants advertising a month in two years. Ads now bring them 230K+ orders and US$3M+ in sales a month, about 10x their ad spend.`,
       `Designed and built <a href="/en/brendi/#demo">Anderson</a>, the LLM agent that runs each restaurant's campaigns for about US$0.12 in model cost a week: 82K runs across 5,200 restaurants, 24K ads created and 21K paused by the agent itself.`,
       "Made the agent safe in production: the model proposes and code decides. 7 deterministic rules veto its decisions (new ads are protected; owner rules, kept in pgvector long-term memory, are hard vetoes) and have blocked 3,500 so far; money changes always need the owner's confirmation.",
-      "With my team, measure quality with replay evals in CI and an LLM judge on every chat turn: resolved answers rose from 60% to 77% in four weeks, across 25K conversations a month.",
-      "Led the acquisition experiments that more than doubled restaurants selling through ads each week, from ~1,400 to 3,000+ in three months. 94% of new restaurants get a sale within 8 weeks.",
+      "With my team, measure quality with replay evals in CI and an LLM judge on every chat turn: resolved answers rose from 60% to 77% in four weeks. Anderson is now the most used and best-rated of the company's 10 agents.",
+      "Led the acquisition experiments that took restaurants selling through ads each week from ~220 to 3,100 in ten months (Feb to Nov 2026). 94% of new restaurants get a sale within 8 weeks.",
       "Cut 8-week churn of new restaurants from ~60% to ~18% through growth, product and retention work.",
       "Built the AI creative pipeline: vision analysis of menu photos, image generation and enhancement (OpenAI image models), and AI video creation and editing (Kling, ffmpeg). 7,700 videos generated and 74K ads created across 5,200 restaurants.",
       "Built the product's entire money layer, from billing to payouts, managing US$250K+ a month in ad spend.",
-      "Designed the area's architecture: APIs serving 30M+ requests a month and its own PostgreSQL database; solo, replaced 163K weekly HTTP calls with domain events; led the migration that cut API cold start from 20 s to 4 s.",
+      "Hired and mentor the area's second engineer, and run a pay-per-setup freelance operation that onboarded 800+ restaurants in three weeks, with about 80% selling within 14 days.",
+      "Designed the area's architecture: APIs serving 30M+ requests a month and its own PostgreSQL database; solo, replaced 163K weekly HTTP calls with domain events; led the migration that cut API cold start from 20 s to 4 s and deploy failures from 14% to under 1%.",
     ],
   },
   {
@@ -169,7 +170,7 @@ const skills = [
     <section>
       <h2>Summary</h2>
       <p style="font-size:9.5pt;">
-        Product engineer who builds LLM agents in production. I built and lead acquisition at Brendi, the area that brings new customers to restaurants' own delivery channels. An agent I designed runs ads for {M.monthlyAdvertisers} restaurants and brings them US$2.5M+ in tracked sales a month. Speaker at OpenAI para Devs (2026).
+        Product engineer who builds LLM agents in production. I built and lead acquisition at Brendi, the area that brings new customers to restaurants' own delivery channels. An agent I designed runs ads for {M.monthlyAdvertisers} restaurants and brings them US$3M+ in tracked sales a month. Speaker at OpenAI para Devs (2026).
       </p>
     </section>
 

@@ -1,61 +1,61 @@
 {
-  "updatedAt": "2026-12-08T17:25:35.112Z",
+  "updatedAt": "2026-12-09T03:00:53.628Z",
   "tracks": [
     {
-      "name": "Say You Will",
-      "artist": "Foreigner",
-      "url": "https://open.spotify.com/track/5nW7RbN0mBLPts9CURNwdy",
-      "image": "https://i.scdn.co/image/ab67616d000048518a21db8a84d638a6d903bad3",
-      "playedAt": "2026-12-08T17:24:02.634Z"
-    },
-    {
-      "name": "Looking For Love - 2018 Remaster",
-      "artist": "Whitesnake",
-      "url": "https://open.spotify.com/track/1Evbuka9063rdPYflRJ7q3",
-      "image": "https://i.scdn.co/image/ab67616d0000485149113b5921d7a53f49b64bfd",
-      "playedAt": "2026-12-08T17:19:46.845Z"
-    },
-    {
-      "name": "Can't Let Go",
-      "artist": "Kingdom Come",
-      "url": "https://open.spotify.com/track/07puxBNkIyKas2XL7Oo8Ri",
-      "image": "https://i.scdn.co/image/ab67616d00004851ca6cca9fcbfb0308788d26ae",
-      "playedAt": "2026-12-08T17:12:26.145Z"
-    },
-    {
-      "name": "Is This Love - 2018 Remaster",
-      "artist": "Whitesnake",
-      "url": "https://open.spotify.com/track/6QyWVCLASvvtpKD0KJZs5e",
-      "image": "https://i.scdn.co/image/ab67616d0000485149113b5921d7a53f49b64bfd",
-      "playedAt": "2026-12-08T17:05:55.047Z"
-    },
-    {
-      "name": "The Curse of Feanor - Remastered 2007",
-      "artist": "Blind Guardian",
-      "url": "https://open.spotify.com/track/2vSlWC0hOPvGDvTzkRBg0C",
-      "image": "https://i.scdn.co/image/ab67616d0000485165c42d815912c697376b3605",
-      "playedAt": "2026-12-08T13:11:48.340Z"
-    },
-    {
-      "name": "The Misery",
+      "name": "The End Of This Chapter",
       "artist": "Sonata Arctica",
-      "url": "https://open.spotify.com/track/4SNB4o39irpFkBN9rROVbE",
-      "image": "https://i.scdn.co/image/ab67616d000048512b7e571002b007ce6f687d69",
-      "playedAt": "2026-12-08T13:05:53.829Z"
+      "url": "https://open.spotify.com/track/3wgvmLC3LFIIfuemS9g5cI",
+      "image": "https://i.scdn.co/image/ab67616d00004851291c543939d444557269bd15",
+      "playedAt": "2026-12-09T00:14:31.355Z"
     },
     {
-      "name": "Noldor (Dead Winter Reigns) - Remastered 2007",
-      "artist": "Blind Guardian",
-      "url": "https://open.spotify.com/track/6ZIKfACdiOWw2ksFMcQo85",
-      "image": "https://i.scdn.co/image/ab67616d0000485165c42d815912c697376b3605",
-      "playedAt": "2026-12-08T13:00:44.632Z"
+      "name": "Last Drop Falls",
+      "artist": "Sonata Arctica",
+      "url": "https://open.spotify.com/track/0d7hsFTBpokWSU115U0xx6",
+      "image": "https://i.scdn.co/image/ab67616d00004851291c543939d444557269bd15",
+      "playedAt": "2026-12-09T00:02:53.703Z"
     },
     {
-      "name": "Masser",
-      "artist": "Jeremy Soule, The Elder Scrolls",
-      "url": "https://open.spotify.com/track/6Nk21GhMyF94odL6anY2S7",
-      "image": "https://i.scdn.co/image/ab67616d00004851bbd54b6904a458f8912bff7f",
-      "playedAt": "2026-12-08T12:53:42.910Z"
+      "name": "Don't Say a Word",
+      "artist": "Sonata Arctica",
+      "url": "https://open.spotify.com/track/6khWZRJMRkIL6sZIeogVYn",
+      "image": "https://i.scdn.co/image/ab67616d00004851a2c697b5be89befbd57152c8",
+      "playedAt": "2026-12-08T23:57:39.753Z"
+    },
+    {
+      "name": "Don't Say a Word",
+      "artist": "Sonata Arctica",
+      "url": "https://open.spotify.com/track/6khWZRJMRkIL6sZIeogVYn",
+      "image": "https://i.scdn.co/image/ab67616d00004851a2c697b5be89befbd57152c8",
+      "playedAt": "2026-12-08T23:52:54.519Z"
+    },
+    {
+      "name": "Fade to Black",
+      "artist": "Sonata Arctica",
+      "url": "https://open.spotify.com/track/4xG6zay5XkvdH9DpYpNMMv",
+      "image": "https://i.scdn.co/image/ab67616d000048510abf7179c56b5a0e6ac50c87",
+      "playedAt": "2026-12-08T23:47:51.428Z"
+    },
+    {
+      "name": "Can't Fake Affection",
+      "artist": "Kingdom Come",
+      "url": "https://open.spotify.com/track/3LGXgyNoWNMX22o6c8mTlG",
+      "image": "https://i.scdn.co/image/ab67616d00004851ca6cca9fcbfb0308788d26ae",
+      "playedAt": "2026-12-08T23:42:08.660Z"
+    },
+    {
+      "name": "Wasted Years - 2015 Remaster",
+      "artist": "Iron Maiden",
+      "url": "https://open.spotify.com/track/1HM7Vp84E4SMzdrZONg6bH",
+      "image": "https://i.scdn.co/image/ab67616d00004851e113e5fda96f8b219faf6ff0",
+      "playedAt": "2026-12-08T23:39:13.819Z"
+    },
+    {
+      "name": "Unbreakable - Remastered",
+      "artist": "Stratovarius",
+      "url": "https://open.spotify.com/track/1IaQLINjiOCSv4INrrv0aS",
+      "image": "https://i.scdn.co/image/ab67616d000048519532632e19344281ad70337b",
+      "playedAt": "2026-12-08T22:08:57.100Z"
     }
   ],
   "topTracks": {
@@ -255,17 +255,17 @@
       },
       {
         "rank": 4,
-        "name": "IGYEIH",
-        "artist": "Linkin Park",
-        "url": "https://open.spotify.com/track/7M8eZBRTD9QNasEVReEM0H",
-        "image": "https://i.scdn.co/image/ab67616d000048518be9eeb8f19696ef2fd3b6b4"
-      },
-      {
-        "rank": 5,
         "name": "No Lonelier Star",
         "artist": "Draconian",
         "url": "https://open.spotify.com/track/6USM3cJWMxoUBfhBMOpRa9",
         "image": "https://i.scdn.co/image/ab67616d000048510096c9e9593512ab8aa8dc42"
+      },
+      {
+        "rank": 5,
+        "name": "IGYEIH",
+        "artist": "Linkin Park",
+        "url": "https://open.spotify.com/track/7M8eZBRTD9QNasEVReEM0H",
+        "image": "https://i.scdn.co/image/ab67616d000048518be9eeb8f19696ef2fd3b6b4"
       },
       {
         "rank": 6,
@@ -290,24 +290,24 @@
       },
       {
         "rank": 9,
-        "name": "Cut the Bridge",
-        "artist": "Linkin Park",
-        "url": "https://open.spotify.com/track/5mFZipkX1HZ4Idz5LOWpzq",
-        "image": "https://i.scdn.co/image/ab67616d000048518be9eeb8f19696ef2fd3b6b4"
-      },
-      {
-        "rank": 10,
         "name": "Poppaea",
         "artist": "Theatre Of Tragedy",
         "url": "https://open.spotify.com/track/5D6kMbIvTH3KH3UDdiiGh1",
         "image": "https://i.scdn.co/image/ab67616d00004851af6b567023c685829c273982"
       },
       {
-        "rank": 11,
+        "rank": 10,
         "name": "Dishearten",
         "artist": "Draconian",
         "url": "https://open.spotify.com/track/5SeVyh5yl3jKM8buqroY2R",
         "image": "https://i.scdn.co/image/ab67616d000048510096c9e9593512ab8aa8dc42"
+      },
+      {
+        "rank": 11,
+        "name": "Cut the Bridge",
+        "artist": "Linkin Park",
+        "url": "https://open.spotify.com/track/5mFZipkX1HZ4Idz5LOWpzq",
+        "image": "https://i.scdn.co/image/ab67616d000048518be9eeb8f19696ef2fd3b6b4"
       },
       {
         "rank": 12,

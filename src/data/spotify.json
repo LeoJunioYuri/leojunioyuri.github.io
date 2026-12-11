@@ -1,6 +1,48 @@
 {
-  "updatedAt": "2026-12-11T05:25:31.413Z",
+  "updatedAt": "2026-12-11T22:38:15.569Z",
   "tracks": [
+    {
+      "name": "Fate Calls",
+      "artist": "Mikolai Stroinski",
+      "url": "https://open.spotify.com/track/6ZYWXmwrDehLhGW355yKIc",
+      "image": "https://i.scdn.co/image/ab67616d00004851df756f52b91b4dcd656760b0",
+      "playedAt": "2026-12-11T19:25:18.336Z"
+    },
+    {
+      "name": "...Steel For Humans",
+      "artist": "Percival Schuttenbach, Marcin Przybyłowicz",
+      "url": "https://open.spotify.com/track/1asBfrlvpH0Brn6xcD7yms",
+      "image": "https://i.scdn.co/image/ab67616d00004851df756f52b91b4dcd656760b0",
+      "playedAt": "2026-12-11T19:23:20.228Z"
+    },
+    {
+      "name": "Sacrament Of Wilderness",
+      "artist": "Nightwish",
+      "url": "https://open.spotify.com/track/6MNfIYJglkFfhDt8Lmye8d",
+      "image": "https://i.scdn.co/image/ab67616d00004851ecf31532899b046d5425db77",
+      "playedAt": "2026-12-11T18:05:24.637Z"
+    },
+    {
+      "name": "Stranger in a Strange Land - 2015 Remaster",
+      "artist": "Iron Maiden",
+      "url": "https://open.spotify.com/track/2ItrQShUvHTeaiZiDukjNo",
+      "image": "https://i.scdn.co/image/ab67616d00004851e113e5fda96f8b219faf6ff0",
+      "playedAt": "2026-12-11T13:49:49.255Z"
+    },
+    {
+      "name": "Afraid to Shoot Strangers - 2015 Remaster",
+      "artist": "Iron Maiden",
+      "url": "https://open.spotify.com/track/6QKhecJ2JuajCTPTtYkKUQ",
+      "image": "https://i.scdn.co/image/ab67616d000048510dda9c11454b9053d07f585a",
+      "playedAt": "2026-12-11T13:44:02.063Z"
+    },
+    {
+      "name": "Time",
+      "artist": "Wintersun",
+      "url": "https://open.spotify.com/track/2Egr3daQL5BbHHN1z75ArW",
+      "image": "https://i.scdn.co/image/ab67616d0000485178466f5ee5abbde34bd00535",
+      "playedAt": "2026-12-11T11:33:33.503Z"
+    },
     {
       "name": "World on Fire",
       "artist": "Stratovarius",
@@ -14,48 +56,6 @@
       "url": "https://open.spotify.com/track/6bcBgNeTrSEAXY0xdp2QV2",
       "image": "https://i.scdn.co/image/ab67616d00004851a2c697b5be89befbd57152c8",
       "playedAt": "2026-12-11T04:46:49.080Z"
-    },
-    {
-      "name": "FullMoon",
-      "artist": "Sonata Arctica",
-      "url": "https://open.spotify.com/track/2OcgUwz7uomyLpOi0juero",
-      "image": "https://i.scdn.co/image/ab67616d00004851c579b15206ab88f6dcad44f6",
-      "playedAt": "2026-12-11T04:41:22.371Z"
-    },
-    {
-      "name": "Is There Someone Else?",
-      "artist": "The Weeknd",
-      "url": "https://open.spotify.com/track/0mL82sxCRjrs3br407IdJh",
-      "image": "https://i.scdn.co/image/ab67616d000048514ab2520c2c77a1d66b9ee21d",
-      "playedAt": "2026-12-10T17:52:00.402Z"
-    },
-    {
-      "name": "Moth To A Flame (with The Weeknd)",
-      "artist": "Swedish House Mafia, The Weeknd",
-      "url": "https://open.spotify.com/track/0VO8gYVDSwM1Qdd2GsMoYK",
-      "image": "https://i.scdn.co/image/ab67616d00004851bd6f8ac82dc5fe1028c14f7d",
-      "playedAt": "2026-12-10T16:21:06.882Z"
-    },
-    {
-      "name": "Creepin' (with The Weeknd & 21 Savage)",
-      "artist": "Metro Boomin, The Weeknd, 21 Savage",
-      "url": "https://open.spotify.com/track/2dHHgzDwk4BJdRwy9uXhTO",
-      "image": "https://i.scdn.co/image/ab67616d00004851c4fee55d7b51479627c31f89",
-      "playedAt": "2026-12-10T16:17:12.385Z"
-    },
-    {
-      "name": "And When He Falleth",
-      "artist": "Theatre Of Tragedy",
-      "url": "https://open.spotify.com/track/10a8GFqhp6uiNogYRBS0YH",
-      "image": "https://i.scdn.co/image/ab67616d000048510d50567beb34f578132bcd4a",
-      "playedAt": "2026-12-10T16:10:25.351Z"
-    },
-    {
-      "name": "The Wretched Tide",
-      "artist": "Draconian",
-      "url": "https://open.spotify.com/track/3iNTdddNRIBlGFlo3IXMRQ",
-      "image": "https://i.scdn.co/image/ab67616d000048510096c9e9593512ab8aa8dc42",
-      "playedAt": "2026-12-10T15:52:16.656Z"
     }
   ],
   "topTracks": {
@@ -104,45 +104,45 @@
       },
       {
         "rank": 7,
-        "name": "Sensorium",
-        "artist": "Epica",
-        "url": "https://open.spotify.com/track/5Souga96S54RLFk30XrEJP",
-        "image": "https://i.scdn.co/image/ab67616d00004851a9184b40e7c18c2a3210ec38"
-      },
-      {
-        "rank": 8,
         "name": "Succession (Main Title Theme)",
         "artist": "Nicholas Britell",
         "url": "https://open.spotify.com/track/0bSHwuTOZVJUXWT03H9oD2",
         "image": "https://i.scdn.co/image/ab67616d00004851e654bc3bc09b6c1e013f74a3"
       },
       {
-        "rank": 9,
+        "rank": 8,
         "name": "Welcome Home (Sanitarium)",
         "artist": "Metallica",
         "url": "https://open.spotify.com/track/4TktvZTsMoFukiim1otMtr",
         "image": "https://i.scdn.co/image/ab67616d00004851668e3aca3167e6e569a9aa20"
       },
       {
-        "rank": 10,
+        "rank": 9,
         "name": "Physical",
         "artist": "Dua Lipa",
         "url": "https://open.spotify.com/track/3AzjcOeAmA57TIOr9zF1ZW",
         "image": "https://i.scdn.co/image/ab67616d00004851c88bae7846e62a8ba59ee0bd"
       },
       {
-        "rank": 11,
+        "rank": 10,
         "name": "Born To Die",
         "artist": "Lana Del Rey",
         "url": "https://open.spotify.com/track/36RLpWj2hzT7SFUMQSZfst",
         "image": "https://i.scdn.co/image/ab67616d00004851959280fee07d485cb5b56fe7"
       },
       {
-        "rank": 12,
+        "rank": 11,
         "name": "Before He Cheats",
         "artist": "Carrie Underwood",
         "url": "https://open.spotify.com/track/0ZUo4YjG4saFnEJhdWp9Bt",
         "image": "https://i.scdn.co/image/ab67616d00004851c20ffeb64e39773de0f6c232"
+      },
+      {
+        "rank": 12,
+        "name": "Be the One",
+        "artist": "Dua Lipa",
+        "url": "https://open.spotify.com/track/1u5WAP1xPjbQu78BcoXfVx",
+        "image": "https://i.scdn.co/image/ab67616d000048518bd7c90e2316fc02b6416b35"
       }
     ],
     "medium": [

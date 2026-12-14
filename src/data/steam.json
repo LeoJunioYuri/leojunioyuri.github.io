@@ -1,15 +1,6 @@
 {
-  "updatedAt": "2026-12-14T02:53:10.498Z",
-  "games": [
-    {
-      "name": "Mafia II: Definitive Edition",
-      "appid": 1030830,
-      "minutes2weeks": 53,
-      "minutesTotal": 91,
-      "image": "https://media.steampowered.com/steamcommunity/public/images/apps/1030830/f80e173ad5c242ca0d41e30af1f6358d1e64d9b4.jpg",
-      "url": "https://store.steampowered.com/app/1030830"
-    }
-  ],
+  "updatedAt": "2026-12-14T23:51:50.021Z",
+  "games": [],
   "topGames": [
     {
       "name": "Counter-Strike 2",

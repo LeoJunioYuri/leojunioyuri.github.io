@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-13T07:11:48.751Z",
+  "updatedAt": "2026-12-14T02:53:10.498Z",
   "games": [
     {
       "name": "Mafia II: Definitive Edition",
       "appid": 1030830,
-      "minutes2weeks": 91,
+      "minutes2weeks": 53,
       "minutesTotal": 91,
       "image": "https://media.steampowered.com/steamcommunity/public/images/apps/1030830/f80e173ad5c242ca0d41e30af1f6358d1e64d9b4.jpg",
       "url": "https://store.steampowered.com/app/1030830"
@@ -117,7 +117,7 @@
       "name": "FINAL FANTASY VII REVELATION",
       "appid": 4354570,
       "url": "https://store.steampowered.com/app/4354570",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4354570/e1750093047ef96e99879977810c9b4c774bab68/header.jpg?t=1796963379"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4354570/e1750093047ef96e99879977810c9b4c774bab68/header.jpg?t=1797216353"
     },
     {
       "name": "007 First Light",

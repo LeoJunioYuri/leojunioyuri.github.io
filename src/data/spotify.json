@@ -1,61 +1,61 @@
 {
-  "updatedAt": "2026-12-17T21:37:07.764Z",
+  "updatedAt": "2026-12-18T03:08:32.982Z",
   "tracks": [
     {
-      "name": "Amaranth",
+      "name": "FullMoon",
+      "artist": "Sonata Arctica",
+      "url": "https://open.spotify.com/track/2OcgUwz7uomyLpOi0juero",
+      "image": "https://i.scdn.co/image/ab67616d00004851c579b15206ab88f6dcad44f6",
+      "playedAt": "2026-12-17T23:37:39.235Z"
+    },
+    {
+      "name": "Last Drop Falls",
+      "artist": "Sonata Arctica",
+      "url": "https://open.spotify.com/track/0d7hsFTBpokWSU115U0xx6",
+      "image": "https://i.scdn.co/image/ab67616d00004851291c543939d444557269bd15",
+      "playedAt": "2026-12-17T23:32:17.487Z"
+    },
+    {
+      "name": "The Misery",
+      "artist": "Sonata Arctica",
+      "url": "https://open.spotify.com/track/4SNB4o39irpFkBN9rROVbE",
+      "image": "https://i.scdn.co/image/ab67616d000048512b7e571002b007ce6f687d69",
+      "playedAt": "2026-12-17T23:08:55.945Z"
+    },
+    {
+      "name": "Bless The Child",
       "artist": "Nightwish",
-      "url": "https://open.spotify.com/track/0RsOUnm1wNpbXxZ8a4abOP",
-      "image": "https://i.scdn.co/image/ab67616d000048517988cb5b6506529454590ece",
-      "playedAt": "2026-12-17T21:15:08.203Z"
+      "url": "https://open.spotify.com/track/703qSkOtgGhC2O8ZyY7Jly",
+      "image": "https://i.scdn.co/image/ab67616d00004851c8fec123bb092147b0b0edad",
+      "playedAt": "2026-12-17T23:03:46.746Z"
     },
     {
-      "name": "Navigating",
-      "artist": "Twenty One Pilots",
-      "url": "https://open.spotify.com/track/3gy21TwRSP40aUMwcY7Rtq",
-      "image": "https://i.scdn.co/image/ab67616d00004851cc94dd4730132ccfbd617bf9",
-      "playedAt": "2026-12-17T21:12:56.320Z"
+      "name": "Alpenglow",
+      "artist": "Nightwish",
+      "url": "https://open.spotify.com/track/5UlVP9eewIYpqewZv6kToz",
+      "image": "https://i.scdn.co/image/ab67616d000048518acec727a3aac0133137a041",
+      "playedAt": "2026-12-17T22:57:33.676Z"
     },
     {
-      "name": "Up From the Bottom",
-      "artist": "Linkin Park",
-      "url": "https://open.spotify.com/track/2SwdMXPvGdciXamSjfoNH9",
-      "image": "https://i.scdn.co/image/ab67616d0000485185091942613ffa9be596af76",
-      "playedAt": "2026-12-17T21:09:12.794Z"
+      "name": "Last Ride Of The Day",
+      "artist": "Nightwish",
+      "url": "https://open.spotify.com/track/6c2aL1Jjdy8QCODK2Buqin",
+      "image": "https://i.scdn.co/image/ab67616d000048511a758baeb2627e18c6c8f43a",
+      "playedAt": "2026-12-17T22:52:15.497Z"
     },
     {
-      "name": "Stained",
-      "artist": "Linkin Park",
-      "url": "https://open.spotify.com/track/0J1IJsMbKWb5g2sJArTkGF",
-      "image": "https://i.scdn.co/image/ab67616d000048518be9eeb8f19696ef2fd3b6b4",
-      "playedAt": "2026-12-17T21:05:40.821Z"
+      "name": "Lagoon",
+      "artist": "Nightwish",
+      "url": "https://open.spotify.com/track/4W31GaL30qH2IinFWkhIeW",
+      "image": "https://i.scdn.co/image/ab67616d00004851c8fec123bb092147b0b0edad",
+      "playedAt": "2026-12-17T22:47:26.174Z"
     },
     {
-      "name": "Stained",
-      "artist": "Linkin Park",
-      "url": "https://open.spotify.com/track/0J1IJsMbKWb5g2sJArTkGF",
-      "image": "https://i.scdn.co/image/ab67616d000048518be9eeb8f19696ef2fd3b6b4",
-      "playedAt": "2026-12-17T18:29:16.906Z"
-    },
-    {
-      "name": "Cut the Bridge",
-      "artist": "Linkin Park",
-      "url": "https://open.spotify.com/track/5mFZipkX1HZ4Idz5LOWpzq",
-      "image": "https://i.scdn.co/image/ab67616d000048518be9eeb8f19696ef2fd3b6b4",
-      "playedAt": "2026-12-17T18:27:36.392Z"
-    },
-    {
-      "name": "Welcome Home (Sanitarium)",
-      "artist": "Metallica",
-      "url": "https://open.spotify.com/track/4TktvZTsMoFukiim1otMtr",
-      "image": "https://i.scdn.co/image/ab67616d00004851668e3aca3167e6e569a9aa20",
-      "playedAt": "2026-12-17T18:23:48.628Z"
-    },
-    {
-      "name": "Welcome Home (Sanitarium)",
-      "artist": "Metallica",
-      "url": "https://open.spotify.com/track/4TktvZTsMoFukiim1otMtr",
-      "image": "https://i.scdn.co/image/ab67616d00004851668e3aca3167e6e569a9aa20",
-      "playedAt": "2026-12-17T13:42:02.766Z"
+      "name": "Dead To The World",
+      "artist": "Nightwish",
+      "url": "https://open.spotify.com/track/3lY7foOrKVtDoYKUJXmkML",
+      "image": "https://i.scdn.co/image/ab67616d000048517dc7ccc9efe21a79a25b0bc9",
+      "playedAt": "2026-12-17T22:43:40.646Z"
     }
   ],
   "topTracks": {
@@ -125,24 +125,24 @@
       },
       {
         "rank": 10,
-        "name": "Born To Die",
-        "artist": "Lana Del Rey",
-        "url": "https://open.spotify.com/track/36RLpWj2hzT7SFUMQSZfst",
-        "image": "https://i.scdn.co/image/ab67616d00004851959280fee07d485cb5b56fe7"
-      },
-      {
-        "rank": 11,
         "name": "Before He Cheats",
         "artist": "Carrie Underwood",
         "url": "https://open.spotify.com/track/0ZUo4YjG4saFnEJhdWp9Bt",
         "image": "https://i.scdn.co/image/ab67616d00004851c20ffeb64e39773de0f6c232"
       },
       {
-        "rank": 12,
+        "rank": 11,
         "name": "Be the One",
         "artist": "Dua Lipa",
         "url": "https://open.spotify.com/track/1u5WAP1xPjbQu78BcoXfVx",
         "image": "https://i.scdn.co/image/ab67616d000048518bd7c90e2316fc02b6416b35"
+      },
+      {
+        "rank": 12,
+        "name": "The Final Bell - From \"Rocky\" Soundtrack / Remastered 2006",
+        "artist": "Bill Conti",
+        "url": "https://open.spotify.com/track/085puTRP6VTmS43xWubCfF",
+        "image": "https://i.scdn.co/image/ab67616d0000485179abdfdbe029582f32fe0b94"
       }
     ],
     "medium": [
@@ -211,24 +211,24 @@
       },
       {
         "rank": 10,
+        "name": "Welcome Home (Sanitarium)",
+        "artist": "Metallica",
+        "url": "https://open.spotify.com/track/4TktvZTsMoFukiim1otMtr",
+        "image": "https://i.scdn.co/image/ab67616d00004851668e3aca3167e6e569a9aa20"
+      },
+      {
+        "rank": 11,
         "name": "Paid in Full",
         "artist": "Sonata Arctica",
         "url": "https://open.spotify.com/track/4a9FZDn8ydY1jDrObifbno",
         "image": "https://i.scdn.co/image/ab67616d000048514149234311d3d90ce0ad9c50"
       },
       {
-        "rank": 11,
-        "name": "Chemtrails Over The Country Club",
-        "artist": "Lana Del Rey",
-        "url": "https://open.spotify.com/track/7bPWdJgx8vek7S5i5yAtvG",
-        "image": "https://i.scdn.co/image/ab67616d00004851ca929c6e766cb8591a286e0d"
-      },
-      {
         "rank": 12,
-        "name": "Somewhere I Belong",
+        "name": "Cut the Bridge",
         "artist": "Linkin Park",
-        "url": "https://open.spotify.com/track/63nRX2QGmzxCDOfgA4VnJf",
-        "image": "https://i.scdn.co/image/ab67616d00004851afe26a9f71c774e87f9f6a38"
+        "url": "https://open.spotify.com/track/5mFZipkX1HZ4Idz5LOWpzq",
+        "image": "https://i.scdn.co/image/ab67616d000048518be9eeb8f19696ef2fd3b6b4"
       }
     ],
     "long": [

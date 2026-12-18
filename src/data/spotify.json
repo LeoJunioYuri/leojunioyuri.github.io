@@ -1,61 +1,61 @@
 {
-  "updatedAt": "2026-12-18T03:08:32.982Z",
+  "updatedAt": "2026-12-18T11:45:06.261Z",
   "tracks": [
     {
-      "name": "FullMoon",
+      "name": "Crossroad",
+      "artist": "Calvin Russell",
+      "url": "https://open.spotify.com/track/0Ox96DaSeLbMpyJNSLcPOj",
+      "image": "https://i.scdn.co/image/ab67616d0000485112ba2c208636472911711f05",
+      "playedAt": "2026-12-18T04:24:15.871Z"
+    },
+    {
+      "name": "Minha alma (A paz que eu não quero)",
+      "artist": "O Rappa",
+      "url": "https://open.spotify.com/track/0lPWEt7kSY37pSUIH68ME0",
+      "image": "https://i.scdn.co/image/ab67616d000048517c33a0320b19db0e14ecdc5f",
+      "playedAt": "2026-12-18T04:15:36.519Z"
+    },
+    {
+      "name": "Tudo Vai Dar Certo",
+      "artist": "Natiruts, Amani Kush",
+      "url": "https://open.spotify.com/track/6B8pYtoS3XHrc821hExWf6",
+      "image": "https://i.scdn.co/image/ab67616d00004851c41e9113accd254115b6f433",
+      "playedAt": "2026-12-18T04:10:32.221Z"
+    },
+    {
+      "name": "Vagalumes",
+      "artist": "POLLO, Ivo Mozart",
+      "url": "https://open.spotify.com/track/18zXw7VA97aovBwbxSpPqH",
+      "image": "https://i.scdn.co/image/ab67616d00004851939ff04af0c3d2cff2b055e2",
+      "playedAt": "2026-12-18T04:06:31.437Z"
+    },
+    {
+      "name": "Ainda Gosto Dela",
+      "artist": "Skank",
+      "url": "https://open.spotify.com/track/2wtnWkmyE2ivwmDyVfJ8N5",
+      "image": "https://i.scdn.co/image/ab67616d00004851d5ca21b956c1d0118f651877",
+      "playedAt": "2026-12-18T04:03:40.140Z"
+    },
+    {
+      "name": "Céu Azul - Ao Vivo",
+      "artist": "Charlie Brown Jr.",
+      "url": "https://open.spotify.com/track/1z1EeTXwnz3gvoUvzvkkdw",
+      "image": "https://i.scdn.co/image/ab67616d000048514a67d6a2fea7ec3958232f98",
+      "playedAt": "2026-12-18T03:55:54.247Z"
+    },
+    {
+      "name": "Velha Infância - 2004 Digital Remaster",
+      "artist": "Tribalistas",
+      "url": "https://open.spotify.com/track/1mSxbLW7fKABfeY4lGpg0E",
+      "image": "https://i.scdn.co/image/ab67616d00004851663718a3cb1a4dc196aab349",
+      "playedAt": "2026-12-18T03:52:33.703Z"
+    },
+    {
+      "name": "Paid in Full",
       "artist": "Sonata Arctica",
-      "url": "https://open.spotify.com/track/2OcgUwz7uomyLpOi0juero",
-      "image": "https://i.scdn.co/image/ab67616d00004851c579b15206ab88f6dcad44f6",
-      "playedAt": "2026-12-17T23:37:39.235Z"
-    },
-    {
-      "name": "Last Drop Falls",
-      "artist": "Sonata Arctica",
-      "url": "https://open.spotify.com/track/0d7hsFTBpokWSU115U0xx6",
-      "image": "https://i.scdn.co/image/ab67616d00004851291c543939d444557269bd15",
-      "playedAt": "2026-12-17T23:32:17.487Z"
-    },
-    {
-      "name": "The Misery",
-      "artist": "Sonata Arctica",
-      "url": "https://open.spotify.com/track/4SNB4o39irpFkBN9rROVbE",
-      "image": "https://i.scdn.co/image/ab67616d000048512b7e571002b007ce6f687d69",
-      "playedAt": "2026-12-17T23:08:55.945Z"
-    },
-    {
-      "name": "Bless The Child",
-      "artist": "Nightwish",
-      "url": "https://open.spotify.com/track/703qSkOtgGhC2O8ZyY7Jly",
-      "image": "https://i.scdn.co/image/ab67616d00004851c8fec123bb092147b0b0edad",
-      "playedAt": "2026-12-17T23:03:46.746Z"
-    },
-    {
-      "name": "Alpenglow",
-      "artist": "Nightwish",
-      "url": "https://open.spotify.com/track/5UlVP9eewIYpqewZv6kToz",
-      "image": "https://i.scdn.co/image/ab67616d000048518acec727a3aac0133137a041",
-      "playedAt": "2026-12-17T22:57:33.676Z"
-    },
-    {
-      "name": "Last Ride Of The Day",
-      "artist": "Nightwish",
-      "url": "https://open.spotify.com/track/6c2aL1Jjdy8QCODK2Buqin",
-      "image": "https://i.scdn.co/image/ab67616d000048511a758baeb2627e18c6c8f43a",
-      "playedAt": "2026-12-17T22:52:15.497Z"
-    },
-    {
-      "name": "Lagoon",
-      "artist": "Nightwish",
-      "url": "https://open.spotify.com/track/4W31GaL30qH2IinFWkhIeW",
-      "image": "https://i.scdn.co/image/ab67616d00004851c8fec123bb092147b0b0edad",
-      "playedAt": "2026-12-17T22:47:26.174Z"
-    },
-    {
-      "name": "Dead To The World",
-      "artist": "Nightwish",
-      "url": "https://open.spotify.com/track/3lY7foOrKVtDoYKUJXmkML",
-      "image": "https://i.scdn.co/image/ab67616d000048517dc7ccc9efe21a79a25b0bc9",
-      "playedAt": "2026-12-17T22:43:40.646Z"
+      "url": "https://open.spotify.com/track/4a9FZDn8ydY1jDrObifbno",
+      "image": "https://i.scdn.co/image/ab67616d000048514149234311d3d90ce0ad9c50",
+      "playedAt": "2026-12-17T23:38:14.360Z"
     }
   ],
   "topTracks": {
@@ -197,31 +197,31 @@
       },
       {
         "rank": 8,
+        "name": "Paid in Full",
+        "artist": "Sonata Arctica",
+        "url": "https://open.spotify.com/track/4a9FZDn8ydY1jDrObifbno",
+        "image": "https://i.scdn.co/image/ab67616d000048514149234311d3d90ce0ad9c50"
+      },
+      {
+        "rank": 9,
         "name": "Henry, come on",
         "artist": "Lana Del Rey",
         "url": "https://open.spotify.com/track/6CYldrsUPBsiPtfLW4xZCl",
         "image": "https://i.scdn.co/image/ab67616d000048514fb0b47e965f62951205cc5a"
       },
       {
-        "rank": 9,
+        "rank": 10,
         "name": "Far Horizons",
         "artist": "Jeremy Soule, The Elder Scrolls",
         "url": "https://open.spotify.com/track/5gN0QgUj2FlvG8LTdkh1YB",
         "image": "https://i.scdn.co/image/ab67616d00004851bbd54b6904a458f8912bff7f"
       },
       {
-        "rank": 10,
+        "rank": 11,
         "name": "Welcome Home (Sanitarium)",
         "artist": "Metallica",
         "url": "https://open.spotify.com/track/4TktvZTsMoFukiim1otMtr",
         "image": "https://i.scdn.co/image/ab67616d00004851668e3aca3167e6e569a9aa20"
-      },
-      {
-        "rank": 11,
-        "name": "Paid in Full",
-        "artist": "Sonata Arctica",
-        "url": "https://open.spotify.com/track/4a9FZDn8ydY1jDrObifbno",
-        "image": "https://i.scdn.co/image/ab67616d000048514149234311d3d90ce0ad9c50"
       },
       {
         "rank": 12,

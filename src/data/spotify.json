@@ -1,61 +1,61 @@
 {
-  "updatedAt": "2026-12-19T03:01:22.485Z",
+  "updatedAt": "2026-12-19T11:12:52.901Z",
   "tracks": [
     {
-      "name": "Willow Tree March",
-      "artist": "The Paper Kites",
-      "url": "https://open.spotify.com/track/5NffPhg2C8T8GM8WTMvADQ",
-      "image": "https://i.scdn.co/image/ab67616d00004851fca109d13885d2d798779eef",
-      "playedAt": "2026-12-19T02:34:07.197Z"
-    },
-    {
-      "name": "Bleeding Out",
-      "artist": "Imagine Dragons",
-      "url": "https://open.spotify.com/track/1oQjPp1I7cwVE24JivbhzT",
-      "image": "https://i.scdn.co/image/ab67616d00004851407bd04707c463bbb3410737",
-      "playedAt": "2026-12-19T02:29:29.899Z"
-    },
-    {
-      "name": "Still Here",
-      "artist": "Digital Daggers",
-      "url": "https://open.spotify.com/track/7EhPQwn1H9JmPPNR9tsg87",
-      "image": "https://i.scdn.co/image/ab67616d00004851abc6b6a9759dad7b398ef536",
-      "playedAt": "2026-12-19T02:25:46.311Z"
-    },
-    {
-      "name": "Last Hope",
-      "artist": "Paramore",
-      "url": "https://open.spotify.com/track/2VBluJiNj9bKohWX0dY1Lh",
-      "image": "https://i.scdn.co/image/ab67616d00004851532033d0d90736f661c13d35",
-      "playedAt": "2026-12-19T02:21:18.694Z"
-    },
-    {
-      "name": "Writing's On The Wall - From \"Spectre\" Soundtrack",
-      "artist": "Sam Smith",
-      "url": "https://open.spotify.com/track/7tToQ5ILIIeRmcRnGJjQ2L",
-      "image": "https://i.scdn.co/image/ab67616d00004851523537cfc94201b8a173d923",
-      "playedAt": "2026-12-19T02:16:08.209Z"
-    },
-    {
-      "name": "cardigan",
+      "name": "The Moment I Knew (Taylor's Version)",
       "artist": "Taylor Swift",
-      "url": "https://open.spotify.com/track/4R2kfaDFhslZEMJqAFNpdd",
-      "image": "https://i.scdn.co/image/ab67616d0000485195f754318336a07e85ec59bc",
-      "playedAt": "2026-12-19T02:11:28.816Z"
+      "url": "https://open.spotify.com/track/0NRHj8hDwwmSPaA41o379r",
+      "image": "https://i.scdn.co/image/ab67616d00004851318443aab3531a0558e79a4d",
+      "playedAt": "2026-12-19T04:05:29.108Z"
     },
     {
-      "name": "Safe & Sound - from The Hunger Games Soundtrack",
-      "artist": "Taylor Swift, The Civil Wars",
-      "url": "https://open.spotify.com/track/0z9UVN8VBHJ9HdfYsOuuNf",
-      "image": "https://i.scdn.co/image/ab67616d00004851d29a5d713277b0b3d517507b",
-      "playedAt": "2026-12-19T02:07:28.765Z"
+      "name": "Begin Again (Taylor's Version)",
+      "artist": "Taylor Swift",
+      "url": "https://open.spotify.com/track/05GsNucq8Bngd9fnd4fRa0",
+      "image": "https://i.scdn.co/image/ab67616d00004851318443aab3531a0558e79a4d",
+      "playedAt": "2026-12-19T04:01:09.798Z"
     },
     {
-      "name": "Disillusioned",
-      "artist": "A Perfect Circle",
-      "url": "https://open.spotify.com/track/2TVUVp5vMnWQfyKAIYwMmt",
-      "image": "https://i.scdn.co/image/ab67616d0000485140c51247cdb3d30032c2fdf9",
-      "playedAt": "2026-12-19T01:01:49.899Z"
+      "name": "Starlight (Taylor's Version)",
+      "artist": "Taylor Swift",
+      "url": "https://open.spotify.com/track/7A2cNLRT0YJc1yjxHlKihs",
+      "image": "https://i.scdn.co/image/ab67616d00004851318443aab3531a0558e79a4d",
+      "playedAt": "2026-12-19T03:57:10.934Z"
+    },
+    {
+      "name": "Everything Has Changed (feat. Ed Sheeran) (Taylor’s Version)",
+      "artist": "Taylor Swift, Ed Sheeran",
+      "url": "https://open.spotify.com/track/7qEUFOVcxRI19tbT68JcYK",
+      "image": "https://i.scdn.co/image/ab67616d00004851318443aab3531a0558e79a4d",
+      "playedAt": "2026-12-19T03:53:30.533Z"
+    },
+    {
+      "name": "The Lucky One (Taylor's Version)",
+      "artist": "Taylor Swift",
+      "url": "https://open.spotify.com/track/4e5ayHsOLJNLTGfjau2mEw",
+      "image": "https://i.scdn.co/image/ab67616d00004851318443aab3531a0558e79a4d",
+      "playedAt": "2026-12-19T03:49:25.092Z"
+    },
+    {
+      "name": "Sad Beautiful Tragic (Taylor's Version)",
+      "artist": "Taylor Swift",
+      "url": "https://open.spotify.com/track/73qMN9bXy7MSPwwGfH3wQr",
+      "image": "https://i.scdn.co/image/ab67616d00004851318443aab3531a0558e79a4d",
+      "playedAt": "2026-12-19T03:45:24.650Z"
+    },
+    {
+      "name": "Holy Ground (Taylor's Version)",
+      "artist": "Taylor Swift",
+      "url": "https://open.spotify.com/track/7J4b3LVCIGO4CMBDFLPoP6",
+      "image": "https://i.scdn.co/image/ab67616d00004851318443aab3531a0558e79a4d",
+      "playedAt": "2026-12-19T03:40:39.843Z"
+    },
+    {
+      "name": "The Last Time (feat. Gary Lightbody of Snow Patrol) (Taylor’s Version)",
+      "artist": "Taylor Swift, Gary Lightbody",
+      "url": "https://open.spotify.com/track/0y6kdSRCVQhSsHSpWvTUm7",
+      "image": "https://i.scdn.co/image/ab67616d00004851318443aab3531a0558e79a4d",
+      "playedAt": "2026-12-19T03:29:20.810Z"
     }
   ],
   "topTracks": {

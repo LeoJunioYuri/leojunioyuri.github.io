@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-20T02:47:35.133Z",
+  "updatedAt": "2026-12-20T11:21:59.344Z",
   "tracks": [
+    {
+      "name": "Somewhere I Belong",
+      "artist": "Linkin Park",
+      "url": "https://open.spotify.com/track/3fjmSxt0PskST13CSdBUFx",
+      "image": "https://i.scdn.co/image/ab67616d000048518b5b6fa1326d996181e71dd7",
+      "playedAt": "2026-12-20T02:04:30.658Z"
+    },
     {
       "name": "Somewhere I Belong",
       "artist": "Linkin Park",
@@ -49,13 +56,6 @@
       "url": "https://open.spotify.com/track/30Co9eN7JHPf1i2wEyVSMJ",
       "image": "https://i.scdn.co/image/ab67616d00004851892e9f9e3ad986310334a3d7",
       "playedAt": "2026-12-20T00:55:10.876Z"
-    },
-    {
-      "name": "She Don't Like The Lights - Acoustic Version",
-      "artist": "Justin Bieber",
-      "url": "https://open.spotify.com/track/7ej2KATDNa2Wij1TQZJeq7",
-      "image": "https://i.scdn.co/image/ab67616d00004851892e9f9e3ad986310334a3d7",
-      "playedAt": "2026-12-20T00:51:50.613Z"
     }
   ],
   "topTracks": {
@@ -225,10 +225,10 @@
       },
       {
         "rank": 12,
-        "name": "Cut the Bridge",
+        "name": "Somewhere I Belong",
         "artist": "Linkin Park",
-        "url": "https://open.spotify.com/track/5mFZipkX1HZ4Idz5LOWpzq",
-        "image": "https://i.scdn.co/image/ab67616d000048518be9eeb8f19696ef2fd3b6b4"
+        "url": "https://open.spotify.com/track/63nRX2QGmzxCDOfgA4VnJf",
+        "image": "https://i.scdn.co/image/ab67616d00004851afe26a9f71c774e87f9f6a38"
       }
     ],
     "long": [

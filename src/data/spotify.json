@@ -1,61 +1,61 @@
 {
-  "updatedAt": "2026-12-20T16:30:07.820Z",
+  "updatedAt": "2026-12-20T20:53:59.248Z",
   "tracks": [
     {
-      "name": "Here's to Never Growing Up",
-      "artist": "Avril Lavigne",
-      "url": "https://open.spotify.com/track/0qwcGscxUHGZTgq0zcaqk1",
-      "image": "https://i.scdn.co/image/ab67616d00004851817da73d6641ddbcc0a50363",
-      "playedAt": "2026-12-20T16:27:23.141Z"
+      "name": "Houdini",
+      "artist": "Dua Lipa",
+      "url": "https://open.spotify.com/track/6D8y7Bck8h11byRY88Pt2z",
+      "image": "https://i.scdn.co/image/ab67616d000048512f8790ed72296c2614607575",
+      "playedAt": "2026-12-20T17:49:59.242Z"
     },
     {
-      "name": "Girlfriend",
-      "artist": "Avril Lavigne",
-      "url": "https://open.spotify.com/track/45hOioMDJktr86iKDHC8gr",
-      "image": "https://i.scdn.co/image/ab67616d00004851476cdf5837ae39eee951cc15",
-      "playedAt": "2026-12-20T16:23:48.344Z"
+      "name": "Open Hearts",
+      "artist": "The Weeknd",
+      "url": "https://open.spotify.com/track/0stJVUUSrbEwyFHOp2dRu0",
+      "image": "https://i.scdn.co/image/ab67616d00004851460b137f921b16041901104a",
+      "playedAt": "2026-12-20T17:46:40.788Z"
     },
     {
-      "name": "Wish You Were Here",
+      "name": "Odd Look",
+      "artist": "Kavinsky, The Weeknd",
+      "url": "https://open.spotify.com/track/3Q6mwJseOFYBJ10d5CXp4o",
+      "image": "https://i.scdn.co/image/ab67616d000048518cc5da5394cb8ccd3646179a",
+      "playedAt": "2026-12-20T17:42:38.145Z"
+    },
+    {
+      "name": "Training Season",
+      "artist": "Dua Lipa",
+      "url": "https://open.spotify.com/track/5b5cPscqVEMChvDqscVw26",
+      "image": "https://i.scdn.co/image/ab67616d000048512f8790ed72296c2614607575",
+      "playedAt": "2026-12-20T17:27:35.089Z"
+    },
+    {
+      "name": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard)",
+      "artist": "Justice, Tame Impala, SZA, Grand Theft Auto VI, King Gizzard & The Lizard Wizard",
+      "url": "https://open.spotify.com/track/0WEuqfPZ0VKCcvywq4BVEd",
+      "image": "https://i.scdn.co/image/ab67616d00004851f5c39659ecbfe9caadcd00b5",
+      "playedAt": "2026-12-20T17:23:20.891Z"
+    },
+    {
+      "name": "Moth To A Flame (with The Weeknd)",
+      "artist": "Swedish House Mafia, The Weeknd",
+      "url": "https://open.spotify.com/track/0VO8gYVDSwM1Qdd2GsMoYK",
+      "image": "https://i.scdn.co/image/ab67616d00004851bd6f8ac82dc5fe1028c14f7d",
+      "playedAt": "2026-12-20T17:19:06.774Z"
+    },
+    {
+      "name": "Style",
+      "artist": "Taylor Swift",
+      "url": "https://open.spotify.com/track/0ug5NqcwcFR2xrfTkc7k8e",
+      "image": "https://i.scdn.co/image/ab67616d0000485152b2a3824413eefe9e33817a",
+      "playedAt": "2026-12-20T17:14:32.608Z"
+    },
+    {
+      "name": "Everybody Hurts",
       "artist": "Avril Lavigne",
-      "url": "https://open.spotify.com/track/5XHf9PBxxHmJFuiDkGNIOA",
+      "url": "https://open.spotify.com/track/57gIhFXdJ5M9JuNDcbpcEk",
       "image": "https://i.scdn.co/image/ab67616d0000485172c9f7a7c75eba39726106a6",
-      "playedAt": "2026-12-20T16:19:48.854Z"
-    },
-    {
-      "name": "Why",
-      "artist": "Avril Lavigne",
-      "url": "https://open.spotify.com/track/4SP8uUWJf9XFNAYyheD2gd",
-      "image": "https://i.scdn.co/image/ab67616d000048511e311ae42181e0351cc8aa94",
-      "playedAt": "2026-12-20T16:16:02.628Z"
-    },
-    {
-      "name": "Take Me Away",
-      "artist": "Avril Lavigne",
-      "url": "https://open.spotify.com/track/4e8HF8QcD4HlfgRT6TGDlO",
-      "image": "https://i.scdn.co/image/ab67616d000048519c291af4bf0c3071847f2b80",
-      "playedAt": "2026-12-20T16:12:07.939Z"
-    },
-    {
-      "name": "I Love You",
-      "artist": "Avril Lavigne",
-      "url": "https://open.spotify.com/track/1Tl0YVT3Br2AIqYT3VlEdo",
-      "image": "https://i.scdn.co/image/ab67616d0000485172c9f7a7c75eba39726106a6",
-      "playedAt": "2026-12-20T16:09:09.940Z"
-    },
-    {
-      "name": "Don't Tell Me",
-      "artist": "Avril Lavigne",
-      "url": "https://open.spotify.com/track/0dEQaNYfp5G7Sflek2Qnde",
-      "image": "https://i.scdn.co/image/ab67616d000048519c291af4bf0c3071847f2b80",
-      "playedAt": "2026-12-20T16:05:07.338Z"
-    },
-    {
-      "name": "Losing Grip",
-      "artist": "Avril Lavigne",
-      "url": "https://open.spotify.com/track/2LA4v20vokK9Uaj7WEEMaf",
-      "image": "https://i.scdn.co/image/ab67616d00004851f7ec724fbf97a30869d06240",
-      "playedAt": "2026-12-20T16:01:44.834Z"
+      "playedAt": "2026-12-20T17:05:31.584Z"
     }
   ],
   "topTracks": {
@@ -83,17 +83,17 @@
       },
       {
         "rank": 4,
-        "name": "Before He Cheats",
-        "artist": "Carrie Underwood",
-        "url": "https://open.spotify.com/track/0ZUo4YjG4saFnEJhdWp9Bt",
-        "image": "https://i.scdn.co/image/ab67616d00004851c20ffeb64e39773de0f6c232"
-      },
-      {
-        "rank": 5,
         "name": "Don't Tell Me",
         "artist": "Avril Lavigne",
         "url": "https://open.spotify.com/track/0dEQaNYfp5G7Sflek2Qnde",
         "image": "https://i.scdn.co/image/ab67616d000048519c291af4bf0c3071847f2b80"
+      },
+      {
+        "rank": 5,
+        "name": "Before He Cheats",
+        "artist": "Carrie Underwood",
+        "url": "https://open.spotify.com/track/0ZUo4YjG4saFnEJhdWp9Bt",
+        "image": "https://i.scdn.co/image/ab67616d00004851c20ffeb64e39773de0f6c232"
       },
       {
         "rank": 6,
@@ -104,38 +104,38 @@
       },
       {
         "rank": 7,
+        "name": "My Happy Ending",
+        "artist": "Avril Lavigne",
+        "url": "https://open.spotify.com/track/6sqNctd7MlJoKDOxPVCAvU",
+        "image": "https://i.scdn.co/image/ab67616d000048519c291af4bf0c3071847f2b80"
+      },
+      {
+        "rank": 8,
         "name": "Succession (Main Title Theme)",
         "artist": "Nicholas Britell",
         "url": "https://open.spotify.com/track/0bSHwuTOZVJUXWT03H9oD2",
         "image": "https://i.scdn.co/image/ab67616d00004851e654bc3bc09b6c1e013f74a3"
       },
       {
-        "rank": 8,
+        "rank": 9,
         "name": "Physical",
         "artist": "Dua Lipa",
         "url": "https://open.spotify.com/track/3AzjcOeAmA57TIOr9zF1ZW",
         "image": "https://i.scdn.co/image/ab67616d00004851c88bae7846e62a8ba59ee0bd"
       },
       {
-        "rank": 9,
+        "rank": 10,
         "name": "Be the One",
         "artist": "Dua Lipa",
         "url": "https://open.spotify.com/track/1u5WAP1xPjbQu78BcoXfVx",
         "image": "https://i.scdn.co/image/ab67616d000048518bd7c90e2316fc02b6416b35"
       },
       {
-        "rank": 10,
+        "rank": 11,
         "name": "Don't Say a Word",
         "artist": "Sonata Arctica",
         "url": "https://open.spotify.com/track/6khWZRJMRkIL6sZIeogVYn",
         "image": "https://i.scdn.co/image/ab67616d00004851a2c697b5be89befbd57152c8"
-      },
-      {
-        "rank": 11,
-        "name": "My Happy Ending",
-        "artist": "Avril Lavigne",
-        "url": "https://open.spotify.com/track/6sqNctd7MlJoKDOxPVCAvU",
-        "image": "https://i.scdn.co/image/ab67616d000048519c291af4bf0c3071847f2b80"
       },
       {
         "rank": 12,

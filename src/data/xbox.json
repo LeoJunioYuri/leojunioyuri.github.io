@@ -1,6 +1,22 @@
 {
-  "updatedAt": "2026-12-21T13:47:15.133Z",
+  "updatedAt": "2026-12-21T23:54:09.340Z",
   "recent": [
+    {
+      "name": "Mafia II: Definitive Edition",
+      "titleId": "1973259339",
+      "lastPlayed": "2026-12-21T19:51:07.7029554Z",
+      "image": null,
+      "gamerscore": 0,
+      "url": "https://www.xbox.com/games/store/-/1973259339"
+    },
+    {
+      "name": "World of Warcraft",
+      "titleId": "1664882211",
+      "lastPlayed": "2026-12-21T19:42:28.9022892Z",
+      "image": "https://images-eds-ssl.xboxlive.com/image?url=z951ykn43p4FqWbbFvR2Ec.8vbDhj8G2Xe7JngaTToBAInhxUS6pI0HjtmvshPyKBDd29XwvB8IeLHBOGxr0X773.93tldyMe_l6Dia9sf1HAQZM9fP5Me2EuGVCS3aVMzt93X3fwem0H5Gp67Q9Rw--",
+      "gamerscore": 0,
+      "url": "https://www.xbox.com/games/store/-/1664882211"
+    },
     {
       "name": "Overwatch",
       "titleId": "1635723607",
@@ -10,28 +26,12 @@
       "url": "https://www.xbox.com/games/store/-/1635723607"
     },
     {
-      "name": "Mafia II: Definitive Edition",
-      "titleId": "1973259339",
-      "lastPlayed": "2026-11-30T02:15:07.689921Z",
-      "image": null,
-      "gamerscore": 0,
-      "url": "https://www.xbox.com/games/store/-/1973259339"
-    },
-    {
       "name": "God of War",
       "titleId": "1963776030",
       "lastPlayed": "2026-11-23T22:42:23.5107538Z",
       "image": null,
       "gamerscore": 0,
       "url": "https://www.xbox.com/games/store/-/1963776030"
-    },
-    {
-      "name": "World of Warcraft",
-      "titleId": "1664882211",
-      "lastPlayed": "2026-11-19T01:05:32.5356799Z",
-      "image": "https://images-eds-ssl.xboxlive.com/image?url=z951ykn43p4FqWbbFvR2Ec.8vbDhj8G2Xe7JngaTToBAInhxUS6pI0HjtmvshPyKBDd29XwvB8IeLHBOGxr0X773.93tldyMe_l6Dia9sf1HAQZM9fP5Me2EuGVCS3aVMzt93X3fwem0H5Gp67Q9Rw--",
-      "gamerscore": 0,
-      "url": "https://www.xbox.com/games/store/-/1664882211"
     },
     {
       "name": "Counter-Strike 2",

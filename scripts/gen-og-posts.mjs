@@ -89,14 +89,14 @@ for (const lang of ["pt", "en"]) {
   const dir = `${root}src/content/blog/${lang}`;
   let files;
   try {
-    files = readdirSync(dir).filter((f) => f.endsWith(".md"));
+    files = readdirSync(dir).filter((f) => /\.mdx?$/.test(f));
   } catch {
     continue;
   }
   for (const file of files) {
-    const slug = file.replace(/\.md$/, "");
+    const slug = file.replace(/\.mdx?$/, "");
     const fm = parseFrontmatter(readFileSync(`${dir}/${file}`, "utf8"));
-    if (!fm.title) continue;
+    if (!fm.title || fm.draft === "true") continue;
     const resvg = new Resvg(
       svg({ title: fm.title, category: fm.category, lang }),
       {

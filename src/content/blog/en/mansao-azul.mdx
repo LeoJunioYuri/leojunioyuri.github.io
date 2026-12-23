@@ -1,0 +1,92 @@
+---
+title: "The second month was already paid for"
+description: "Over the holidays I went back to the website I’d hand-coded for my mother’s boarding house in Brazil. This time, with help from AI, I built the part she’d use after a guest checked in."
+date: 2026-12-23T12:00:00-03:00
+lang: "en"
+category: "produto"
+tags: ["Product engineering", "AI", "Postgres"]
+draft: true
+translationOf: "pt/mansao-azul"
+---
+
+import InnArchive from "@/components/diagrams/InnArchive.astro";
+
+My mother writes down payments on a piece of paper. Sometimes the paper goes missing. Sometimes she has it right there and still has to work out how far ahead a guest has paid.
+
+One of the first things I asked the AI to take out of the design for my holiday project was the list of overdue payments.
+
+Say someone arrives in December, pays for three months up front and stays until March. In January the room is occupied. We haven't received a cent from that guest all month. Everything is fine.
+
+**What should my mother see on her phone in January?**
+
+## The site I knew how to build
+
+[Pensão Mansão Azul](https://www.pensaomansaoazul.com.br/) is a family-run boarding house near the federal university in Lavras, a small city in Brazil. I started coding the site by hand in 2023. It had drone footage of the house, a list of rooms and a way to get in touch with us. My [last commit of 2024](https://github.com/LeoJunioYuri/pensao-mansao-azul/commit/5f79a09712ed11f172e0839f7af5df0e8d269f4c) changed a room photo.
+
+<InnArchive lang="en" view="archive" />
+
+The dynamic part worried me. CRUD sounded like a very small word for a fairly big responsibility. If I put the wrong photo on room 6, I could swap it back. If a payment went missing after someone tapped Save, how would I figure out what had happened?
+
+In December 2026, I came back with a coding agent that could read the repo, edit files, run tests and open the site in a browser. The homepage redesign could wait. I wanted to see what was on that piece of paper.
+
+## A stay and a month's receipts
+
+We have about 30 rooms. Guests often stay for three to six months, sometimes for a different period by arrangement. We also take nightly bookings through Airbnb. One billing schedule would have been a poor fit for all these agreements.
+
+I gave each stay a start date, an end date, an agreed price and a list of payments. Each payment has its own date. That gave me two different ways to query the same records.
+
+<InnArchive lang="en" view="payments" />
+
+The demo stay runs from December 22 to March 22. The agreed price is R$2,100. The first payment is R$1,400 by Pix, Brazil's instant payment system. The last screen shows a second payment of R$700 in cash that same day.
+
+- **How much does this guest still owe?** R$2,100 minus R$1,400 minus R$700. Zero.
+- **How much did we collect from this stay in January?** Also zero. Both payments belong to December.
+
+I turned January into a test case. The room screen shows the agreed price, the amount paid and the balance. An outstanding balance tells us how much is left. To call it overdue I'd have to know when the family had agreed to collect it.
+
+## Two phones with the same screen open
+
+The public site is still a static Next.js export. The family uses a separate React and TypeScript app backed by Postgres on Supabase. Visitors can browse the gallery without getting access to stay records.
+
+I made a storage decision that could get expensive if the business grows. I keep the stays and their payments in one versioned record. The rooms have their own table.
+
+Imagine two phones both opened version 12. One records the Pix payment and saves version 13. The other is still on 12 when it tries to record the cash. The update has two conditions.
+
+```ts
+.eq("id", 1)
+.eq("version", next.version)
+```
+
+The second update matches zero rows. The app asks the person to review the payment history before trying again. For every successful update, the database keeps the previous state. I also set up a daily GitHub Actions job that tests a restore and saves an encrypted copy of the operational data in a private repository.
+
+There’s a cost. If one person edits room 1 while the other edits room 22, one of them may still have to retry. And each snapshot takes up more space. For a handful of people running one house, I accepted that trade-off. If they start getting in each other’s way, I’d move the version check to individual stays.
+
+## I almost lost my favorite part of the old site
+
+The first thing I missed in the redesign was the drone flight. On the original homepage it played behind the name of the house. A photo gallery had taken its place.
+
+I asked for the video back. I wanted it to start playing on its own, muted, just like before.
+
+Then I ran Lighthouse. In the first mobile run, the video accounted for **6.38 of the 8.36 MB** transferred by the live homepage. The server responded in about 60 milliseconds. The largest element on the screen took 7.4 seconds to appear.
+
+In the preview, phones get a 17-second cut weighing 1.4 MB. A small still from the flight appears while the video loads. You can pause it and browse the photos. On the rooms page, I switched the listing to thumbnails and kept larger images for the gallery.
+
+<InnArchive lang="en" view="performance" />
+
+Lighthouse scored the live mobile homepage **75/100**. The preview served from my Mac scored **98/100**. One of the three preview runs came in at 89. The host, layout and assets all changed. I still need a measurement on the public domain to know how much of that improvement reaches someone looking for a room in Lavras.
+
+## What changed when I had an AI agent
+
+Partway through, I asked the agent to walk me through how we’d built the database. I’d just made it through the part of the project I’d been putting off since 2023.
+
+What changed for me was the size of the request I could make. I could describe December and January, ask the agent to run the example against the code, then check all three results myself. By the end of those two days, December 22 and 23, the app was live and I could even test what would happen if two phones saved at once.
+
+I also learned to push back whenever a proposal created another job for the family. One idea was for my sister to log which room each WhatsApp conversation was about. I knew she wasn't going to fill that in.
+
+In the preview, I matched 21 Airbnb listings to their rooms. For longer stays, the WhatsApp link opens a draft with the room name already filled in. The live site still has a general contact link. How could I tell what led someone to it?
+
+Now the app automatically counts visits where someone taps a room photo and then opens the general contact link. If they tap room 6, then room 15, then WhatsApp, room 15 gets a **contact after tap**. We don't know what they wrote, whether they sent a message or whether they booked.
+
+The family app is live. The redesigned homepage is still a preview. I’ve saved both designs here because I want to come back to this post in a semester. I know which question I’ll start with.
+
+**When someone calls to ask if the second month is paid for, can my mother answer without looking for that piece of paper?**

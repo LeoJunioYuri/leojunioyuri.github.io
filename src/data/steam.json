@@ -1,6 +1,14 @@
 {
-  "updatedAt": "2026-12-23T12:51:39.950Z",
+  "updatedAt": "2026-12-23T22:24:16.416Z",
   "games": [
+    {
+      "name": "Batman: The Enemy Within - The Telltale Series",
+      "appid": 675260,
+      "minutes2weeks": 125,
+      "minutesTotal": 396,
+      "image": "https://media.steampowered.com/steamcommunity/public/images/apps/675260/c53d5014995576b7b7f784998940da736cb7f357.jpg",
+      "url": "https://store.steampowered.com/app/675260"
+    },
     {
       "name": "Mafia II: Definitive Edition",
       "appid": 1030830,

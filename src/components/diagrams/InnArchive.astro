@@ -8,8 +8,8 @@ const base = "/posts/mansao-azul/";
 const screens = [
   { id: "old", title: "2024", alt: pt ? "Página original com uma vista aérea ao fundo e o nome da pensão" : "The original homepage with the inn's name over the aerial footage",
     caption: pt ? "Versão de agosto de 2024, fotografada em dezembro de 2026 antes da mudança de hospedagem." : "August 2024 design, captured in December 2026 before the hosting move." },
-  { id: "new", title: pt ? "Prévia de 2026" : "2026 preview", alt: pt ? "Nova capa com vídeo aéreo ao lado de Ver quartos e Como chegar" : "New homepage with the aerial video next to the rooms and directions links",
-    caption: pt ? "Prévia de 23 de dezembro de 2026. O vídeo ganhou uma pausa e divide a capa com as fotos da casa." : "December 23, 2026 preview. The video has a pause button and shares the gallery with photos." },
+  { id: "new", title: "2026", alt: pt ? "Nova capa com vídeo aéreo ao lado de Ver quartos e Como chegar" : "New homepage with the aerial video next to the rooms and directions links",
+    caption: pt ? "Capa publicada em 23 de dezembro de 2026, capturada na prévia. O vídeo ganhou uma pausa e divide a capa com as fotos da casa." : "The homepage launched on December 23, 2026, captured in preview. The video has a pause button and shares the gallery with photos." },
   { id: "movie", title: pt ? "Ver o voo" : "Watch the flight", alt: pt ? "Voo sobre a fachada da pensão e os telhados de Lavras" : "A flight over the inn and the rooftops of Lavras",
     caption: pt ? "O voo da família sobre Lavras. Corte de 17 segundos, sem áudio, preparado para o celular." : "Our family's footage of Lavras. A silent 17-second cut for phones." },
 ];
@@ -19,8 +19,9 @@ const phones = [
   ["payments", pt ? "Caixa" : "Cash flow", pt ? "Em dezembro entraram R$ 1.400 por Pix e R$ 700 em dinheiro" : "December receipts include R$1,400 by Pix and R$700 in cash"],
 ];
 const bars = [
-  {label:pt?"Capa":"Home", live:7.403, local:2.253},
-  {label:pt?"Quartos":"Rooms", live:9.162, local:2.178},
+  {label:pt?"Capa":"Home", before:7.40, after:1.24},
+  {label:pt?"Quartos":"Rooms", before:9.16, after:1.39},
+  {label:pt?"Sobre":"About", before:0.96, after:2.36},
 ];
 const format = (s:number) => s.toFixed(2).replace(".",pt?",":".")+" s";
 ---
@@ -62,14 +63,14 @@ const format = (s:number) => s.toFixed(2).replace(".",pt?",":".")+" s";
     <div class="caption">{pt?"Lighthouse no celular · LCP em segundos":"Mobile Lighthouse · LCP in seconds"}</div>
     {bars.map(row=><div class="pair">
       <strong>{row.label}</strong>
-      {[row.live,row.local].map((value,i)=>
+      {[row.before,row.after].map((value,i)=>
         <div class="measure">
-          <span>{i===0 ? (pt?"Público":"Live"):(pt?"Prévia local":"Local preview")}</span>
-          <div class="axis"><div class:list={["bar",{preview:i===1}]} style={"width:"+value*10+"%"}></div></div>
+          <span>{i===0 ? (pt?"Antes":"Before"):(pt?"Depois":"After")}</span>
+          <div class="axis"><div class:list={["bar",{after:i===1}]} style={"width:"+value*10+"%"}></div></div>
           <b>{format(value)}</b>
         </div>)}
     </div>)}
-    <figcaption class="note">{pt?"23 dez. 2026 · Mediana de três execuções por caso, exceto Quartos no site público, medido uma vez. Servidores diferentes.":"Dec 23, 2026 · Median of three runs per case, except the live rooms page, measured once. Different servers."}</figcaption>
+    <figcaption class="note">{pt?"23 dez. 2026 · Mesmo domínio, antes e depois da publicação. Mediana de três testes por versão na capa e em Quartos depois da mudança. Um teste nos demais casos.":"Dec 23, 2026 · Same public domain before and after launch. Median of three runs for each homepage and the new rooms page. One run each for the rest."}</figcaption>
   </figure>
 )}
 <style>
@@ -97,8 +98,8 @@ const format = (s:number) => s.toFixed(2).replace(".",pt?",":".")+" s";
   .measure b {text-align:right;font-variant-numeric:tabular-nums}
   .axis {background:var(--surface);border-radius:4px}
   .bar {height:.85rem;border-radius:4px;background:var(--accent)}
-  .preview {background:var(--sea)}
-  :global(.dark) .preview {background:#70bee2}
+  .after {background:var(--sea)}
+  :global(.dark) .after {background:#70bee2}
   @media(max-width:540px){
     .frame picture img {max-width:280px;aspect-ratio:390/844;margin:auto}
     .phone {flex:0 0 min(75%,254px)}

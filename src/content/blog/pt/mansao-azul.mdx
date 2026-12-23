@@ -2,6 +2,7 @@
 title: "Nas férias, virei o engenheiro de software da minha mãe"
 description: "Voltei ao site que escrevi à mão para a pensão da minha mãe, em Lavras. Desta vez, com ajuda de IA, construí a parte que ela usaria depois que o hóspede chegasse."
 date: 2026-12-23T12:00:00-03:00
+updated: 2026-12-23T17:35:00-03:00
 lang: "pt"
 category: "produto"
 tags: ["Engenharia de produto", "IA", "Postgres"]
@@ -67,13 +68,21 @@ Quando abri a nova proposta, a primeira coisa de que senti falta foi o voo de dr
 
 Pedi o vídeo de volta. Queria que começasse sozinho, sem som, como antes.
 
-Aí veio o Lighthouse. Na primeira medição de celular, **6,38 dos 8,36 MB** transferidos pela capa pública eram do vídeo. A resposta do servidor levou cerca de 60 milissegundos. O conteúdo principal levou 7,4 segundos para aparecer.
+Na primeira medição do Lighthouse simulando um celular, **só o vídeo pesava 6,38 MB**. A capa inteira transferia 8,36 MB. O servidor respondia em cerca de 60 milissegundos, mas o maior elemento visível da página levava 7,40 segundos para aparecer. É esse tempo que o Lighthouse chama de LCP.
 
-Na prévia, o celular recebe um corte de 17 segundos com 1,4 MB. Uma imagem leve do próprio voo aparece enquanto o vídeo carrega. Dá para pausar e passar para as fotos. Na lista de quartos, passei a entregar miniaturas e reservei as imagens maiores para a galeria.
+Preparei um corte de 17 segundos com 1,4 MB para o celular. Enquanto o vídeo carrega, aparece uma imagem leve do próprio voo. Dá para pausar e passar para as fotos. Na lista de quartos, passei a entregar miniaturas e reservei as imagens maiores para a galeria.
+
+## O voo voltou. E o tempo de espera?
+
+A prévia tirou 98 em desempenho no meu Mac. Faltava testar no mesmo endereço que as pessoas usam para procurar um quarto. Em 23 de dezembro, publiquei a [nova capa da Pensão Mansão Azul](https://www.pensaomansaoazul.com.br/) e rodei o Lighthouse de novo.
+
+**A página inteira, com o drone, passou a transferir 1,92 MB.** Caberia três vezes no tamanho do vídeo antigo. Na simulação de celular, a nota de desempenho da capa subiu de **75 para 100** e o LCP caiu de **7,40 para 1,24 segundo**.
 
 <InnArchive lang="pt" view="performance" />
 
-O Lighthouse deu **75/100** à capa pública no celular e **98/100** à prévia servida no meu Mac. Uma das três execuções da prévia caiu para 89. Mudaram o servidor, o layout e os arquivos. Eu ainda preciso medir a nova capa no domínio público para saber quanto desse ganho chega a quem procura um quarto em Lavras.
+O maior ganho de tempo apareceu na [lista de quartos](https://www.pensaomansaoazul.com.br/quartos/). Foram quase oito segundos a menos até aparecer o conteúdo principal. A nota passou de 57 para 100. Já em Sobre, a nota caiu de 100 para 98 e o LCP mais que dobrou. Com uma medição de cada versão, eu repetiria o teste antes de mexer nessa página.
+
+No computador, a capa passou de 96 para 100. Nas três páginas, o Lighthouse deu 100 em acessibilidade e SEO e 81 em boas práticas, com dois avisos no script do Cloudflare. Na primeira rodada após a publicação, alguns arquivos deram erro 404. Conferi os arquivos e repeti a série completa da capa. Os números acima são da série final, sem erros. São testes de laboratório. Ainda não sei quanto tempo um hóspede espera no celular dele.
 
 ## O que a IA mudou nas minhas férias
 
@@ -83,10 +92,10 @@ Uma função que soma os pagamentos era uma tarefa que eu sabia especificar. O q
 
 Também aprendi a devolver uma proposta quando ela criava trabalho em casa. Uma das ideias era minha irmã marcar, a cada conversa no WhatsApp, qual quarto tinha despertado interesse. Eu sabia que ela não ia preencher aquilo.
 
-Na prévia, liguei 21 anúncios do Airbnb aos respectivos quartos. Para estadias mais longas, o botão de WhatsApp já abre com o nome do quarto na mensagem. No site que está no ar, o botão de contato é geral. Como descobrir o que levou alguém até ele?
+Na [página de quartos](https://www.pensaomansaoazul.com.br/quartos/), liguei 21 anúncios do Airbnb aos respectivos quartos. Para estadias mais longas, o botão de WhatsApp de cada quarto abre uma mensagem com o nome dele preenchido.
 
-A gestão agora conta automaticamente quando uma visita toca na foto de um quarto e depois abre o contato geral. Se a pessoa tocou no 6, depois no 15 e abriu o WhatsApp, o 15 aparece em **Contato após toque**. O que ela escreveu, se enviou a mensagem e se fechou a estadia continuam fora do alcance desse contador.
+E se alguém abrir a foto do quarto 6, depois a do 15 e usar o WhatsApp geral da pensão? Se fizer isso em até meia hora após o último toque, o 15 aparece em **Contato após toque**. É uma pista sobre o interesse da pessoa. O contador não sabe o que ela escreveu, se enviou a mensagem ou se fechou a estadia.
 
-A gestão já está no ar. A capa com o drone ainda é uma prévia. Guardei as duas versões aqui porque quero poder voltar a este texto depois de um semestre. Minha pergunta para essa atualização já está escolhida.
+Guardei as duas versões do site aqui porque quero voltar a este texto daqui a um semestre. A pergunta que mais me interessa agora é outra.
 
 **Quando alguém ligar perguntando se o segundo mês está pago, minha mãe vai conseguir responder sem procurar o papel?**

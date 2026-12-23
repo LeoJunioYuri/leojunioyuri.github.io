@@ -2,6 +2,7 @@
 title: "Over the holidays, I became my mom’s software engineer"
 description: "I went back to the website I’d hand-coded for my mother’s boarding house in Brazil. This time, with help from AI, I built the part she’d use after a guest checked in."
 date: 2026-12-23T12:00:00-03:00
+updated: 2026-12-23T17:35:00-03:00
 lang: "en"
 category: "produto"
 tags: ["Product engineering", "AI", "Postgres"]
@@ -67,13 +68,21 @@ The first thing I missed in the redesign was the drone flight. On the original h
 
 I asked for the video back. I wanted it to start playing on its own, muted, just like before.
 
-Then I ran Lighthouse. In the first mobile run, the video accounted for **6.38 of the 8.36 MB** transferred by the live homepage. The server responded in about 60 milliseconds. The largest element on the screen took 7.4 seconds to appear.
+In my first mobile Lighthouse run, **the video alone accounted for 6.38 MB** of the 8.36 MB the homepage transferred. The server responded in about 60 milliseconds, yet the largest visible element took 7.40 seconds to appear. Lighthouse calls that interval Largest Contentful Paint, or LCP.
 
-In the preview, phones get a 17-second cut weighing 1.4 MB. A small still from the flight appears while the video loads. You can pause it and browse the photos. On the rooms page, I switched the listing to thumbnails and kept larger images for the gallery.
+I made a 17-second cut for phones that weighs 1.4 MB. A small still from the flight appears while the video loads. You can pause it and browse the photos. On the rooms page, I switched to thumbnails and saved the larger images for the gallery.
+
+## The flight was back. How long was the wait?
+
+The preview scored 98 for performance on my Mac. I still needed to test the address people actually visit when looking for a room. On December 23, I published the [new Mansão Azul homepage](https://www.pensaomansaoazul.com.br/) and ran Lighthouse again.
+
+**The entire page, drone footage included, now transferred 1.92 MB.** Three copies would fit inside the old video. In the mobile simulation, the homepage performance score rose from **75 to 100** and LCP fell from **7.40 to 1.24 seconds**.
 
 <InnArchive lang="en" view="performance" />
 
-Lighthouse scored the live mobile homepage **75/100**. The preview served from my Mac scored **98/100**. One of the three preview runs came in at 89. The host, layout and assets all changed. I still need a measurement on the public domain to know how much of that improvement reaches someone looking for a room in Lavras.
+The [rooms page](https://www.pensaomansaoazul.com.br/quartos/) saved the most time. The main content appeared almost eight seconds earlier and the score rose from 57 to 100. On the About page, the score slipped from 100 to 98 and LCP more than doubled. With just one run per version, I’d repeat that test before changing the page.
+
+On desktop, the homepage went from 96 to 100. All three pages scored 100 for accessibility and SEO and 81 for best practices, with two warnings in a Cloudflare script. A few files returned 404 errors right after launch. I checked the files and repeated the full homepage series. The numbers above come from the final, error-free runs. These are lab tests. I still don’t know how long a guest waits on their own phone.
 
 ## What changed when I had an AI agent
 
@@ -83,10 +92,10 @@ What changed for me was the size of the request I could make. I could describe D
 
 I also learned to push back whenever a proposal created another job for the family. One idea was for my sister to log which room each WhatsApp conversation was about. I knew she wasn't going to fill that in.
 
-In the preview, I matched 21 Airbnb listings to their rooms. For longer stays, the WhatsApp link opens a draft with the room name already filled in. The live site still has a general contact link. How could I tell what led someone to it?
+On the [rooms page](https://www.pensaomansaoazul.com.br/quartos/), I matched 21 Airbnb listings to their rooms. For longer stays, each room’s WhatsApp link opens a draft with the room name filled in.
 
-Now the app automatically counts visits where someone taps a room photo and then opens the general contact link. If they tap room 6, then room 15, then WhatsApp, room 15 gets a **contact after tap**. We don't know what they wrote, whether they sent a message or whether they booked.
+What if someone taps the photo of room 6, then room 15, then the house’s general WhatsApp link? If that happens within half an hour of the last tap, room 15 gets a **contact after tap**. It’s a clue about what caught their eye. The counter can’t tell me what they wrote, whether they sent a message or whether they booked.
 
-The family app is live. The redesigned homepage is still a preview. I’ve saved both designs here because I want to come back to this post in a semester. I know which question I’ll start with.
+I’ve kept both versions of the site here because I want to come back to this post in a semester. There’s one question I care about most.
 
 **When someone calls to ask if the second month is paid for, can my mother answer without looking for that piece of paper?**

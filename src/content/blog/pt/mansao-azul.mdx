@@ -1,0 +1,92 @@
+---
+title: "Nas férias, virei o engenheiro de software da minha mãe"
+description: "Voltei ao site que escrevi à mão para a pensão da minha mãe, em Lavras. Desta vez, com ajuda de IA, construí a parte que ela usaria depois que o hóspede chegasse."
+date: 2026-12-23T12:00:00-03:00
+lang: "pt"
+category: "produto"
+tags: ["Engenharia de produto", "IA", "Postgres"]
+draft: false
+translationOf: "en/mansao-azul"
+---
+
+import InnArchive from "@/components/diagrams/InnArchive.astro";
+
+Minha mãe anota os pagamentos da pensão em um papel. Às vezes o papel some. Às vezes ele está lá, mas ainda falta descobrir até quando aquela pessoa pagou.
+
+Nesse projeto de férias, uma das primeiras coisas que pedi à IA foi que tirasse da proposta a lista de pagamentos em atraso.
+
+Pensa em alguém que chega em dezembro, paga três meses na entrada e fica até março. Em janeiro, o quarto está ocupado. Não entrou um centavo daquele hóspede. E está tudo certo.
+
+**O que minha mãe deveria ver no celular em janeiro?**
+
+## O site que eu sabia fazer
+
+A [Pensão Mansão Azul](https://www.pensaomansaoazul.com.br/) fica em Lavras, em Minas Gerais, perto da UFLA. Comecei a programar o site em 2023. Na época, escrevi o código à mão. Tinha um vídeo de drone da casa, uma lista de quartos e um jeito de entrar em contato com a família. O [último commit de 2024](https://github.com/LeoJunioYuri/pensao-mansao-azul/commit/5f79a09712ed11f172e0839f7af5df0e8d269f4c) trocou a foto de um quarto.
+
+<InnArchive lang="pt" view="archive" />
+
+Eu tinha receio de fazer a parte dinâmica. Eu conhecia as quatro operações de um CRUD. Sabia criar, consultar, editar e apagar registros. O que me preocupava vinha depois. Se eu errasse a foto do quarto 6, conseguia trocar de novo. Se um pagamento sumisse depois de alguém apertar Salvar, como eu descobriria o que aconteceu?
+
+Em dezembro de 2026, voltei ao projeto com um agente de programação que podia ler o repositório, editar arquivos, rodar testes e abrir o site. A reforma da página inicial podia esperar. Fui atrás do papel.
+
+## A diferença entre a estadia e o caixa
+
+São cerca de 30 quartos. A família costuma combinar períodos de três a seis meses, também negocia outras durações e recebe hóspedes por diária pelo Airbnb. Uma regra fixa de vencimento deixaria de fora uma parte importante dos acordos.
+
+Na ficha da estadia, guardei o período, o valor combinado e uma lista de recebimentos. Cada pagamento tem sua própria data. Com isso, dá para responder a duas perguntas fazendo contas diferentes sobre os mesmos registros.
+
+<InnArchive lang="pt" view="payments" />
+
+Na demonstração, a estadia vai de 22 de dezembro a 22 de março. O total combinado é R$ 2.100. A primeira entrada, por Pix, cobre R$ 1.400. Na última tela aparecem também os R$ 700 recebidos em dinheiro no mesmo dia.
+
+- **Quanto falta receber dessa estadia?** R$ 2.100 menos R$ 1.400 menos R$ 700. Saldo zero.
+- **Quanto entrou em janeiro por essa estadia?** Zero também. Os dois recebimentos pertencem a dezembro.
+
+Fiz a conta de janeiro virar um caso de teste. Na tela do quarto basta mostrar o combinado, o que já entrou e o que falta receber. Um saldo em aberto só diz quanto falta. Para chamar aquilo de atraso, eu teria que conhecer o prazo combinado.
+
+## Duas pessoas com a mesma tela aberta
+
+O site público continua sendo uma exportação estática em Next.js. A gestão é uma aplicação separada em React e TypeScript, com login para a família e Postgres no Supabase. Quem abre a galeria de quartos não ganha acesso às hospedagens.
+
+Para salvar uma alteração, fiz uma escolha que pode ficar cara se a pensão crescer. Mantive as estadias e os recebimentos juntos, num único registro com um número de versão. Os quartos têm cadastro próprio.
+
+Imagine dois celulares que abriram a versão 12. Um deles registra o Pix e salva a versão 13. O outro ainda está na 12 quando tenta salvar o dinheiro. A atualização leva duas condições.
+
+```ts
+.eq("id", 1)
+.eq("version", next.version)
+```
+
+O segundo pedido encontra zero registros. A tela pede para conferir o histórico antes de tentar de novo. A cada alteração aceita, o próprio banco guarda uma cópia do estado anterior. Também configurei uma rotina diária no GitHub Actions que testa a restauração e guarda uma cópia criptografada dos dados operacionais em um repositório privado.
+
+Esse desenho tem um custo bem concreto. Se uma pessoa editar o quarto 1 enquanto outra edita o 22, uma delas também pode precisar repetir a edição. E o histórico cresce a cada cópia. Para poucas pessoas administrando uma casa, aceitei esse custo. Se elas começarem a esbarrar uma na outra com frequência, eu separaria a versão por estadia.
+
+## Quase deixei de fora a melhor parte do site antigo
+
+Quando abri a nova proposta, a primeira coisa de que senti falta foi o voo de drone. Na capa antiga, ele passava por trás do nome da pensão. Na nova, tinha dado lugar a uma galeria de fotos.
+
+Pedi o vídeo de volta. Queria que começasse sozinho, sem som, como antes.
+
+Aí veio o Lighthouse. Na primeira medição de celular, **6,38 dos 8,36 MB** transferidos pela capa pública eram do vídeo. A resposta do servidor levou cerca de 60 milissegundos. O conteúdo principal levou 7,4 segundos para aparecer.
+
+Na prévia, o celular recebe um corte de 17 segundos com 1,4 MB. Uma imagem leve do próprio voo aparece enquanto o vídeo carrega. Dá para pausar e passar para as fotos. Na lista de quartos, passei a entregar miniaturas e reservei as imagens maiores para a galeria.
+
+<InnArchive lang="pt" view="performance" />
+
+O Lighthouse deu **75/100** à capa pública no celular e **98/100** à prévia servida no meu Mac. Uma das três execuções da prévia caiu para 89. Mudaram o servidor, o layout e os arquivos. Eu ainda preciso medir a nova capa no domínio público para saber quanto desse ganho chega a quem procura um quarto em Lavras.
+
+## O que a IA mudou nas minhas férias
+
+No meio do trabalho, pedi ao agente que me explicasse como tínhamos feito o banco. Eu tinha acabado de atravessar a parte do projeto que vinha adiando desde 2023.
+
+Uma função que soma os pagamentos era uma tarefa que eu sabia especificar. O que mudou foi conseguir descrever dezembro e janeiro em uma conversa e pedir ao agente que conferisse os três resultados usando o próprio código da gestão. Entre 22 e 23 de dezembro, coloquei a gestão no ar e testei até o que aconteceria se dois celulares tentassem gravar ao mesmo tempo.
+
+Também aprendi a devolver uma proposta quando ela criava trabalho em casa. Uma das ideias era minha irmã marcar, a cada conversa no WhatsApp, qual quarto tinha despertado interesse. Eu sabia que ela não ia preencher aquilo.
+
+Na prévia, liguei 21 anúncios do Airbnb aos respectivos quartos. Para estadias mais longas, o botão de WhatsApp já abre com o nome do quarto na mensagem. No site que está no ar, o botão de contato é geral. Como descobrir o que levou alguém até ele?
+
+A gestão agora conta automaticamente quando uma visita toca na foto de um quarto e depois abre o contato geral. Se a pessoa tocou no 6, depois no 15 e abriu o WhatsApp, o 15 aparece em **Contato após toque**. O que ela escreveu, se enviou a mensagem e se fechou a estadia continuam fora do alcance desse contador.
+
+A gestão já está no ar. A capa com o drone ainda é uma prévia. Guardei as duas versões aqui porque quero poder voltar a este texto depois de um semestre. Minha pergunta para essa atualização já está escolhida.
+
+**Quando alguém ligar perguntando se o segundo mês está pago, minha mãe vai conseguir responder sem procurar o papel?**

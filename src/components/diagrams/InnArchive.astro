@@ -1,0 +1,110 @@
+---
+import type { Lang } from "@/consts";
+
+interface Props { lang: Lang; view: "archive" | "payments" | "performance" }
+const { lang, view } = Astro.props;
+const pt = lang === "pt";
+const base = "/posts/mansao-azul/";
+const screens = [
+  { id: "old", title: "2024", alt: pt ? "Página original com uma vista aérea ao fundo e o nome da pensão" : "The original homepage with the inn's name over the aerial footage",
+    caption: pt ? "Versão de agosto de 2024, fotografada em dezembro de 2026 antes da mudança de hospedagem." : "August 2024 design, captured in December 2026 before the hosting move." },
+  { id: "new", title: pt ? "Prévia de 2026" : "2026 preview", alt: pt ? "Nova capa com vídeo aéreo ao lado de Ver quartos e Como chegar" : "New homepage with the aerial video next to the rooms and directions links",
+    caption: pt ? "Prévia de 23 de dezembro de 2026. O vídeo ganhou uma pausa e divide a capa com as fotos da casa." : "December 23, 2026 preview. The video has a pause button and shares the gallery with photos." },
+  { id: "movie", title: pt ? "Ver o voo" : "Watch the flight", alt: pt ? "Voo sobre a fachada da pensão e os telhados de Lavras" : "A flight over the inn and the rooftops of Lavras",
+    caption: pt ? "O voo da família sobre Lavras. Corte de 17 segundos, sem áudio, preparado para o celular." : "Our family's footage of Lavras. A silent 17-second cut for phones." },
+];
+const phones = [
+  ["rooms", pt ? "Quartos" : "Rooms", pt ? "Quartos livres e ocupados na demonstração" : "Demo room list showing availability"],
+  ["stay", pt ? "Estadia" : "Stay", pt ? "De R$ 2.100, a pensão recebeu R$ 1.400. Faltam R$ 700." : "Of R$2,100 agreed, R$1,400 has been paid. R$700 remains."],
+  ["payments", pt ? "Caixa" : "Cash flow", pt ? "Em dezembro entraram R$ 1.400 por Pix e R$ 700 em dinheiro" : "December receipts include R$1,400 by Pix and R$700 in cash"],
+];
+const bars = [
+  {label:pt?"Capa":"Home", live:7.403, local:2.253},
+  {label:pt?"Quartos":"Rooms", live:9.162, local:2.178},
+];
+const format = (s:number) => s.toFixed(2).replace(".",pt?",":".")+" s";
+---
+{view === "archive" && (
+  <figure class="inn archive">
+    <fieldset>
+      <legend class="sr-only">{pt ? "Escolha uma versão ou assista ao vídeo" : "Choose a version or watch the video"}</legend>
+      {screens.map((screen,i)=><input class:list={["choice","choice-"+i]} id={"inn-"+screen.id} type="radio" name="inn-version" checked={i===0}/>)}
+      <div class="tabs">
+        {screens.map(screen=><label for={"inn-"+screen.id}>{screen.title}</label>)}
+      </div>
+      {screens.map((screen,i)=>(
+        <div class:list={["frame","frame-"+i]}>
+          {i===2 ? <video muted playsinline controls preload="none" poster={base+"lavras.webp"} aria-label={screen.alt} src={base+"lavras.mp4"} width="768" height="432"></video> :
+          <picture>
+            <source media="(max-width: 540px)" srcset={base+screen.id+"-mobile.webp"}/>
+            <img src={base+screen.id+"-wide.webp"} alt={screen.alt} width="1350" height="759" loading={i===0?"eager":"lazy"}/>
+          </picture>}
+          <div class="note">{screen.caption}</div>
+        </div>
+      ))}
+    </fieldset>
+  </figure>
+)}
+{view==="payments" && (
+  <figure class="inn demonstration">
+    <div class="phones" tabindex="0" role="group" aria-label={pt?"Telas de demonstração. Deslize para ver as três.":"Demo screens. Swipe to see all three."}>
+      {phones.map(([id,title,alt],i)=><div class="phone">
+        <div class="caption"><span>0{i+1}</span> {title}</div>
+        <img src={base+id+".webp"} width="390" height="844" loading="lazy" alt={alt}/>
+      </div>)}
+    </div>
+    <figcaption class="note">{pt ? "Demonstração com valores fictícios. Na última tela, o segundo pagamento já entrou." : "Demo data. By the last screen, the second payment has come in."}</figcaption>
+  </figure>
+)}
+{view==="performance" && (
+  <figure class="inn chart">
+    <div class="chart-title">{pt?"Tempo até aparecer o conteúdo principal":"Time to display the main content"}</div>
+    <div class="caption">{pt?"Lighthouse no celular · LCP em segundos":"Mobile Lighthouse · LCP in seconds"}</div>
+    {bars.map(row=><div class="pair">
+      <strong>{row.label}</strong>
+      {[row.live,row.local].map((value,i)=>
+        <div class="measure">
+          <span>{i===0 ? (pt?"Público":"Live"):(pt?"Prévia local":"Local preview")}</span>
+          <div class="axis"><div class:list={["bar",{preview:i===1}]} style={"width:"+value*10+"%"}></div></div>
+          <b>{format(value)}</b>
+        </div>)}
+    </div>)}
+    <figcaption class="note">{pt?"23 dez. 2026 · Mediana de três execuções por caso, exceto Quartos no site público, medido uma vez. Servidores diferentes.":"Dec 23, 2026 · Median of three runs per case, except the live rooms page, measured once. Different servers."}</figcaption>
+  </figure>
+)}
+<style>
+  .inn { --sea:#10668c; margin:2rem 0; color:var(--fg); line-height:1.45; font-family:Inter,system-ui,sans-serif; font-size:.94rem; }
+  .inn fieldset { min-width:0; padding:0; margin:0; border:0; position:relative; }
+  .inn img,.inn video {width:100%;height:auto;display:block; border-radius:10px; border:1px solid var(--border)}
+  .inn .note {font-size:.84rem; color:var(--muted); margin-top:.75rem;line-height:1.55}
+  .choice {position:absolute;left:50%;top:1rem;opacity:0;width:1px;height:1px}
+  .tabs {display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:12px}
+  .tabs label {flex:1 1 auto;cursor:pointer;display:grid;place-items:center;text-align:center;border-radius:10px;min-height:42px;font-size:clamp(.75rem,3vw,.91rem);font-weight:650;color:var(--muted);padding:4px}
+  .tabs label:hover{color:var(--fg);background:var(--surface-2)}
+  .choice-0:checked~.tabs label:nth-child(1),.choice-1:checked~.tabs label:nth-child(2),.choice-2:checked~.tabs label:nth-child(3){background:#123b57;color:white}
+  .choice:focus-visible~.tabs {outline:3px solid var(--accent);outline-offset:3px}
+  .frame {display:none}
+  .choice-0:checked~.frame-0,.choice-1:checked~.frame-1,.choice-2:checked~.frame-2 {display:block}
+  .phones {display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 .6rem}
+  .phone {flex:1;min-width:0;scroll-snap-align:start}
+  .caption {font-size:.82rem;font-weight:600;color:var(--muted);margin:.3rem 0 .8rem}
+  .caption span {font-variant-numeric:tabular-nums;color:var(--accent);margin-right:.2em}
+  .phone img {border-radius:16px}
+  .chart {border:1px solid var(--border);border-radius:18px;padding:clamp(16px,4vw,28px);background:var(--bg)}
+  .chart-title {font-size:1.14rem;font-weight:750;letter-spacing:-.02em}
+  .pair {margin:1rem 0;border-top:1px solid var(--border);padding-top:1rem}
+  .measure {display:grid;grid-template-columns:6.5rem 1fr 4.2rem;gap:.55rem;align-items:center;margin-top:.6rem;font-size:.87rem}
+  .measure b {text-align:right;font-variant-numeric:tabular-nums}
+  .axis {background:var(--surface);border-radius:4px}
+  .bar {height:.85rem;border-radius:4px;background:var(--accent)}
+  .preview {background:var(--sea)}
+  :global(.dark) .preview {background:#70bee2}
+  @media(max-width:540px){
+    .frame picture img {max-width:280px;aspect-ratio:390/844;margin:auto}
+    .phone {flex:0 0 min(75%,254px)}
+    .measure {grid-template-columns:5.2rem 1fr 3.35rem;font-size:.79rem;gap:.32rem}
+  }
+  /* Limit the contrast adjustment to this article in the shared post template. */
+  :global(article:has(.inn) > header span.rounded-full) {color:var(--fg) !important}
+  :global(article:has(.inn) pre.astro-code) {background:#1c2330 !important}
+</style>

@@ -127,7 +127,7 @@ export const ui = {
     "writing.empty.filter": "Nenhum post nesta categoria ainda.",
 
     "postFooter.bio":
-      "Sou product engineer e lidero a engenharia de aquisição da Brendi. Criei o Anderson, o agente de IA que cuida dos anúncios dos restaurantes. Aqui eu conto o que construo e o que aprendo no caminho.",
+      "Sou product engineer e lidero a engenharia de aquisição da Brendi. Criei o Anderson, o agente de IA que traz novos clientes para os restaurantes. Aqui eu conto o que construo e o que aprendo no caminho.",
     "postFooter.linkedin": "Falar comigo no LinkedIn",
     "postFooter.resume": "Ver currículo",
     "postFooter.next": "Próximo post",
@@ -294,7 +294,7 @@ export const ui = {
     "writing.empty.filter": "No posts in this category yet.",
 
     "postFooter.bio":
-      "I'm a product engineer leading acquisition engineering at Brendi. I created Anderson, the AI agent that runs the restaurants' ads. Here I write about what I build and what I learn along the way.",
+      "I'm a product engineer leading acquisition engineering at Brendi. I created Anderson, the AI agent that brings new customers to restaurants. Here I write about what I build and what I learn along the way.",
     "postFooter.linkedin": "Reach me on LinkedIn",
     "postFooter.resume": "View resume",
     "postFooter.next": "Next post",

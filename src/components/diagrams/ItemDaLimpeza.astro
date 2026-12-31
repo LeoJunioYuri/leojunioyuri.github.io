@@ -1,0 +1,118 @@
+---
+/**
+ * Segue um item de limpeza por quatro etapas: achado, proposta, quem tenta provar que quebrou, desfecho.
+ * Os quatro casos são reais (ondas de 28 a 30/12/2026), descritos sem nomes internos.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+const steps = en ? ["The finding", "The proposal", "The prover", "What happened"] : ["O achado", "A proposta", "Quem tenta provar", "O desfecho"];
+const cases = en
+  ? [
+      { tab: "Two money formatters", end: "kept", s: [
+        "Two functions write an amount as “R$ 80,10”. Same input, same text on screen.",
+        "Merges them into one and points every screen at it.",
+        "One uses a normal space after R$, the other a space that never breaks the line. After the merge, “R$” could end one line and “80,10” start the next.",
+        "The money half was undone, and the old test came back. The phone-number half of the same item was a true copy and got merged.",
+      ] },
+      { tab: "A 1,245-line script", end: "partly", s: [
+        "A script that draws a map of the code. The folder it maps no longer exists, and nobody runs it.",
+        "Delete the file and its tests.",
+        "Searched for the name everywhere, not only in the product. A check that runs on every change borrows some functions from inside it.",
+        "About 900 lines are cleared to go and the borrowed part stays. It is still on the list, waiting its turn.",
+      ] },
+      { tab: "Two access copies", end: "kept", s: [
+        "The same call to an outside platform exists twice, with nearly equal code.",
+        "Proposes one shared version.",
+        "One copy tries the company's credential first. The other tries the customer's. The order is on purpose.",
+        "Both stay. The list records why, so the next agent doesn't propose it again.",
+      ] },
+      { tab: "Two unused fields", end: "undone", s: [
+        "Two fields are validated on the way in and never read again.",
+        "Removes the fields and their validation.",
+        "With them gone, a malformed request that used to be refused now gets in. The unused fields were part of the lock.",
+        "Undone after the review. Any change that loosens an input check goes back.",
+      ] },
+    ]
+  : [
+      { tab: "Dois formatos de dinheiro", end: "kept", s: [
+        "Duas funções escrevem um valor como “R$ 80,10”. Mesma entrada, mesmo texto na tela.",
+        "Junta as duas e aponta todas as telas para uma só.",
+        "Uma usa espaço comum depois do R$, a outra um espaço que nunca quebra a linha. Depois da junção, “R$” podia terminar uma linha e “80,10” começar a outra.",
+        "A metade do dinheiro foi desfeita, e o teste antigo voltou. A metade dos telefones, no mesmo item, era cópia de verdade e foi juntada.",
+      ] },
+      { tab: "Um script de 1.245 linhas", end: "partly", s: [
+        "Um script que desenha um mapa do código. A pasta que ele mapeia não existe mais, e ninguém o roda.",
+        "Apagar o arquivo e os testes dele.",
+        "Procurou o nome em tudo, não só no produto. Uma checagem que roda a cada mudança pega emprestadas algumas funções de dentro dele.",
+        "Umas 900 linhas estão liberadas para sair e a parte emprestada fica. Ainda está na lista, esperando a vez.",
+      ] },
+      { tab: "Duas cópias de acesso", end: "kept", s: [
+        "A mesma chamada a uma plataforma de fora existe duas vezes, com código quase igual.",
+        "Propõe uma versão só.",
+        "Uma cópia tenta primeiro a credencial da empresa. A outra, a do cliente. A ordem é de propósito.",
+        "As duas ficam. A lista guarda o motivo, para o próximo agente não propor de novo.",
+      ] },
+      { tab: "Dois campos sem uso", end: "undone", s: [
+        "Dois campos são conferidos na entrada e nunca mais lidos.",
+        "Tira os campos e a conferência deles.",
+        "Sem eles, um pedido malformado que antes era recusado passa a entrar. Os campos sem uso faziam parte da tranca.",
+        "Desfeito depois da revisão. Mudança que afrouxa uma conferência de entrada volta atrás.",
+      ] },
+    ];
+const labels = en ? { kept: "kept apart", partly: "partly removed", undone: "undone" } : { kept: "ficam separadas", partly: "sai em parte", undone: "desfeito" };
+const t = en
+  ? { title: "Follow one item from finding to outcome", caption: "Four real cases from the audit and the first three rounds, without internal names. Most items got through: 1,420 of 1,458 were done." }
+  : { title: "Siga um item do achado ao desfecho", caption: "Quatro casos reais da auditoria e das três primeiras levas, sem nomes internos. A maioria passou: 1.420 de 1.458 foram feitos." };
+---
+
+<figure class="il" data-il>
+  <p class="il-title">{t.title}</p>
+  <div class="il-tabs">
+    {cases.map((c, i) => <button type="button" data-case={i} aria-pressed={i === 0 ? "true" : "false"}>{c.tab}</button>)}
+  </div>
+  {cases.map((c, i) => (
+    <ol class="il-steps" data-panel={i} hidden={i !== 0}>
+      {c.s.map((text, k) => (
+        <li class:list={{ prover: k === 2, last: k === 3 }}>
+          <span class="il-k">{steps[k]}{k === 3 && <b>{labels[c.end as keyof typeof labels]}</b>}</span>
+          <span>{text}</span>
+        </li>
+      ))}
+    </ol>
+  ))}
+  <figcaption>{t.caption}</figcaption>
+</figure>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-il]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    root.querySelectorAll("[data-case]").forEach((b) => b.addEventListener("click", () => {
+      root.querySelectorAll("[data-case]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+      root.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.case; });
+    }));
+  })();
+</script>
+
+<style>
+  .il{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .il-title{font-size:13px;font-weight:600;margin:0 0 12px}
+  .il-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .il-tabs button{font:600 12px var(--font-sans);padding:7px 12px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer}
+  .il-tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+  .il-tabs button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .il-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .il-steps[hidden]{display:none}
+  .il-steps li{margin:0;padding:12px 14px;border:1px solid var(--border);background:var(--surface);border-radius:4px;font-size:13px;line-height:1.5;position:relative}
+  .il-steps li.prover{border-color:var(--accent);background:var(--accent-soft)}
+  .il-k{display:block;font:600 11px var(--font-mono);color:var(--muted);margin-bottom:6px}
+  .il-k b{display:block;color:var(--accent);margin-top:2px}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:900px){.il-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:640px){.il{padding:16px}.il-steps{grid-template-columns:1fr}}
+</style>

@@ -1,0 +1,109 @@
+---
+/**
+ * Linhas que podiam sair, por tipo de sobra e risco. Fonte: relatório da auditoria de 28/12/2026
+ * (linhas líquidas). Os botões filtram por risco.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+const rows = [
+  { l: en ? "Same logic written more than once" : "Mesma lógica escrita mais de uma vez", v: [6319, 3902, 46] },
+  { l: en ? "Code only the tests use" : "Código que só os testes usam", v: [4654, 1482, 0] },
+  { l: en ? "Copied test setup" : "Preparação de teste copiada", v: [5584, 535, 0] },
+  { l: en ? "Tests that repeat another test" : "Testes que repetem outro teste", v: [4285, 354, 0] },
+  { l: en ? "Wired in, but no effect" : "Ligado, mas sem efeito", v: [2298, 716, 0] },
+  { l: en ? "Repeated types and constants" : "Tipos e constantes repetidos", v: [2311, 155, 0] },
+  { l: en ? "Dead code" : "Código morto", v: [1839, 390, 0] },
+  { l: en ? "Support for an old version" : "Suporte a versão antiga", v: [1128, 275, 650] },
+  { l: en ? "The other 12 types" : "Os outros 12 tipos", v: [5408, 1011, 0] },
+];
+const max = Math.max(...rows.map((r) => r.v.reduce((a, b) => a + b, 0)));
+const t = en
+  ? {
+      title: "Lines that could go, by type",
+      buttons: ["All", "Low risk", "Medium", "High"],
+      total: "{n} lines",
+      caption: "Net lines, already discounting what stays behind after merging copies. Audit of Dec 28, 2026: 888,730 lines read, about 43,000 removable.",
+      locale: "en-US",
+    }
+  : {
+      title: "Linhas que podiam sair, por tipo",
+      buttons: ["Todas", "Risco baixo", "Médio", "Alto"],
+      total: "{n} linhas",
+      caption: "Linhas líquidas, já descontando o que fica depois de juntar as cópias. Auditoria de 28/12/2026: 888.730 linhas lidas, cerca de 43 mil removíveis.",
+      locale: "pt-BR",
+    };
+---
+
+<figure class="st" data-st>
+  <p class="st-title">{t.title}</p>
+  <div class="st-top">
+    <div class="st-tabs">
+      {t.buttons.map((b, i) => <button type="button" data-f={i - 1} aria-pressed="false" class={`k${i - 1}`}>{b}</button>)}
+    </div>
+    <b data-total aria-live="polite"></b>
+  </div>
+  <div class="st-rows">
+    {rows.map((r, i) => (
+      <div class="st-row" data-row={i}>
+        <span class="st-l">{r.l}</span>
+        <span class="st-track">
+          {r.v.map((v, k) => <i class={`k${k}`} data-k={k} style={`width:${((v / max) * 100).toFixed(2)}%`}></i>)}
+          <em data-v></em>
+        </span>
+      </div>
+    ))}
+  </div>
+  <figcaption>{t.caption}</figcaption>
+</figure>
+
+<script is:inline define:vars={{ t, values: rows.map((r) => r.v), max }}>
+  (() => {
+    const root = document.querySelector("[data-st]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const show = (f) => {
+      let total = 0;
+      root.querySelectorAll("[data-f]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.f) === f)));
+      root.querySelectorAll("[data-row]").forEach((row) => {
+        const v = values[Number(row.dataset.row)];
+        const sum = f < 0 ? v.reduce((a, b) => a + b, 0) : v[f];
+        total += sum;
+        row.querySelectorAll("[data-k]").forEach((i) => {
+          const k = Number(i.dataset.k);
+          i.style.width = f < 0 || k === f ? `${((v[k] / max) * 100).toFixed(2)}%` : "0";
+        });
+        row.querySelector("[data-v]").textContent = sum.toLocaleString(t.locale);
+      });
+      root.querySelector("[data-total]").textContent = t.total.replace("{n}", total.toLocaleString(t.locale));
+    };
+    root.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.f))));
+    show(-1);
+  })();
+</script>
+
+<style>
+  .st{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .st-title{font-size:13px;font-weight:600;margin:0 0 12px}
+  .st-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  .st-top>b{font:700 14px var(--font-mono)}
+  .st-tabs{display:flex;flex-wrap:wrap;gap:8px}
+  .st-tabs button{font:600 12px var(--font-sans);padding:6px 11px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer}
+  .st-tabs button:not(.k-1)::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--c)}
+  .st-tabs button[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+  .st-tabs button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .k0{--c:color-mix(in srgb,var(--accent) 38%,var(--bg))}
+  .k1{--c:var(--accent)}
+  .k2{--c:var(--fg)}
+  .st-row{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:12px;align-items:center;padding:4px 0}
+  .st-l{font-size:12px;line-height:1.35}
+  .st-track{display:flex;align-items:center;height:18px;padding-right:52px}
+  .st-track i{display:block;height:14px;flex-shrink:0;background:var(--c);transition:width .25s}
+  .st-track em{font:normal 11px var(--font-mono);color:var(--muted);margin-left:6px}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:640px){.st{padding:16px}.st-row{grid-template-columns:1fr;gap:2px;padding:6px 0}}
+  @media (prefers-reduced-motion:reduce){.st-track i{transition:none}}
+</style>

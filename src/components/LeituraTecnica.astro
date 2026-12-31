@@ -1,0 +1,50 @@
+---
+/**
+ * Para posts com muito código e tabela: botão "Copiar" em cada bloco, fundo escuro que combina com as cores
+ * do realce (o fundo claro do site apaga o texto no tema claro) e respiro nas tabelas. Incluir uma vez no post.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = lang === "en" ? { copy: "Copy", done: "Copied", fail: "Select and copy" } : { copy: "Copiar", done: "Copiado", fail: "Selecione e copie" };
+---
+
+<script is:inline define:vars={{ t }}>
+  (() => {
+    const init = () =>
+      document.querySelectorAll("pre.astro-code:not([data-copy])").forEach((pre) => {
+        pre.setAttribute("data-copy", "");
+        const wrap = document.createElement("div");
+        wrap.className = "copy-wrap";
+        pre.replaceWith(wrap);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "copy-btn";
+        button.textContent = t.copy;
+        button.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(pre.textContent.trimEnd() + "\n");
+            button.textContent = t.done;
+          } catch {
+            button.textContent = t.fail;
+          }
+          setTimeout(() => { button.textContent = t.copy; }, 1800);
+        });
+        wrap.append(button, pre);
+      });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+  })();
+</script>
+
+<style is:global>
+  .copy-wrap{position:relative}
+  .prose .copy-wrap pre{background:#24292e!important}
+  .prose:has(.copy-wrap) table{display:block;overflow-x:auto;border-collapse:collapse;font-size:.94em;line-height:1.5}
+  .prose:has(.copy-wrap) :is(th,td){padding:8px 20px 8px 0;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  .copy-btn{position:absolute;top:8px;right:8px;z-index:1;font:600 11px var(--font-sans);padding:5px 9px;border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:4px;cursor:pointer}
+  .copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .copy-btn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+</style>

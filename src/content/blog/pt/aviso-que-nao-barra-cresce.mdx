@@ -126,7 +126,7 @@ Aí fui ver quanto código tinha entrado no meio. O código de produção cresce
 
 A coluna do meio está ali por um motivo. Na noite de 14 de dezembro, em Ads e no gestor de tráfego, o CI passou a comparar cada arquivo alterado com a versão dele antes da mudança, e o arquivo não pode sair com mais avisos do que tinha. Quem mexe num arquivo velho não precisa pagar a dívida dos outros. Só não pode aumentar. Nos dois, os avisos vinham subindo até aquela noite e caíram depois. No Social, a trava só entrou ontem, e lá eles subiram o mês inteiro.
 
-Dá vontade de dizer que foi ela e pronto. Parte deve ser, mas não consigo separar: nos últimos dias de dezembro também fizemos uma faxina grande no código.
+Dá vontade de dizer que foi ela e pronto. Parte deve ser, mas não consigo separar: nos últimos dias de dezembro também fizemos uma [faxina grande no código](/writing/um-agente-limpa-o-outro-procura-o-que-quebrou).
 
 A trava, aliás, nasceu errada. Ela comparava a mudança com uma versão antiga do código principal. Uma PR que não tocava em Ads apareceu com 31 arquivos de Ads alterados e levou a culpa pelo que outras pessoas tinham feito no meio do caminho. É o mesmo defeito do contador de 16 de novembro, que punia quem chegasse depois. Eu tinha escrito sobre ele aqui e mesmo assim caí de novo.
 

@@ -1,12 +1,12 @@
 ---
-title: "1,6% das chamadas, 58% da espera"
-description: "Medi dois meses dos meus agentes de código a partir dos registros que eles já gravam. Quase toda a espera estava em poucas chamadas longas. O que mudei, os comandos para copiar, a catraca que quase deixou passar o que devia barrar e por que as rotinas automáticas também precisam de auditoria."
+title: "Seu agente não é lento, ele está esperando"
+description: "1,6% das chamadas somam 58% da espera por ferramentas. Medi dois meses dos meus agentes de código nos registros que eles já gravam. O que mudei, os comandos para copiar, a catraca que quase deixou passar o que devia barrar e por que as rotinas automáticas também precisam de auditoria."
 date: 2026-12-31T12:00:00-03:00
 lang: "pt"
 category: "ia"
 draft: true
 tags: ["IA", "Agentes", "Engenharia", "Produtividade", "Automação", "Claude Code"]
-translationOf: "en/where-coding-agents-lose-time"
+translationOf: "en/your-agent-isnt-slow-its-waiting"
 ---
 import EsperaExplorador from "@/components/charts/EsperaExplorador.astro";
 import BarrasSimples from "@/components/charts/BarrasSimples.astro";
@@ -18,7 +18,8 @@ import LeituraTecnica from "@/components/LeituraTecnica.astro";
 ## Resumo
 
 - **O problema:** eu trabalho com vários agentes de código ao mesmo tempo, e eles pareciam lentos. Em outubro, travaram o meu Mac.
-- **O que a medição mostrou:** de 147.908 chamadas em dois meses, 1,6% passaram de um minuto. Elas somam 58% da espera.
+- **O que a medição mostrou:** de 147.908 chamadas em dois meses, 1,6% passaram de um minuto. Elas somam 58% da espera por ferramentas.
+- **O que o título não diz:** o modelo pensando também pesa, e muito: umas 252 horas nas conversas principais. A espera soma umas 296. Este post mexe só na segunda parte.
 - **O que mudei:** cópia local do que era baixado toda vez, uma pergunta no lugar de 24, checagem que lembra da anterior e uma catraca que só deixa um trabalho pesado por vez.
 - **O que quase deu errado:** a primeira versão nova da catraca ia liberar trabalho pesado sem ver. Descobri passando 106 mil comandos antigos por ela antes de instalar.
 - **O que ainda não sei:** quanto disso virou dia mais curto. Está no fim, com o que falta medir.
@@ -52,6 +53,27 @@ Li 62,8 dias desses arquivos, de 27 de outubro a 28 de dezembro: 2.775 arquivos,
 <EsperaExplorador lang="pt" />
 
 Mais da metade das chamadas termina em menos de um segundo. Deixar uma leitura de arquivo duas vezes mais rápida não muda o dia de ninguém. A espera mora nas 2.405 chamadas de mais de um minuto.
+
+### Mas o agente não é lento também?
+
+Em parte, é. Nas conversas principais, sem contar os agentes auxiliares, o tempo se dividiu assim:
+
+<BarrasSimples
+  title="Horas nas conversas principais, de 27/10 a 28/12/2026"
+  lang="pt"
+  bars={[
+    { label: "Pensando", value: 252, note: "O modelo lendo e escrevendo. Contei só pausas de até 10 minutos." },
+    { label: "Ferramentas", value: 161, note: "Um comando, uma leitura ou uma página ainda sem resposta." },
+    { label: "2º plano", value: 135, note: "Uma tarefa em segundo plano que ainda não acabou. Contei só pausas de até 30 minutos." },
+  ]}
+  caption="Valores aproximados, tirados dos intervalos entre um passo e outro. Toque nas barras."
+/>
+
+O modelo pensando é a maior fatia sozinha. Somadas, as duas esperas passam dela por pouco: 296 horas contra 252. Então o título vale assim: **em mais da metade do tempo, o agente não estava pensando devagar, estava esperando.**
+
+A parte do modelo só muda trocando de modelo ou pedindo menos. A espera é nossa, e dá para consertar.
+
+### Esperando o quê
 
 Separando os comandos de terminal pelo que faziam:
 
@@ -128,7 +150,7 @@ Usa outro agente? A ideia é a mesma: ache o registro com a hora do começo e do
 - **O computador dorme.** Nos últimos 7 dias da medição, o Mac estava dormindo em 3,4 das 7,1 horas de ferramenta. Tampa fechada, comando congelado, relógio andando.
 - **Soma não é relógio.** Cinco agentes esperando um minuto juntos dão cinco minutos na soma e um na sua vida. Serve para achar o culpado, não para prometer horas de volta.
 
-**Quando não vale:** se você usa um agente por vez e quase nada passa de um minuto, o gargalo é outro. No meu caso também há outro: nas conversas principais, o modelo pensando somou umas 252 horas, contra 161 de ferramentas. Nada deste post mexe nisso.
+**Quando não vale:** se você usa um agente por vez e quase nada passa de um minuto, o seu gargalo é o modelo pensando, e nada deste post mexe nisso.
 
 ## Conserto 1: parar de baixar a mesma coisa
 
@@ -385,12 +407,13 @@ Diga o que você não conseguiu ler.
 
 Ela precisa rodar na máquina onde estão os registros, então serve um agendamento local, não um na nuvem. As duas últimas linhas são a resposta às rotinas que desliguei. A última é a mais importante: obriga a rotina a dizer quando ficou cega.
 
-Rotina que muda código precisa de mais freios que uma que só mede. Esse é o assunto do outro post: [Um agente limpa, o outro tenta provar que quebrou](/writing/limpar-codigo-com-agentes).
+Rotina que muda código precisa de mais freios que uma que só mede. Esse é o assunto do outro post: [Um agente limpa o código, o outro procura o que quebrou](/writing/um-agente-limpa-o-outro-procura-o-que-quebrou).
 
 ## O que eu ainda não sei
 
 - **Quanto tempo voltou.** Medi cada conserto isolado, não o dia. Desde que a checagem com memória entrou, em 28/12, vi 42 comandos com ela, com mediana de 30 segundos. É bem mais que os 4 do teste, porque inclui máquina ocupada e outros passos no mesmo comando.
 - **Se a catraca economiza ou só empurra.** Depois da reescrita foram 126 recusas, 104 porque já havia uma checagem rodando. E o Mac novo tem 8 GB a mais que o antigo, então não consigo separar o efeito da catraca do efeito da máquina.
+- **O tamanho exato da parte do modelo.** As 252 horas são intervalos entre passos, não um cronômetro dentro do modelo. Podem incluir rede e fila do serviço.
 - **Se as causas estão certas na vírgula.** Separei pelo texto do comando. A ordem é confiável, a casa decimal não.
 - **Quanto as rotinas desligadas poupam do limite semanal de uso.** Contei rodadas, não consumo.
 

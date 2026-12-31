@@ -1,6 +1,6 @@
 ---
 /**
- * Segue um item de limpeza por quatro etapas: achado, proposta, quem tenta provar que quebrou, desfecho.
+ * Segue um item de limpeza por quatro etapas: achado, proposta, o segundo agente (procura o que quebrou), desfecho.
  * Os quatro casos são reais (ondas de 28 a 30/12/2026), descritos sem nomes internos.
  */
 import type { Lang } from "@/consts";
@@ -9,7 +9,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const en = lang === "en";
-const steps = en ? ["The finding", "The proposal", "The prover", "What happened"] : ["O achado", "A proposta", "Quem tenta provar", "O desfecho"];
+const steps = en ? ["The finding", "The proposal", "The second agent", "What happened"] : ["O achado", "A proposta", "O segundo agente", "O desfecho"];
 const cases = en
   ? [
       { tab: "Two money formatters", end: "kept", s: [

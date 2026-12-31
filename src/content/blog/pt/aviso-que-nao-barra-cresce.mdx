@@ -2,6 +2,7 @@
 title: "Aviso que não barra cresce"
 description: "Ligamos o lint em três domínios do time de Ads com zero erros e quase 2.900 avisos herdados. Em menos de duas semanas, os avisos cresceram até 43%. O que fizemos para o lint passar a barrar, e o que ele não enxergava."
 date: 2026-11-27
+updated: 2026-12-31T16:00:00-03:00
 lang: "pt"
 category: "engenharia"
 draft: false
@@ -104,3 +105,31 @@ O que dá para medir é se o número de erros novos em produção cai. Esse é o
 - Um linter que não entende tipos pode dizer "zero" onde há 292.
 - `console.error` pode não chegar aos logs. Vale conferir onde as suas linhas vão parar.
 - O que é mecânico vira regra; o que pede julgamento fica com a revisão.
+
+## Um mês depois
+
+_31 de dezembro de 2026._
+
+Prometi voltar em duas semanas e levei quase cinco. E quase voltei com a conclusão errada.
+
+Contei os avisos dos três domínios e levei um susto. No fim daquele 27 de novembro eram 1.466. Hoje são 2.351. Parecia o mesmo filme de novo.
+
+Aí fui ver quanto código tinha entrado no meio. O código de produção cresceu 74% em um mês. E, dos 885 avisos a mais, 806 estavam em arquivos de teste. Olhando só o que roda em produção, a história é outra:
+
+| Domínio | 27/11 | 14/12 | 31/12 | Linhas de código no período |
+|---|---|---|---|---|
+| Ads | 250 | 275 | 244 | +49% |
+| Gestor de tráfego | 14 | 16 | 12 | +137% |
+| Social Media | 132 | 172 | 219 | +121% |
+
+(Os números de novembro não batem com a tabela lá de cima porque refiz a conta depois das quatro limpezas do dia, com a mesma régua que usei hoje.)
+
+A coluna do meio está ali por um motivo. Na noite de 14 de dezembro, em Ads e no gestor de tráfego, o CI passou a comparar cada arquivo alterado com a versão dele antes da mudança, e o arquivo não pode sair com mais avisos do que tinha. Quem mexe num arquivo velho não precisa pagar a dívida dos outros. Só não pode aumentar. Nos dois, os avisos vinham subindo até aquela noite e caíram depois. No Social, a trava só entrou ontem, e lá eles subiram o mês inteiro.
+
+Dá vontade de dizer que foi ela e pronto. Parte deve ser, mas não consigo separar: nos últimos dias de dezembro também fizemos uma faxina grande no código.
+
+A trava, aliás, nasceu errada. Ela comparava a mudança com uma versão antiga do código principal. Uma PR que não tocava em Ads apareceu com 31 arquivos de Ads alterados e levou a culpa pelo que outras pessoas tinham feito no meio do caminho. É o mesmo defeito do contador de 16 de novembro, que punia quem chegasse depois. Eu tinha escrito sobre ele aqui e mesmo assim caí de novo.
+
+Sobre os erros novos em produção, que eu também tinha prometido contar, os números estão no fim de [Quebrar pouco, avisar certo](/writing/quebrar-pouco-avisar-certo). Caíram um pouco. Não sei dizer quanto disso é do lint.
+
+E a trava não olha os arquivos de teste, que hoje somam 1.876 avisos. O título do post continua valendo para eles.

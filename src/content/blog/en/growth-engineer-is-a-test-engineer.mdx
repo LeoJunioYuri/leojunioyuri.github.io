@@ -2,6 +2,7 @@
 title: "A growth engineer is a test engineer: how we doubled from 1,400 to 2,800 selling stores in 3 months"
 description: "How Brendi's paid traffic went from ~1,400 to ~2,800 stores selling per week between September and November 2026: the tests that won, the ones that tied, the funnel after the click, the payback of each bonus, the panel we built for operations and what I learned leading the freelancers who set up the ads."
 date: 2026-12-02T12:00:00-03:00
+updated: 2026-12-31T16:00:00-03:00
 lang: "en"
 category: "growth"
 draft: false
@@ -19,6 +20,7 @@ import SelecaoVsEfeito from "@/components/diagrams/SelecaoVsEfeito.astro";
 import BarraDePartes from "@/components/charts/BarraDePartes.astro";
 import ParedeDoFacebook from "@/components/diagrams/ParedeDoFacebook.astro";
 import DuasPortas from "@/components/diagrams/DuasPortas.astro";
+import BarrasSimples from "@/components/charts/BarrasSimples.astro";
 
 _I lead acquisition at Brendi and I created **Anderson**, the AI agent that runs
 paid traffic for most of the stores advertising through Brendi: every week it
@@ -312,3 +314,53 @@ If there is one thing I would take from this quarter to any growth team, it is
 this: **the test scoreboard matters more than the goal scoreboard.** The goal is
 the consequence. The tests, ties included, are what tell you where to put the next
 dollar.
+
+## We passed 3,000. Then the curve went flat.
+
+_December 31, 2026._
+
+In the week of November 30, 3,104 stores sold through their ads. The week after, the
+first full week of December, it was 3,244.
+
+<BarrasSimples
+  lang="en"
+  title="Stores selling per week, around the goal"
+  bars={[
+    { label: "Nov 23", value: 2839, note: "The last week before the goal." },
+    { label: "Nov 30", value: 3104, note: "484 stores started or came back, 219 stopped." },
+    { label: "Dec 7", value: 3244, note: "402 started or came back, 262 stopped." },
+    { label: "Dec 14", value: 3246, note: "323 started or came back, 321 stopped." },
+    { label: "Dec 21", value: 3028, note: "Christmas week: 179 started or came back, 397 stopped." },
+  ]}
+  caption="Same yardstick as the chart at the top. Each date is the Monday of that week."
+/>
+
+Had I updated the post right then, the story would have ended here, and it would have
+ended nicely. But the next week it was 3,246. Two more stores. And in Christmas week,
+3,028.
+
+This is the ceiling math playing out. In the week we passed 3,000, 484 stores started or
+came back to selling and 219 stopped. Two weeks later, 323 came in and 321 went out.
+Christmas is a slow week, and last year all of Brendi dipped in it too, so I don't read
+much into that number. The week before doesn't have that excuse.
+
+Part of the drop in new stores was my call. December 4 was the last day of the free
+trial at signup, the one that brought in many stores and kept few. The two doors stayed, with
+a lower bar than the one I wrote about here: from 25 orders in 30 days, the store gets
+R$400 in ads. Below that, it puts in R$200 and we put in another R$200. I expected 50 to
+65 fewer stores in the very first week without the trial. That week the curve still went
+up, but fewer stores were already coming in, and fewer still the week after.
+
+I also still had to find out what would happen to the R$400 campaign once the first
+charge arrived. It arrived. Of the 149 stores that started in the campaign's first week,
+93% were selling in week five, the week of the charge. In week six, 83%. In week seven,
+72%. In week eight, which was Christmas, 61%.
+
+That is still far better than the free trial: of the stores that came in through it that
+same week, 34% were selling in week eight. But in November its line was almost
+straight, and after the charge it no longer was. I haven't yet separated the stores that
+left because of the charge from the ones that just stopped for the holidays, so whether
+the campaign pays for itself is still an open question.
+
+The 2027 plan above talks about a store's first four weeks. Going by what the campaign
+showed, the next four deserve the same attention.

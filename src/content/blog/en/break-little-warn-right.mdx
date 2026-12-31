@@ -2,6 +2,7 @@
 title: "Break little, warn right, recover on your own"
 description: "A full day working on the health of the Ads team's APIs: log severity, one alert per problem, retries without noise, circuit breakers, error messages that explain, and caches that don't make the owner wait. Each pain, the fix, and the concept behind it."
 date: 2026-11-27
+updated: 2026-12-31T16:00:00-03:00
 lang: "en"
 category: "engenharia"
 draft: false
@@ -9,11 +10,13 @@ tags: ["Engineering", "System Design", "Observability", "Cache", "Reliability", 
 translationOf: "pt/quebrar-pouco-avisar-certo"
 ---
 
+import BarrasSimples from "@/components/charts/BarrasSimples.astro";
+
 A healthy system is not one that never breaks. Everything breaks: the Meta API refuses, the database blinks, a third-party service is slow. Health is **breaking little, warning right, and recovering on your own**.
 
 At Brendi, we have an internal health score per team. It looks at four things over the last week: reported bugs, new error groups, the share of log lines that are errors, and alerts. The Ads team's score was low, and on November 27 we decided to tackle it all at once. This post sums up what we changed, told the way I wish I had learned it: each pain, the fix, and the concept behind it.
 
-A caveat first: everything here went to production that same day. The numbers below come from the measurements we made to decide each change, not from their effect. I'll be back on December 4 with the numbers one week later.
+A caveat first: everything here went to production that same day. The numbers below come from the measurements we made to decide each change, not from their effect. I'll be back on December 4 with the numbers one week later. (I came back on the 31st. They are [at the end of the post](#im-back-late).)
 
 ## 1. Measure before acting
 
@@ -139,3 +142,36 @@ I'll be back on December 4 with those numbers.
 - Lint keeps new code from bringing the problems back.
 - Cache: understand when it fails before choosing single-flight, stale-while-revalidate, refresh-ahead or a warm instance. And measure what not to do.
 - Watch every day.
+
+## I'm back, late
+
+_December 31, 2026. I had promised December 4._
+
+What changed the most was the alerts. Before that day, our services opened between 6 and 29 a week. After it, 3 a week, four weeks in a row.
+
+<BarrasSimples
+  lang="en"
+  title="Alerts opened per week in the team's services"
+  bars={[
+    { label: "Oct 26", value: 16 },
+    { label: "Nov 2", value: 24 },
+    { label: "Nov 9", value: 14 },
+    { label: "Nov 16", value: 6 },
+    { label: "Nov 23", value: 29, note: "The week of the database outage and of the changes in this post." },
+    { label: "Nov 30", value: 3 },
+    { label: "Dec 7", value: 3 },
+    { label: "Dec 14", value: 3 },
+    { label: "Dec 21", value: 3, note: "Christmas week." },
+  ]}
+  caption="Each date is the Monday of that week."
+/>
+
+It isn't all our doing. Alerts also fell in the rest of the company, by about 40% between the week of the outage and the week of December 14. And I still don't know how many alerts an outage like that one would open today.
+
+With new errors, the result is more lukewarm. In the three weeks up to November 29, 25, 23 and 15 new groups showed up. In the next three, 15, 13 and 19. At Christmas there were only 4, but hardly anyone ships code at Christmas, and this week is already at 9.
+
+I expected more. What went down was the error that wasn't an error. New code keeps bringing new problems, and a lot of new code landed in December. The team's score, which is what started all this, only went up a little in December. The first section already explained why: with more than ten new groups a week, that part of the score stays close to zero.
+
+There is one thing I would add to that day's list. Since December 8, CI rejects a new ERROR log that doesn't carry, right next to it, the reason someone needs to look at it. It sounds like bureaucracy. In practice, it makes you ask the question from section 2 when you write the line, and not when the alert goes off.
+
+The other two questions are still unanswered. I haven't measured whether the queues keep retrying as before, or how much owner wait time the cache saved.

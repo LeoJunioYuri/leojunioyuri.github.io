@@ -1,0 +1,6 @@
+---
+import { POSTHOG } from "@/consts";
+---
+
+{/* No key, no script: the build ships nothing when analytics is off. */}
+{POSTHOG.key && <script>import "@/scripts/analytics";</script>}

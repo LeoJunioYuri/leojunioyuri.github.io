@@ -7,7 +7,7 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section class="border-t border-[var(--border)]">
+<section data-place="contact" class="border-t border-[var(--border)]">
   <div class="mx-auto max-w-3xl px-5 py-16 sm:px-6">
     <h2 data-reveal-scroll class="text-2xl font-bold tracking-tight sm:text-3xl">
       {t("contact.title")}

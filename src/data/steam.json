@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-31T04:16:20.040Z",
+  "updatedAt": "2026-12-31T13:38:55.404Z",
   "games": [
     {
       "name": "Batman: The Enemy Within - The Telltale Series",
       "appid": 675260,
-      "minutes2weeks": 801,
-      "minutesTotal": 1072,
+      "minutes2weeks": 872,
+      "minutesTotal": 1143,
       "image": "https://media.steampowered.com/steamcommunity/public/images/apps/675260/c53d5014995576b7b7f784998940da736cb7f357.jpg",
       "url": "https://store.steampowered.com/app/675260"
     },

@@ -1,0 +1,397 @@
+---
+title: "1,6% das chamadas, 58% da espera"
+description: "Medi dois meses dos meus agentes de código a partir dos registros que eles já gravam. Quase toda a espera estava em poucas chamadas longas. O que mudei, os comandos para copiar, a catraca que quase deixou passar o que devia barrar e por que as rotinas automáticas também precisam de auditoria."
+date: 2026-12-31T12:00:00-03:00
+lang: "pt"
+category: "ia"
+draft: true
+tags: ["IA", "Agentes", "Engenharia", "Produtividade", "Automação", "Claude Code"]
+translationOf: "en/where-coding-agents-lose-time"
+---
+import EsperaExplorador from "@/components/charts/EsperaExplorador.astro";
+import BarrasSimples from "@/components/charts/BarrasSimples.astro";
+import PorteiroRegras from "@/components/diagrams/PorteiroRegras.astro";
+import LeituraTecnica from "@/components/LeituraTecnica.astro";
+
+<LeituraTecnica lang="pt" />
+
+## Resumo
+
+- **O problema:** eu trabalho com vários agentes de código ao mesmo tempo, e eles pareciam lentos. Em outubro, travaram o meu Mac.
+- **O que a medição mostrou:** de 147.908 chamadas em dois meses, 1,6% passaram de um minuto. Elas somam 58% da espera.
+- **O que mudei:** cópia local do que era baixado toda vez, uma pergunta no lugar de 24, checagem que lembra da anterior e uma catraca que só deixa um trabalho pesado por vez.
+- **O que quase deu errado:** a primeira versão nova da catraca ia liberar trabalho pesado sem ver. Descobri passando 106 mil comandos antigos por ela antes de instalar.
+- **O que ainda não sei:** quanto disso virou dia mais curto. Está no fim, com o que falta medir.
+
+Os trechos de código são para copiar. Cada dica diz também quando ela não serve.
+
+### Palavras que aparecem no texto
+
+- **Agente:** um modelo de IA que lê arquivos, roda comandos e muda código sozinho, passo a passo.
+- **Chamada de ferramenta:** cada ação do agente fora da própria cabeça: ler um arquivo, rodar um comando, abrir uma página.
+- **Worktree:** uma segunda pasta de trabalho do mesmo repositório. Cada agente trabalha na sua e um não pisa no outro.
+- **Submódulo:** um repositório dentro de outro, baixado à parte.
+- **PR:** um pacote de mudanças esperando revisão.
+- **CI:** o servidor que testa cada PR.
+- **Checagem de tipos:** o programa que confere se as peças do código se encaixam, sem rodar nada. No TypeScript, é o `tsc`.
+
+## O susto
+
+Em outubro eu usava um Mac de 16 GB. Cada agente ficava na sua worktree e, antes de dizer "pronto", rodava a checagem de tipos e os testes. É o que se espera de qualquer pessoa do time.
+
+Só que cada checagem pode usar uns 3 GB de memória, e nenhum agente sabe dos outros. No dia 13 o Mac congelou. No dia 15, com umas 16 conversas abertas, ele desligou sozinho.
+
+A primeira reação foi proibir trabalho pesado local e deixar tudo com o CI. O Mac parou de cair, e os agentes passaram a esperar o CI. No fim de outubro troquei por um de 24 GB, e a pergunta ficou: **onde o tempo está indo?**
+
+## Medir com o que já está gravado
+
+O Claude Code guarda cada conversa num arquivo de texto, com a hora de cada passo. O começo de uma ação está lá, e o fim também. A diferença é a espera.
+
+Li 62,8 dias desses arquivos, de 27 de outubro a 28 de dezembro: 2.775 arquivos, 4,6 GB. Mexa no corte:
+
+<EsperaExplorador lang="pt" />
+
+Mais da metade das chamadas termina em menos de um segundo. Deixar uma leitura de arquivo duas vezes mais rápida não muda o dia de ninguém. A espera mora nas 2.405 chamadas de mais de um minuto.
+
+Separando os comandos de terminal pelo que faziam:
+
+| O que o agente esperava | Horas |
+|---|---|
+| GitHub: ler PRs, revisões e checagens | 32,4 |
+| Dormir e perguntar de novo ("já acabou?") | 25,5 |
+| Google Cloud: logs e consultas | 21,8 |
+| Testes | 18,9 |
+| Criar worktree e instalar dependências | 12,2 |
+| Scripts avulsos | 9,6 |
+| Checagem de tipos | 8,2 |
+
+Testes e tipos, os suspeitos de sempre, ficaram atrás de ler PR.
+
+### Faça com os seus
+
+Este script lê os seus registros, separa a espera por faixa e mostra o que mais pesou. Ele só lê, nada sai da máquina. Aqui levou 20 segundos.
+
+`waits.py`:
+
+```python
+import collections, datetime as dt, json, pathlib, re
+
+LOGS = pathlib.Path.home() / ".claude" / "projects"
+EDGES = [1, 5, 15, 60, 120, 600, 3600, float("inf")]   # segundos
+when = lambda s: dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+calls, waits = {}, []
+for path in LOGS.rglob("*.jsonl"):
+    for line in path.open(errors="ignore"):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        content = (entry.get("message") or {}).get("content")
+        if not isinstance(content, list) or "timestamp" not in entry:
+            continue
+        for block in content:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "tool_use":
+                calls.setdefault(block["id"], (when(entry["timestamp"]), block))
+            elif block.get("type") == "tool_result" and block.get("tool_use_id") in calls:
+                start, call = calls.pop(block["tool_use_id"])
+                text = call["input"].get("command", "") if call["name"] == "Bash" else ""
+                text = re.sub(r"^\s*cd \S+\s*(&&|;|\n)\s*", "", text)   # ignora o cd do começo
+                waits.append(((when(entry["timestamp"]) - start).total_seconds(),
+                              call["name"], " ".join(text.split())[:60]))
+
+total = sum(w[0] for w in waits) or 1
+low = 0
+for high in EDGES:
+    group = [w[0] for w in waits if low <= w[0] < high]
+    print(f"{low:>5}s+  {len(group):>7} chamadas  {sum(group)/3600:6.1f} h  {sum(group)/total:4.0%}")
+    low = high
+
+by_start = collections.Counter()
+for seconds, tool, text in waits:
+    by_start[f"{tool} {' '.join(text.split()[:2])}"] += seconds
+for name, seconds in by_start.most_common(15):
+    print(f"{seconds/3600:6.1f} h  {name}")
+```
+
+```bash
+python3 waits.py
+```
+
+Usa outro agente? A ideia é a mesma: ache o registro com a hora do começo e do fim de cada ação e subtraia. Se ele não grava isso, anote os comandos de mais de um minuto por uma semana. São poucos.
+
+**Três armadilhas que eu encontrei:**
+
+- **Espera por você não é lentidão.** Umas 5 horas eram o agente me fazendo uma pergunta e eu longe do teclado. Tire as ferramentas de pergunta da conta.
+- **O computador dorme.** Nos últimos 7 dias da medição, o Mac estava dormindo em 3,4 das 7,1 horas de ferramenta. Tampa fechada, comando congelado, relógio andando.
+- **Soma não é relógio.** Cinco agentes esperando um minuto juntos dão cinco minutos na soma e um na sua vida. Serve para achar o culpado, não para prometer horas de volta.
+
+**Quando não vale:** se você usa um agente por vez e quase nada passa de um minuto, o gargalo é outro. No meu caso também há outro: nas conversas principais, o modelo pensando somou umas 252 horas, contra 161 de ferramentas. Nada deste post mexe nisso.
+
+## Conserto 1: parar de baixar a mesma coisa
+
+Cada worktree nova baixava de novo um submódulo de 532 MB. O conteúdo já estava no disco, na pasta ao lado.
+
+**Conceito:** o git aceita uma cópia de referência. Ele pega dela o que já existe e só busca na internet o que falta.
+
+Uma vez por máquina:
+
+```bash
+git clone --mirror git@github.com:sua-org/lib-comum.git ~/.cache/git/lib-comum.git
+```
+
+A cada worktree nova:
+
+```bash
+git -C ~/.cache/git/lib-comum.git fetch --prune
+git submodule update --init --reference ~/.cache/git/lib-comum.git libs/comum
+```
+
+O download caiu de **46,9 segundos para cerca de 1**. A criação inteira da pasta caiu menos, de uns 58 para 41 segundos, porque instalar dependências continua lá. E são só 5 usos medidos do jeito novo, contra 437 do antigo.
+
+**Cuidado:** a pasta nova depende da cópia. Apagou a cópia, a pasta quebra. Se isso incomoda, acrescente `--dissociate`: ele copia os dados e corta a dependência.
+
+**Quando não vale:** repositório pequeno, ou uma worktree por semana.
+
+## Conserto 2: uma pergunta no lugar de 24
+
+Para saber como estavam 12 PRs, o agente fazia duas perguntas por PR ao GitHub, uma depois da outra. Cada uma é rápida. Vinte e quatro em fila, não.
+
+<BarrasSimples
+  title="Segundos para ler o estado de 12 PRs"
+  lang="pt"
+  bars={[
+    { label: "Em fila", value: 19.2, note: "24 perguntas, uma depois da outra." },
+    { label: "6 por vez", value: 3.8, note: "As mesmas 24 perguntas, seis ao mesmo tempo." },
+    { label: "Uma só", value: 1.4, note: "Uma pergunta que traz tudo de uma vez." },
+  ]}
+  caption="Medido em 28/12/2026, mesma máquina e mesmas PRs. Toque nas barras."
+/>
+
+O GitHub tem uma API em que você descreve tudo o que quer e recebe numa resposta só (GraphQL). Esta traz as suas PRs abertas, com conflito, revisão, CI e comentários pendentes:
+
+`minhas-prs.sh`:
+
+```bash
+gh api graphql -f query='
+query {
+  search(query: "is:pr is:open author:@me", type: ISSUE, first: 30) {
+    nodes {
+      ... on PullRequest {
+        number title mergeable reviewDecision
+        repository { nameWithOwner }
+        reviewThreads(first: 50) { nodes { isResolved } }
+        commits(last: 1) {
+          nodes { commit { statusCheckRollup { state } } }
+        }
+      }
+    }
+  }
+}' --jq '.data.search.nodes[] | [
+  .repository.nameWithOwner, .number, .mergeable, .reviewDecision,
+  (.commits.nodes[0].commit.statusCheckRollup.state // "sem CI"),
+  ([.reviewThreads.nodes[] | select(.isResolved | not)] | length)
+] | @tsv'
+```
+
+No teste isolado, o ganho foi de 14 vezes. Nos meus dois scripts de verdade, que fazem mais coisa além de perguntar, foi de umas 4: de 18 para 4 segundos num, de 15 para 4 no outro.
+
+**Cuidado:** o campo `mergeable` pode vir `UNKNOWN`. O GitHub só calcula o conflito quando alguém pergunta. Espere uns segundos e pergunte de novo antes de concluir qualquer coisa.
+
+**Quando não vale:** para uma PR só. E teste onde o agente roda: nas minhas sessões na nuvem essa API é bloqueada, e o script precisou de um plano B com a API comum.
+
+## Conserto 3: checagem que lembra da anterior
+
+A checagem de tipos rodou 992 vezes no período, e **63% eram repetição na mesma pasta**. O agente muda três linhas e confere o projeto inteiro de novo.
+
+O TypeScript sabe guardar o que já conferiu:
+
+`package.json`:
+
+```json
+{
+  "scripts": {
+    "type-check": "tsc --noEmit --incremental --tsBuildInfoFile .tsbuildinfo"
+  }
+}
+```
+
+`.gitignore`:
+
+```text
+*.tsbuildinfo
+```
+
+<BarrasSimples
+  title="Segundos da checagem de tipos, na mesma pasta"
+  lang="pt"
+  bars={[
+    { label: "1ª vez", value: 44.5, note: "Ainda não há nada guardado. Usa 3,7 GB de memória." },
+    { label: "Nada mudou", value: 4.1, note: "Só confere que nada mudou. Usa 1,3 GB." },
+    { label: "Ponta", value: 5.9, note: "Mudou um arquivo que quase ninguém importa." },
+    { label: "Central", value: 30.2, note: "Mudou um arquivo que muita gente importa: quase tudo é conferido de novo." },
+  ]}
+  caption="Um projeto grande em TypeScript 5.9, medido em 28/12/2026. Toque nas barras."
+/>
+
+O que me preocupava era ela ficar rápida por conferir menos. Coloquei um erro de propósito e rodei duas vezes: acusou nas duas.
+
+**Detalhe que evita dor:** ponha as opções no script, não no `tsconfig.json`. Outros projetos costumam herdar esse arquivo, e aí dois deles gravariam a memória no mesmo lugar.
+
+**Quando não vale:** no CI, que começa do zero a cada vez, a menos que você guarde o arquivo entre uma rodada e outra. Na primeira checagem de cada worktree também não: ela gasta uns 15% a mais de processador.
+
+## A catraca
+
+Com 24 GB dava para voltar a checar localmente, desde que uma por vez. Pedir isso no texto de instruções não funciona: cada agente obedece, e nenhum enxerga os outros.
+
+**Conceito:** um *hook* é um programa seu que roda antes de cada comando do agente e pode recusar. O agente recebe o motivo e decide outra coisa. A regra sai do texto e vira catraca.
+
+A minha primeira catraca tinha dois defeitos opostos. Barrava quem só lia um arquivo chamado `vitest.config.ts`: umas 53 das 363 recusas eram assim. E deixava passar `bash -c 'npx vitest'`, que roda de verdade.
+
+Reescrevi, e a nova parecia melhor: reconhecia os jeitos de rodar um teste e liberava o resto. Antes de instalar, passei por ela **os 106.091 comandos reais** dos meus registros e comparei as respostas. Ela liberaria 1.362 comandos que a antiga barrava. Entre eles, 132 tinham cara de trabalho pesado de verdade.
+
+O erro era a lista. Eu tinha listado os jeitos de rodar, e sempre existe mais um. Inverti: listo o que com certeza **só lê** (`cat`, `grep`, `git`) e trato todo o resto que cita a ferramenta como pesado.
+
+<PorteiroRegras lang="pt" />
+
+| Versão | Comandos liberados a mais | Com cara de pesado |
+|---|---|---|
+| Lista do que roda | 1.362 | 132 |
+| Lista do que só lê | 1.167 | 21 |
+| A mesma, ajustada | 1.088 | 6 |
+
+Dos 6, um era furo de verdade e foi fechado. Não conferi os 1.088 um por um.
+
+**Conceito:** toda regra erra. Escolha o lado do erro. Um alarme falso custa um minuto de um agente. Um trabalho pesado que escapa pode custar o computador.
+
+Uma versão curta, que limita a um trabalho pesado por vez:
+
+`~/.claude/hooks/one-heavy-job.py`:
+
+```python
+#!/usr/bin/env python3
+import json, re, subprocess, sys
+
+HEAVY = r"\b(tsc|vitest|jest|webpack)\b"
+READERS = {"cat", "head", "tail", "less", "grep", "rg", "ls", "find", "wc",
+           "diff", "stat", "file", "echo", "git", "gh"}
+WRAPPERS = {"timeout", "time", "nice", "env", "node", "npx", "sh", "bash"}
+
+command = json.load(sys.stdin).get("tool_input", {}).get("command", "")
+
+# Separa o comando em partes. Uma parte só é livre se a primeira palavra só lê.
+parts = [p.split() for p in re.split(r"[;&|\n()]+", command) if p.strip()]
+heavy = any(re.search(HEAVY, " ".join(p)) and p[0].rsplit("/", 1)[-1] not in READERS
+            for p in parts)
+if not heavy:
+    sys.exit(0)
+
+processes = subprocess.run(["ps", "-Ao", "args"], capture_output=True, text=True).stdout
+running = [line for line in processes.splitlines()
+           if re.search(r"\.bin/(tsc|vitest|jest|webpack)\b", line)
+           and line.split()[0].rsplit("/", 1)[-1] not in WRAPPERS - {"node"}]
+if running:
+    print("BARRADO: já há um trabalho pesado nesta máquina (limite: 1). "
+          "Não tente contornar. Tente de novo quando acabar, ou deixe com o CI "
+          "e diga isso no resumo.", file=sys.stderr)
+    sys.exit(2)          # 2 = recusa, e o texto acima volta para o agente
+```
+
+`~/.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 ~/.claude/hooks/one-heavy-job.py" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Troque a lista `HEAVY` pelas suas ferramentas. Três limites desta versão:
+
+- Dois comandos que começam no mesmo segundo passam os dois.
+- Uma busca com `|` entre aspas, como `grep "tsc|vitest"`, é barrada à toa.
+- Ela **recusa**, não organiza fila. Quem volta depois é o agente, por isso a mensagem diz o que fazer.
+
+**Teste antes de instalar.** O `waits.py` já lê todos os seus comandos antigos. Passe cada um pela regra velha e pela nova e leia só os que mudaram de resposta. É o melhor conjunto de testes que você tem, e ninguém precisou escrevê-lo.
+
+**Quando não vale:** se um trabalho pesado não aperta a sua máquina, a catraca só atrapalha.
+
+## Automação também precisa de auditoria
+
+Consertado o que era manual, faltava olhar o que roda sozinho. Tenho agentes agendados na nuvem: um lê erros da noite, outro revisa PRs, outro cuida de documentação. Cada um pareceu boa ideia no dia em que nasceu.
+
+Nem o total eu tinha. A lista vem em páginas, e a primeira contagem parou na primeira.
+
+<BarrasSimples
+  title="Quantas rotinas apareciam, conforme a lista era lida"
+  lang="pt"
+  bars={[
+    { label: "1ª conta", value: 9 },
+    { label: "2ª", value: 13 },
+    { label: "3ª", value: 29 },
+    { label: "Até o fim", value: 33, note: "As mais antigas eram de agosto." },
+  ]}
+  caption="Levantamento de 31/12/2026."
+/>
+
+Eram 33 rotinas e umas 110 rodadas por dia útil. Só três delas, de hora em hora, faziam 72. Desliguei três, por três motivos que devem existir aí também:
+
+| A rotina | O que eu encontrei |
+|---|---|
+| Revisava código 24 vezes por dia | Olhava um repositório arquivado duas semanas antes e uma biblioteca. As 8 rodadas daquele dia não acharam nada. |
+| Fazia um panorama diário | Não tinha acesso à fonte de erros. Avisou isso em 64 edições e continuou saindo. |
+| Limpava código | Uma rotina nova já fazia o mesmo. |
+
+São 26 rodadas a menos por dia, de 110 para umas 85. Desliguei sem apagar, para poder voltar atrás.
+
+Nenhum desses motivos faz uma rotina parar. **Rotina quebrada avisa; rotina inútil volta amanhã.**
+
+### A lista que eu uso agora
+
+Para cada rotina, com a lista lida até a última página:
+
+1. **Qual foi a última coisa que ela mudou?** Uma PR, um aviso, uma decisão. Se não há resposta nas últimas duas semanas, desligue.
+2. **O que ela olha ainda existe?** Repositório, canal e painel mudam de lugar. A rotina não percebe.
+3. **Ela consegue ler tudo de que precisa?** Procure "sem acesso" e "não foi possível" nos relatórios antigos.
+4. **Outra já faz isso?**
+5. **A frequência combina com a novidade?** De hora em hora só faz sentido se algo muda de hora em hora.
+6. **Quem lê o resultado?** Um nome, não "o time".
+
+### E transformar a medição em rotina?
+
+É o próximo passo, e **ainda não fiz**. O plano é rodar uma vez por semana, com um pedido curto:
+
+Pedido da rotina semanal:
+
+```text
+Rode waits.py e compare com o resultado da semana passada, em waits-history.csv.
+Acrescente a linha desta semana.
+Liste só o que mudou: chamadas de mais de 1 minuto, horas nelas e as 5 maiores causas.
+Se nenhuma causa cresceu mais de 20%, responda "sem mudança" e pare.
+Se cresceu, mostre 3 exemplos reais e proponha UM conserto. Não mude nada.
+Liste também as rotinas agendadas sem resultado nos últimos 14 dias.
+Diga o que você não conseguiu ler.
+```
+
+Ela precisa rodar na máquina onde estão os registros, então serve um agendamento local, não um na nuvem. As duas últimas linhas são a resposta às rotinas que desliguei. A última é a mais importante: obriga a rotina a dizer quando ficou cega.
+
+Rotina que muda código precisa de mais freios que uma que só mede. Esse é o assunto do outro post: [Um agente limpa, o outro tenta provar que quebrou](/writing/limpar-codigo-com-agentes).
+
+## O que eu ainda não sei
+
+- **Quanto tempo voltou.** Medi cada conserto isolado, não o dia. Desde que a checagem com memória entrou, em 28/12, vi 42 comandos com ela, com mediana de 30 segundos. É bem mais que os 4 do teste, porque inclui máquina ocupada e outros passos no mesmo comando.
+- **Se a catraca economiza ou só empurra.** Depois da reescrita foram 126 recusas, 104 porque já havia uma checagem rodando. E o Mac novo tem 8 GB a mais que o antigo, então não consigo separar o efeito da catraca do efeito da máquina.
+- **Se as causas estão certas na vírgula.** Separei pelo texto do comando. A ordem é confiável, a casa decimal não.
+- **Quanto as rotinas desligadas poupam do limite semanal de uso.** Contei rodadas, não consumo.
+
+Se for fazer uma coisa só, rode o script. A sua lista de causas vai ser diferente da minha, e é ela que diz qual destes consertos vale para você.

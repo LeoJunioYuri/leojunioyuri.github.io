@@ -1,0 +1,134 @@
+---
+/**
+ * Jogo: seis trechos de código, três respostas (sai, fica, é bug). Os trechos são ilustrações escritas para o post,
+ * não código do produto.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+// a: 0 = sai, 1 = fica, 2 = é bug
+const cards = [
+  {
+    code: en
+      ? "// Get the campaign by id\nconst campaign = await getCampaignById(id)"
+      : "// Busca a campanha pelo id\nconst campanha = await buscaCampanhaPorId(id)",
+    a: 0,
+    why: en
+      ? "The comment repeats the line below it. A comment earns its place when it says why: a limit, an incident, a quirk of someone else's API."
+      : "O comentário repete a linha de baixo. Comentário se paga quando diz o porquê: um limite, um incidente, uma mania da API dos outros.",
+  },
+  {
+    code: en
+      ? "// The API still sends null for accounts created before 2024\nif (account.currency == null) return 'BRL'"
+      : "// A API ainda manda null em contas criadas antes de 2024\nif (conta.moeda == null) return 'BRL'",
+    a: 1,
+    why: en
+      ? "It looks like a guard for an impossible case, because the type says the field is always there. But a type about someone else's data is a promise, not a guarantee."
+      : "Parece proteção contra caso impossível, porque o tipo diz que o campo sempre existe. Mas tipo sobre dado dos outros é promessa, não garantia.",
+  },
+  {
+    code: "it('…', () => {\n  expect(MAX_RETRIES).toBe(5)\n})",
+    a: 0,
+    why: en
+      ? "The only way to break this test is to change the constant on purpose. It protects nothing and costs one more edit."
+      : "O único jeito de quebrar esse teste é mudar a constante de propósito. Ele não protege nada e custa mais uma edição.",
+  },
+  {
+    code: en
+      ? "const feeA = Math.round(total * 0.05)\n// another file\nconst feeB = Math.floor(total * 0.05)"
+      : "const taxaA = Math.round(total * 0.05)\n// outro arquivo\nconst taxaB = Math.floor(total * 0.05)",
+    a: 1,
+    why: en
+      ? "They look like copies, but they round differently. Merging them changes somebody's bill. It stays until a person decides which one is right."
+      : "Parecem cópias, mas arredondam diferente. Juntar muda a conta de alguém. Fica, até uma pessoa decidir qual das duas está certa.",
+  },
+  {
+    code: en
+      ? "try {\n  await pauseCampaign(id)\n} catch {}\nshow('Campaign paused')"
+      : "try {\n  await pausaCampanha(id)\n} catch {}\nmostra('Campanha pausada')",
+    a: 2,
+    why: en
+      ? "If the pause fails, the screen says it worked. Deleting the try would only change how it breaks. Hidden errors go to the fix list, not the cleanup list."
+      : "Se a pausa falha, a tela diz que deu certo. Apagar o try só mudaria o jeito de quebrar. Erro escondido vai para a lista de correção, não para a de limpeza.",
+  },
+  {
+    code: en
+      ? "const links = screen.queryAllByText('Delete')\nlinks.forEach((l) => expect(l).toBeDisabled())"
+      : "const links = screen.queryAllByText('Apagar')\nlinks.forEach((l) => expect(l).toBeDisabled())",
+    a: 2,
+    why: en
+      ? "If the text changes, the list comes back empty and the loop checks nothing: always green. The idea of the test is good, so it gets rewritten. Deleting it would hide the gap."
+      : "Se o texto mudar, a lista vem vazia e o laço não confere nada: sempre verde. A ideia do teste é boa, então ele é reescrito. Apagar esconderia o buraco.",
+  },
+];
+const t = en
+  ? { title: "Does it go, does it stay, or is it a bug?", options: ["It goes", "It stays", "It's a bug"], right: "That's it.", wrong: "I'd say: {a}.", next: "Next", again: "Play again", step: "{i} of {n}", end: "You matched {s} of {n}.", caption: "Snippets written for this post, one per kind of trap we met in the audit." }
+  : { title: "Sai, fica ou é bug?", options: ["Sai", "Fica", "É bug"], right: "Isso.", wrong: "Eu diria: {a}.", next: "Próximo", again: "Jogar de novo", step: "{i} de {n}", end: "Você acertou {s} de {n}.", caption: "Trechos escritos para este post, um para cada tipo de armadilha que apareceu na auditoria." };
+---
+
+<figure class="sn" data-sn>
+  <div class="sn-head"><p class="sn-title">{t.title}</p><span data-step></span></div>
+  <pre class="sn-code not-prose"><code data-code></code></pre>
+  <div class="sn-options">
+    {t.options.map((o, i) => <button type="button" data-a={i}>{o}</button>)}
+  </div>
+  <div class="sn-why" data-why aria-live="polite"></div>
+  <button type="button" class="sn-next" data-next hidden></button>
+  <figcaption>{t.caption}</figcaption>
+</figure>
+
+<script is:inline define:vars={{ t, cards }}>
+  (() => {
+    const root = document.querySelector("[data-sn]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const q = (s) => root.querySelector(s);
+    const options = [...root.querySelectorAll("[data-a]")], next = q("[data-next]"), why = q("[data-why]");
+    let i = 0, score = 0;
+    const show = () => {
+      q("[data-code]").textContent = cards[i].code;
+      q("[data-step]").textContent = t.step.replace("{i}", i + 1).replace("{n}", cards.length);
+      options.forEach((b) => { b.disabled = false; b.className = ""; });
+      why.textContent = "";
+      next.hidden = true;
+    };
+    options.forEach((b) => b.addEventListener("click", () => {
+      const pick = Number(b.dataset.a), card = cards[i], ok = pick === card.a;
+      if (ok) score++;
+      options.forEach((o, k) => { o.disabled = true; o.className = k === card.a ? "right" : k === pick ? "wrong" : ""; });
+      const last = i === cards.length - 1;
+      const strong = document.createElement("b");
+      strong.textContent = (ok ? t.right : t.wrong.replace("{a}", t.options[card.a].toLowerCase())) + " ";
+      why.replaceChildren(strong, card.why, last ? " " + t.end.replace("{s}", score).replace("{n}", cards.length) : "");
+      next.textContent = last ? t.again : t.next;
+      next.hidden = false;
+    }));
+    next.addEventListener("click", () => {
+      if (i === cards.length - 1) { i = 0; score = 0; } else i++;
+      show();
+    });
+    show();
+  })();
+</script>
+
+<style>
+  .sn{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .sn-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+  .sn-head span{font:11px var(--font-mono);color:var(--muted);white-space:nowrap}
+  .sn-title{font-size:13px;font-weight:600;margin:0}
+  .sn-code{margin:0;padding:14px 16px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;overflow-x:auto;min-height:104px}
+  .sn-code code{font:12.5px/1.6 var(--font-mono);white-space:pre;background:none;border:0;padding:0;color:inherit}
+  .sn-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .sn button{font:600 13px var(--font-sans);padding:8px 14px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer}
+  .sn button:disabled{cursor:default;opacity:.55}
+  .sn button.right{opacity:1;background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+  .sn button.wrong{opacity:1;text-decoration:line-through}
+  .sn button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .sn-why{font-size:14px;line-height:1.55;margin:12px 0 0;min-height:4.6em}
+  .sn-next{margin-top:8px}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:640px){.sn{padding:16px}.sn-code code{font-size:11.5px}.sn-why{min-height:8em}}
+</style>

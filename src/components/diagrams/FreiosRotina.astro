@@ -1,0 +1,124 @@
+---
+/**
+ * Simulador dos freios das duas rotinas (limpeza e varredura). Regras de 31/12/2026: para com 85% do limite semanal,
+ * para (ou só anota) com 6 PRs abertas, uma vez por horário. "Não consegui ler o uso" segue em frente, como na primeira rodada.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+const t = en
+  ? {
+      title: "Will the routine work tonight?",
+      prs: "Routine PRs still open",
+      usage: "Weekly limit already used",
+      unread: "It couldn't read the usage",
+      ran: "It already ran in this slot",
+      clean: "Cleanup",
+      scan: "Scan",
+      go: "Works",
+      note: "Only takes notes",
+      queue: "Only tends the queue",
+      stop: "Stops",
+      why: {
+        ran: "This slot is done. A late retry doesn't open a second PR.",
+        usage: "Above 85% it leaves the rest of the week for people.",
+        cleanGo: "Takes up to 120 low-risk items and opens one PR.",
+        cleanQueue: "Fixes conflicts and answers comments on the open ones. It doesn't open another.",
+        scanGo: "Reads what changed, records what's left over, fixes up to 4 bugs.",
+        scanQueue: "Reads and records, but opens no fix.",
+        unread: " Without the usage number it goes on blind: this is what happened in the first run.",
+      },
+      caption: "The rules we wrote on Dec 31, 2026. The limits are ours; pick yours from how many PRs your team reviews in a day.",
+    }
+  : {
+      title: "A rotina trabalha hoje à noite?",
+      prs: "PRs da rotina ainda abertas",
+      usage: "Limite semanal já usado",
+      unread: "Ela não conseguiu ler o uso",
+      ran: "Já rodou neste horário",
+      clean: "Limpeza",
+      scan: "Varredura",
+      go: "Trabalha",
+      note: "Só anota",
+      queue: "Só cuida da fila",
+      stop: "Para",
+      why: {
+        ran: "Este horário já foi feito. Uma repetição atrasada não abre a segunda PR.",
+        usage: "Acima de 85% ela deixa o resto da semana para as pessoas.",
+        cleanGo: "Pega até 120 itens de risco baixo e abre uma PR.",
+        cleanQueue: "Resolve conflito e responde comentário das que já estão abertas. Não abre outra.",
+        scanGo: "Lê o que mudou, anota o que sobra, corrige até 4 bugs.",
+        scanQueue: "Lê e anota, mas não abre correção.",
+        unread: " Sem o número do uso, ela segue às cegas: foi o que aconteceu na primeira rodada.",
+      },
+      caption: "As regras que escrevemos em 31/12/2026. Os limites são nossos; escolha os seus por quantas PRs o seu time revisa num dia.",
+    };
+---
+
+<figure class="fr" data-fr>
+  <p class="fr-title">{t.title}</p>
+  <div class="fr-in">
+    <label><span>{t.prs}: <b data-prs-v></b></span><input type="range" min="0" max="10" value="4" data-prs /></label>
+    <label><span>{t.usage}: <b data-usage-v></b></span><input type="range" min="0" max="100" value="68" data-usage /></label>
+    <label class="fr-check"><input type="checkbox" data-unread /> {t.unread}</label>
+    <label class="fr-check"><input type="checkbox" data-ran /> {t.ran}</label>
+  </div>
+  <div class="fr-out" aria-live="polite">
+    <div data-out="clean"><span>{t.clean}</span><b></b><p></p></div>
+    <div data-out="scan"><span>{t.scan}</span><b></b><p></p></div>
+  </div>
+  <figcaption>{t.caption}</figcaption>
+</figure>
+
+<script is:inline define:vars={{ t }}>
+  (() => {
+    const root = document.querySelector("[data-fr]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const q = (s) => root.querySelector(s);
+    const prs = q("[data-prs]"), usage = q("[data-usage]"), unread = q("[data-unread]"), ran = q("[data-ran]");
+    const decide = (routine) => {
+      if (ran.checked) return ["stop", t.why.ran];
+      if (!unread.checked && Number(usage.value) >= 85) return ["stop", t.why.usage];
+      const queue = Number(prs.value) >= 6, tail = unread.checked ? t.why.unread : "";
+      if (routine === "clean") return queue ? ["queue", t.why.cleanQueue + tail] : ["go", t.why.cleanGo + tail];
+      return queue ? ["note", t.why.scanQueue + tail] : ["go", t.why.scanGo + tail];
+    };
+    const render = () => {
+      q("[data-prs-v]").textContent = prs.value;
+      q("[data-usage-v]").textContent = unread.checked ? "?" : `${usage.value}%`;
+      usage.disabled = unread.checked;
+      for (const r of ["clean", "scan"]) {
+        const [state, why] = decide(r), el = q(`[data-out="${r}"]`);
+        el.className = state;
+        el.querySelector("b").textContent = t[state];
+        el.querySelector("p").textContent = why;
+      }
+    };
+    root.querySelectorAll("input").forEach((i) => i.addEventListener("input", render));
+    render();
+  })();
+</script>
+
+<style>
+  .fr{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .fr-title{font-size:13px;font-weight:600;margin:0 0 14px}
+  .fr-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;font-size:13px}
+  .fr-in b{font-family:var(--font-mono)}
+  .fr-in input[type="range"]{display:block;width:100%;margin-top:8px}
+  .fr-in input{accent-color:var(--accent)}
+  .fr-in input:disabled{opacity:.4}
+  .fr-check{display:flex;gap:8px;align-items:center;cursor:pointer}
+  .fr-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+  .fr-out>div{padding:14px 16px;border:1px solid var(--border);background:var(--surface);border-radius:4px;min-height:118px}
+  .fr-out>div.go{border-color:var(--accent);background:var(--accent-soft)}
+  .fr-out span{font:600 11px var(--font-mono);color:var(--muted)}
+  .fr-out b{display:block;font-size:18px;margin-top:2px}
+  .fr-out .go b{color:var(--accent)}
+  .fr-out p{margin:6px 0 0;font-size:13px;line-height:1.45}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:640px){.fr{padding:16px}.fr-in,.fr-out{grid-template-columns:1fr}.fr-out>div{min-height:0}}
+</style>

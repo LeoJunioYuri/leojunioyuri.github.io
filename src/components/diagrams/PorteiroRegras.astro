@@ -1,0 +1,147 @@
+---
+/**
+ * Três jeitos de um porteiro (hook) decidir se um comando é pesado. As regras rodam de verdade no navegador,
+ * em versão reduzida, sobre comandos de exemplo e sobre o que o leitor digitar.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+const t = en
+  ? {
+      title: "The turnstile, with three rules: pick one and see who gets through",
+      rules: [
+        { name: "1. Look for the word", note: "Stops everything that mentions a heavy tool, even to read a file." },
+        { name: "2. List what runs", note: "Stops only the ways of running it that the author remembered." },
+        { name: "3. List what only reads", note: "Frees only what is known to be a read. Everything else that names the tool is stopped." },
+      ],
+      free: "goes through",
+      stop: "stopped",
+      right: "right",
+      wrongFree: "missed: it runs",
+      wrongStop: "false alarm",
+      score: "Heavy runs missed: {m} · False alarms: {f}",
+      own: "Try your own command:",
+      placeholder: "npx vitest run cart.test.ts",
+      caption: "Shortened rules running in your browser. The heavy tools here are tsc and vitest. Nothing you type leaves the page.",
+    }
+  : {
+      title: "A catraca, com três regras: escolha uma e veja quem passa",
+      rules: [
+        { name: "1. Procurar a palavra", note: "Barra tudo que cita uma ferramenta pesada, até para ler um arquivo." },
+        { name: "2. Listar o que roda", note: "Barra só os jeitos de rodar que o autor lembrou." },
+        { name: "3. Listar o que só lê", note: "Libera só o que com certeza é leitura. O resto que cita a ferramenta é barrado." },
+      ],
+      free: "passa",
+      stop: "barrado",
+      right: "certo",
+      wrongFree: "escapou: isso roda",
+      wrongStop: "alarme falso",
+      score: "Pesados que escaparam: {m} · Alarmes falsos: {f}",
+      own: "Teste um comando seu:",
+      placeholder: "npx vitest run carrinho.test.ts",
+      caption: "Regras reduzidas, rodando no seu navegador. As ferramentas pesadas aqui são tsc e vitest. Nada do que você digita sai da página.",
+    };
+const file = en ? "cart" : "carrinho";
+const samples = [
+  { cmd: "cat vitest.config.ts", heavy: false },
+  { cmd: 'grep -rn "vitest" src', heavy: false },
+  { cmd: `npx vitest run ${file}.test.ts`, heavy: true },
+  { cmd: "bash -c 'npx vitest run'", heavy: true },
+  { cmd: `V=node_modules/.bin/vitest; $V run ${file}.test.ts`, heavy: true },
+  { cmd: "perl -e 'alarm 280; exec @ARGV' npx tsc", heavy: true },
+  { cmd: "python3 report.py --only tsc", heavy: false },
+];
+---
+
+<figure class="pr" data-pr>
+  <p class="pr-title">{t.title}</p>
+  <div class="pr-tabs">
+    {t.rules.map((r, i) => <button type="button" data-rule={i} aria-pressed="false">{r.name}</button>)}
+  </div>
+  <p class="pr-note" data-note></p>
+  <ul class="pr-list">
+    {samples.map((s, i) => (
+      <li data-sample={i}>
+        <code>{s.cmd}</code>
+        <span class="pr-verdict" data-verdict></span>
+      </li>
+    ))}
+  </ul>
+  <p class="pr-score" data-score aria-live="polite"></p>
+  <label class="pr-own">
+    <span>{t.own}</span>
+    <input type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder={t.placeholder} data-own />
+    <span class="pr-verdict" data-own-verdict aria-live="polite"></span>
+  </label>
+  <figcaption>{t.caption}</figcaption>
+</figure>
+
+<script is:inline define:vars={{ t, samples }}>
+  (() => {
+    const root = document.querySelector("[data-pr]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const HEAVY = /\b(tsc|vitest)\b/;
+    const READERS = new Set("cat head tail less grep rg ls find wc diff stat file echo git gh".split(" "));
+    const PREFIXES = new Set(["npx", "timeout", "time"]);
+    const base = (w) => w.split("/").pop();
+    const parts = (cmd) => cmd.split(/[;&|\n()]+/).map((p) => p.trim().split(/\s+/)).filter((p) => p[0]);
+    const rules = [
+      (cmd) => HEAVY.test(cmd),
+      (cmd) => parts(cmd).some((p) => {
+        const words = p.slice();
+        while (words.length && (PREFIXES.has(words[0]) || /^\d+s?$/.test(words[0]))) words.shift();
+        return words.length > 0 && /^(tsc|vitest)$/.test(base(words[0]));
+      }),
+      (cmd) => parts(cmd).some((p) => HEAVY.test(p.join(" ")) && !READERS.has(base(p[0]))),
+    ];
+    let rule = 1;
+    const own = root.querySelector("[data-own]"), ownVerdict = root.querySelector("[data-own-verdict]");
+    const render = () => {
+      let missed = 0, alarms = 0;
+      root.querySelectorAll("[data-rule]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.rule) === rule)));
+      root.querySelector("[data-note]").textContent = t.rules[rule].note;
+      root.querySelectorAll("[data-sample]").forEach((li) => {
+        const s = samples[Number(li.dataset.sample)], stopped = rules[rule](s.cmd);
+        const ok = stopped === s.heavy;
+        if (!ok && s.heavy) missed++;
+        if (!ok && !s.heavy) alarms++;
+        const v = li.querySelector("[data-verdict]");
+        v.textContent = `${stopped ? t.stop : t.free} · ${ok ? t.right : s.heavy ? t.wrongFree : t.wrongStop}`;
+        v.className = "pr-verdict " + (ok ? "ok" : "bad");
+      });
+      root.querySelector("[data-score]").textContent = t.score.replace("{m}", missed).replace("{f}", alarms);
+      const text = own.value.trim();
+      ownVerdict.textContent = text ? (rules[rule](text) ? t.stop : t.free) : "";
+    };
+    root.querySelectorAll("[data-rule]").forEach((b) => b.addEventListener("click", () => { rule = Number(b.dataset.rule); render(); }));
+    own.addEventListener("input", render);
+    render();
+  })();
+</script>
+
+<style>
+  .pr{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .pr p{margin:0}
+  .pr-title{font-size:13px;font-weight:600;margin:0 0 12px!important}
+  .pr-tabs{display:flex;flex-wrap:wrap;gap:8px}
+  .pr-tabs button{font:600 12px var(--font-sans);padding:7px 12px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px;cursor:pointer}
+  .pr-tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+  .pr-tabs button:focus-visible,.pr-own input:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .pr-note{font-size:13px;color:var(--muted);margin:12px 0!important;min-height:2.8em}
+  .pr-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+  .pr-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:center;margin:0;padding:8px 0;border-bottom:1px solid var(--border)}
+  .pr-list code{font:12px var(--font-mono);background:none;border:0;padding:0;overflow-wrap:anywhere;min-width:0}
+  .pr-verdict{font:600 11px var(--font-mono);white-space:nowrap;color:var(--muted)}
+  .pr-verdict.bad{color:var(--accent)}
+  .pr-verdict.bad::before{content:"✗ "}
+  .pr-verdict.ok::before{content:"✓ "}
+  .pr-score{font-size:13px;font-weight:600;margin:12px 0 0!important}
+  .pr-own{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;margin-top:14px}
+  .pr-own input{flex:1 1 220px;min-width:0;font:12px var(--font-mono);padding:8px 10px;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:4px}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:640px){.pr{padding:16px}.pr-own input{font-size:16px}}
+</style>

@@ -1,0 +1,127 @@
+---
+/**
+ * Distribuição da espera dos agentes: 147.908 chamadas de ferramenta em 62,8 dias (27/10 a 28/12/2026),
+ * lidas dos registros locais. O controle escolhe um corte e mostra quanto da espera fica acima dele.
+ */
+import type { Lang } from "@/consts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+const buckets = [
+  { label: "0–1 s", from: "0 s", n: 95388, h: 5.5 },
+  { label: "1–5 s", from: "1 s", n: 30128, h: 19.6 },
+  { label: "5–15 s", from: "5 s", n: 14605, h: 33.7 },
+  { label: "15–60 s", from: "15 s", n: 5382, h: 42.2 },
+  { label: "1–2 min", from: en ? "1 minute" : "1 minuto", n: 1117, h: 25.7 },
+  { label: "2–10 min", from: en ? "2 minutes" : "2 minutos", n: 1166, h: 76.5 },
+  { label: "10–60 min", from: en ? "10 minutes" : "10 minutos", n: 115, h: 26.8 },
+  { label: "> 1 h", from: en ? "1 hour" : "1 hora", n: 7, h: 9.0 },
+];
+const totalN = buckets.reduce((s, b) => s + b.n, 0);
+const totalH = buckets.reduce((s, b) => s + b.h, 0);
+const START = 4;
+const t = en
+  ? {
+      title: "Where the wait is: move the cutoff",
+      slider: "Only count calls longer than",
+      calls: "of the calls",
+      hours: "of the waiting",
+      detail: "{n} calls, {h} hours",
+      legendCalls: "share of calls",
+      legendHours: "share of hours",
+      caption: "147,908 tool calls from Oct 27 to Dec 28, 2026, 239 hours in total, adding up agents that run side by side. Start at 0 and drag right.",
+      locale: "en-US",
+    }
+  : {
+      title: "Onde está a espera: mexa no corte",
+      slider: "Contar só chamadas de mais de",
+      calls: "das chamadas",
+      hours: "da espera",
+      detail: "{n} chamadas, {h} horas",
+      legendCalls: "parte das chamadas",
+      legendHours: "parte das horas",
+      caption: "147.908 chamadas de ferramenta de 27/10 a 28/12/2026, 239 horas no total, somando agentes que rodam lado a lado. Comece no 0 e arraste para a direita.",
+      locale: "pt-BR",
+    };
+const pct = (v: number, total: number) => (v / total) * 100;
+---
+
+<figure class="ee" data-ee>
+  <p class="ee-title">{t.title}</p>
+  <label class="ee-slider">
+    <span>{t.slider} <b data-from>{buckets[START].from}</b></span>
+    <input type="range" min="0" max={buckets.length - 1} value={START} step="1" data-range aria-valuetext={buckets[START].from} />
+  </label>
+  <div class="ee-big" aria-live="polite">
+    <p><b data-calls></b> {t.calls}</p>
+    <p class="hot"><b data-hours></b> {t.hours}</p>
+    <p class="ee-detail" data-detail></p>
+  </div>
+  <div class="ee-legend"><span class="c">{t.legendCalls}</span><span class="h">{t.legendHours}</span></div>
+  <div class="ee-rows">
+    {buckets.map((b, i) => (
+      <div class="ee-row" data-row={i}>
+        <span class="ee-label">{b.label}</span>
+        <span class="ee-bars">
+          <span class="ee-line"><i class="c" style={`width:${pct(b.n, totalN).toFixed(2)}%`}></i><em>{pct(b.n, totalN).toLocaleString(t.locale, { maximumFractionDigits: pct(b.n, totalN) < 0.1 ? 3 : 1 })}%</em></span>
+          <span class="ee-line"><i class="h" style={`width:${pct(b.h, totalH).toFixed(2)}%`}></i><em>{pct(b.h, totalH).toLocaleString(t.locale, { maximumFractionDigits: 0 })}%</em></span>
+        </span>
+      </div>
+    ))}
+  </div>
+  <figcaption>{t.caption}</figcaption>
+</figure>
+
+<script is:inline define:vars={{ t, buckets, totalN, totalH }}>
+  (() => {
+    const root = document.querySelector("[data-ee]:not([data-ready])");
+    if (!root) return;
+    root.setAttribute("data-ready", "");
+    const range = root.querySelector("[data-range]");
+    const q = (s) => root.querySelector(s);
+    const pct = (v) => `${v.toLocaleString(t.locale, { maximumFractionDigits: v < 0.1 ? 3 : v < 10 ? 1 : 0 })}%`;
+    const render = () => {
+      const cut = Number(range.value);
+      const kept = buckets.slice(cut);
+      const n = kept.reduce((s, b) => s + b.n, 0), h = kept.reduce((s, b) => s + b.h, 0);
+      q("[data-from]").textContent = buckets[cut].from;
+      range.setAttribute("aria-valuetext", buckets[cut].from);
+      q("[data-calls]").textContent = pct((n / totalN) * 100);
+      q("[data-hours]").textContent = pct((h / totalH) * 100);
+      q("[data-detail]").textContent = t.detail
+        .replace("{n}", n.toLocaleString(t.locale))
+        .replace("{h}", h.toLocaleString(t.locale, { maximumFractionDigits: 0 }));
+      root.querySelectorAll("[data-row]").forEach((r) => r.classList.toggle("off", Number(r.dataset.row) < cut));
+    };
+    range.addEventListener("input", render);
+    render();
+  })();
+</script>
+
+<style>
+  .ee{margin:1.5rem 0;padding:20px 24px;border:1px solid var(--border);background:var(--bg)}
+  .ee p{margin:0}
+  .ee-title{font-size:13px;font-weight:600;margin:0 0 12px!important}
+  .ee-slider{display:block;font-size:13px}
+  .ee-slider b{font-family:var(--font-mono)}
+  .ee-slider input{display:block;width:100%;margin:10px 0 0;accent-color:var(--accent)}
+  .ee-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;margin:14px 0 16px;font-size:13px;color:var(--muted)}
+  .ee-big b{font:800 26px var(--font-mono);color:var(--fg);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .ee-big .hot b{color:var(--accent)}
+  .ee-detail{flex-basis:100%;font-size:12px}
+  .ee-legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .ee-legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;vertical-align:-1px}
+  .ee-legend .c::before,.ee-line .c{background:var(--muted)}
+  .ee-legend .h::before,.ee-line .h{background:var(--accent)}
+  .ee-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;padding:5px 0;transition:opacity .15s}
+  .ee-row.off{opacity:.28}
+  .ee-label{font:11px var(--font-mono);color:var(--muted);white-space:nowrap}
+  .ee-bars{display:block}
+  .ee-line{display:flex;align-items:center;gap:6px;height:13px;padding-right:52px}
+  .ee-line i{display:block;height:9px;min-width:2px;flex-shrink:0;border-radius:0 2px 2px 0}
+  .ee-line em{font:normal 10px var(--font-mono);color:var(--muted);white-space:nowrap}
+  figcaption{font-size:12px;color:var(--muted);margin-top:12px}
+  @media (max-width:640px){.ee{padding:16px}.ee-row{grid-template-columns:66px minmax(0,1fr);gap:8px}}
+</style>

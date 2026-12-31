@@ -1,0 +1,397 @@
+---
+title: "1.6% of the calls, 58% of the waiting"
+description: "I measured two months of my coding agents from the logs they already keep. Almost all the waiting sat in a few long calls. What I changed, commands you can copy, the turnstile that nearly let through what it should stop, and why scheduled routines need an audit too."
+date: 2026-12-31T12:00:00-03:00
+lang: "en"
+category: "ia"
+draft: true
+tags: ["AI", "Agents", "Engineering", "Productivity", "Automation", "Claude Code"]
+translationOf: "pt/onde-os-agentes-perdem-tempo"
+---
+import EsperaExplorador from "@/components/charts/EsperaExplorador.astro";
+import BarrasSimples from "@/components/charts/BarrasSimples.astro";
+import PorteiroRegras from "@/components/diagrams/PorteiroRegras.astro";
+import LeituraTecnica from "@/components/LeituraTecnica.astro";
+
+<LeituraTecnica lang="en" />
+
+## Summary
+
+- **The problem:** I work with several coding agents at once, and they felt slow. In October they crashed my Mac.
+- **What the measurement showed:** out of 147,908 calls in two months, 1.6% took more than a minute. They add up to 58% of the waiting.
+- **What I changed:** a local copy of what was downloaded every time, one question instead of 24, a check that remembers the previous one, and a turnstile that lets one heavy job through at a time.
+- **What nearly went wrong:** the first rewrite of the turnstile would have let heavy jobs through unseen. I found out by running 106 thousand past commands through it before installing it.
+- **What I still don't know:** how much of this became a shorter day. That's at the end, with what's left to measure.
+
+The code is there to copy. Each tip also says when it doesn't apply.
+
+### Words you'll see in the text
+
+- **Agent:** an AI model that reads files, runs commands and changes code on its own, step by step.
+- **Tool call:** each thing the agent does outside its own head: reading a file, running a command, opening a page.
+- **Worktree:** a second working folder of the same repository. Each agent works in its own, so they don't step on each other.
+- **Submodule:** a repository inside another one, downloaded separately.
+- **PR:** a set of changes waiting for review.
+- **CI:** the server that tests every PR.
+- **Type check:** the program that verifies the pieces of the code fit together, without running anything. In TypeScript, that's `tsc`.
+
+## The scare
+
+In October I was on a 16 GB Mac. Each agent sat in its own worktree and, before saying "done", ran the type check and the tests. It's what you'd expect from anyone on the team.
+
+But each check can take around 3 GB of memory, and no agent knows about the others. On the 13th the Mac froze. On the 15th, with some 16 conversations open, it shut itself down.
+
+The first reaction was to ban heavy local work and leave it all to CI. The Mac stopped going down, and the agents started waiting for CI instead. At the end of October I moved to a 24 GB machine, and the question remained: **where is the time going?**
+
+## Measuring with what's already recorded
+
+Claude Code keeps every conversation in a text file, with the time of each step. The start of an action is there, and so is the end. The difference is the wait.
+
+I read 62.8 days of those files, from October 27 to December 28: 2,775 files, 4.6 GB. Move the cutoff:
+
+<EsperaExplorador lang="en" />
+
+More than half of the calls finish in under a second. Making a file read twice as fast changes nobody's day. The waiting lives in the 2,405 calls longer than a minute.
+
+Splitting the terminal commands by what they were doing:
+
+| What the agent was waiting for | Hours |
+|---|---|
+| GitHub: reading PRs, reviews and checks | 32.4 |
+| Sleeping and asking again ("done yet?") | 25.5 |
+| Google Cloud: logs and queries | 21.8 |
+| Tests | 18.9 |
+| Creating worktrees and installing dependencies | 12.2 |
+| One-off scripts | 9.6 |
+| Type checks | 8.2 |
+
+Tests and types, the usual suspects, came in behind reading PRs.
+
+### Do it with yours
+
+This script reads your logs, splits the waiting into ranges and shows what weighed the most. It only reads, and nothing leaves your machine. It took 20 seconds here.
+
+`waits.py`:
+
+```python
+import collections, datetime as dt, json, pathlib, re
+
+LOGS = pathlib.Path.home() / ".claude" / "projects"
+EDGES = [1, 5, 15, 60, 120, 600, 3600, float("inf")]   # seconds
+when = lambda s: dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+calls, waits = {}, []
+for path in LOGS.rglob("*.jsonl"):
+    for line in path.open(errors="ignore"):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        content = (entry.get("message") or {}).get("content")
+        if not isinstance(content, list) or "timestamp" not in entry:
+            continue
+        for block in content:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "tool_use":
+                calls.setdefault(block["id"], (when(entry["timestamp"]), block))
+            elif block.get("type") == "tool_result" and block.get("tool_use_id") in calls:
+                start, call = calls.pop(block["tool_use_id"])
+                text = call["input"].get("command", "") if call["name"] == "Bash" else ""
+                text = re.sub(r"^\s*cd \S+\s*(&&|;|\n)\s*", "", text)   # skip the leading cd
+                waits.append(((when(entry["timestamp"]) - start).total_seconds(),
+                              call["name"], " ".join(text.split())[:60]))
+
+total = sum(w[0] for w in waits) or 1
+low = 0
+for high in EDGES:
+    group = [w[0] for w in waits if low <= w[0] < high]
+    print(f"{low:>5}s+  {len(group):>7} calls  {sum(group)/3600:6.1f} h  {sum(group)/total:4.0%}")
+    low = high
+
+by_start = collections.Counter()
+for seconds, tool, text in waits:
+    by_start[f"{tool} {' '.join(text.split()[:2])}"] += seconds
+for name, seconds in by_start.most_common(15):
+    print(f"{seconds/3600:6.1f} h  {name}")
+```
+
+```bash
+python3 waits.py
+```
+
+Using another agent? The idea is the same: find the log with the start and end time of each action and subtract. If it doesn't keep one, write down every command over a minute for a week. There won't be many.
+
+**Three traps I ran into:**
+
+- **Waiting for you isn't slowness.** About 5 hours were the agent asking me something while I was away from the keyboard. Take the question tools out of the count.
+- **Computers sleep.** In the last 7 days of the measurement, the Mac was asleep for 3.4 of the 7.1 tool hours. Lid closed, command frozen, clock running.
+- **A sum isn't a clock.** Five agents waiting one minute side by side add up to five minutes in the total and one in your life. Use it to find the culprit, not to promise hours back.
+
+**When it doesn't apply:** if you run one agent at a time and almost nothing passes a minute, your bottleneck is somewhere else. I have another one too: in the main conversations, the model thinking added up to about 252 hours, against 161 for tools. Nothing in this post touches that.
+
+## Fix 1: stop downloading the same thing
+
+Every new worktree downloaded a 532 MB submodule again. The content was already on the disk, in the folder next door.
+
+**Concept:** git accepts a reference copy. It takes what already exists from there and only fetches what's missing.
+
+Once per machine:
+
+```bash
+git clone --mirror git@github.com:your-org/shared-lib.git ~/.cache/git/shared-lib.git
+```
+
+For each new worktree:
+
+```bash
+git -C ~/.cache/git/shared-lib.git fetch --prune
+git submodule update --init --reference ~/.cache/git/shared-lib.git libs/shared
+```
+
+The download went from **46.9 seconds to about 1**. Creating the whole folder improved less, from around 58 to 41 seconds, because installing dependencies is still there. And that's only 5 measured uses of the new way, against 437 of the old one.
+
+**Careful:** the new folder depends on the copy. Delete the copy and the folder breaks. If that bothers you, add `--dissociate`: it copies the data and cuts the dependency.
+
+**When it doesn't apply:** a small repository, or one worktree a week.
+
+## Fix 2: one question instead of 24
+
+To know how 12 PRs were doing, the agent asked GitHub two questions per PR, one after the other. Each is fast. Twenty-four in a line are not.
+
+<BarrasSimples
+  title="Seconds to read the state of 12 PRs"
+  lang="en"
+  bars={[
+    { label: "In a line", value: 19.2, note: "24 questions, one after the other." },
+    { label: "6 at a time", value: 3.8, note: "The same 24 questions, six at once." },
+    { label: "Just one", value: 1.4, note: "One question that brings everything." },
+  ]}
+  caption="Measured on Dec 28, 2026, same machine and same PRs. Tap the bars."
+/>
+
+GitHub has an API where you describe everything you want and get it in a single answer (GraphQL). This one brings your open PRs with conflicts, review, CI and pending comments:
+
+`my-prs.sh`:
+
+```bash
+gh api graphql -f query='
+query {
+  search(query: "is:pr is:open author:@me", type: ISSUE, first: 30) {
+    nodes {
+      ... on PullRequest {
+        number title mergeable reviewDecision
+        repository { nameWithOwner }
+        reviewThreads(first: 50) { nodes { isResolved } }
+        commits(last: 1) {
+          nodes { commit { statusCheckRollup { state } } }
+        }
+      }
+    }
+  }
+}' --jq '.data.search.nodes[] | [
+  .repository.nameWithOwner, .number, .mergeable, .reviewDecision,
+  (.commits.nodes[0].commit.statusCheckRollup.state // "no CI"),
+  ([.reviewThreads.nodes[] | select(.isResolved | not)] | length)
+] | @tsv'
+```
+
+In the isolated test, the gain was 14x. In my two real scripts, which do more than ask, it was about 4x: from 18 to 4 seconds in one, from 15 to 4 in the other.
+
+**Careful:** the `mergeable` field can come back as `UNKNOWN`. GitHub only works out conflicts when somebody asks. Wait a few seconds and ask again before concluding anything.
+
+**When it doesn't apply:** for a single PR. And test it where the agent runs: in my cloud sessions this API is blocked, and the script needed a plan B with the regular one.
+
+## Fix 3: a check that remembers the last one
+
+The type check ran 992 times in the period, and **63% were repeats in the same folder**. The agent changes three lines and checks the entire project again.
+
+TypeScript can store what it already checked:
+
+`package.json`:
+
+```json
+{
+  "scripts": {
+    "type-check": "tsc --noEmit --incremental --tsBuildInfoFile .tsbuildinfo"
+  }
+}
+```
+
+`.gitignore`:
+
+```text
+*.tsbuildinfo
+```
+
+<BarrasSimples
+  title="Type check in seconds, same folder"
+  lang="en"
+  bars={[
+    { label: "First run", value: 44.5, note: "Nothing stored yet. Uses 3.7 GB of memory." },
+    { label: "No change", value: 4.1, note: "Only confirms that nothing changed. Uses 1.3 GB." },
+    { label: "Edge file", value: 5.9, note: "Changed a file that almost nobody imports." },
+    { label: "Core file", value: 30.2, note: "Changed a file that many others import: most of it is checked again." },
+  ]}
+  caption="A large project on TypeScript 5.9, measured on Dec 28, 2026. Tap the bars."
+/>
+
+My worry was that it got fast by checking less. I planted an error on purpose and ran it twice: it was reported both times.
+
+**A detail that saves pain:** put the options in the script, not in `tsconfig.json`. Other projects often inherit that file, and then two of them would write their memory to the same place.
+
+**When it doesn't apply:** in CI, which starts from zero every time, unless you keep the file between runs. Nor in the first check of each worktree: that one uses about 15% more CPU.
+
+## The turnstile
+
+With 24 GB, local checks were possible again, as long as they ran one at a time. Asking for that in the instructions doesn't work: every agent obeys, and none of them sees the others.
+
+**Concept:** a *hook* is a program of yours that runs before each of the agent's commands and can refuse it. The agent gets the reason and decides on something else. The rule leaves the text and becomes a turnstile.
+
+My first turnstile had two opposite flaws. It stopped agents that were only reading a file called `vitest.config.ts`: about 53 of the 363 refusals were like that. And it let `bash -c 'npx vitest'` through, which does run.
+
+I rewrote it, and the new one looked better: it recognized the ways of running a test and let the rest through. Before installing it, I ran **the 106,091 real commands** in my logs through it and compared the answers. It would have freed 1,362 commands that the old one stopped. Among them, 132 looked like real heavy work.
+
+The mistake was the list. I had listed the ways of running, and there's always one more. I flipped it: list what is certain to **only read** (`cat`, `grep`, `git`) and treat everything else that names the tool as heavy.
+
+<PorteiroRegras lang="en" />
+
+| Version | Extra commands freed | Looked heavy |
+|---|---|---|
+| List of what runs | 1,362 | 132 |
+| List of what only reads | 1,167 | 21 |
+| Same, adjusted | 1,088 | 6 |
+
+Of the 6, one was a real hole and was closed. I didn't check the 1,088 one by one.
+
+**Concept:** every rule makes mistakes. Choose which side it errs on. A false alarm costs one agent a minute. A heavy job that slips through can cost the computer.
+
+A short version, limited to one heavy job at a time:
+
+`~/.claude/hooks/one-heavy-job.py`:
+
+```python
+#!/usr/bin/env python3
+import json, re, subprocess, sys
+
+HEAVY = r"\b(tsc|vitest|jest|webpack)\b"
+READERS = {"cat", "head", "tail", "less", "grep", "rg", "ls", "find", "wc",
+           "diff", "stat", "file", "echo", "git", "gh"}
+WRAPPERS = {"timeout", "time", "nice", "env", "node", "npx", "sh", "bash"}
+
+command = json.load(sys.stdin).get("tool_input", {}).get("command", "")
+
+# Split on separators. A part is free only when its first word just reads.
+parts = [p.split() for p in re.split(r"[;&|\n()]+", command) if p.strip()]
+heavy = any(re.search(HEAVY, " ".join(p)) and p[0].rsplit("/", 1)[-1] not in READERS
+            for p in parts)
+if not heavy:
+    sys.exit(0)
+
+processes = subprocess.run(["ps", "-Ao", "args"], capture_output=True, text=True).stdout
+running = [line for line in processes.splitlines()
+           if re.search(r"\.bin/(tsc|vitest|jest|webpack)\b", line)
+           and line.split()[0].rsplit("/", 1)[-1] not in WRAPPERS - {"node"}]
+if running:
+    print("BLOCKED: another heavy job is running on this machine (limit: 1). "
+          "Do not work around it. Retry when it ends, or let CI check this "
+          "and say so in your summary.", file=sys.stderr)
+    sys.exit(2)          # 2 = block, and the text above goes back to the agent
+```
+
+`~/.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 ~/.claude/hooks/one-heavy-job.py" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Replace the `HEAVY` list with your own tools. Three limits of this version:
+
+- Two commands that start in the same second both get through.
+- A search with `|` inside quotes, like `grep "tsc|vitest"`, is stopped for nothing.
+- It **refuses**, it doesn't keep a queue. The agent is the one who comes back later, which is why the message says what to do.
+
+**Test before installing.** `waits.py` already reads all your past commands. Run each one through the old rule and the new one, and read only those whose answer changed. It's the best test suite you have, and nobody had to write it.
+
+**When it doesn't apply:** if one heavy job doesn't squeeze your machine, the turnstile only gets in the way.
+
+## Automation needs its own audit
+
+With the manual part fixed, it was time to look at what runs by itself. I have scheduled agents in the cloud: one reads the night's errors, another reviews PRs, another looks after documentation. Each seemed like a good idea the day it was born.
+
+I didn't even have the total. The list comes in pages, and the first count stopped at the first one.
+
+<BarrasSimples
+  title="How many routines showed up as the list was read"
+  lang="en"
+  bars={[
+    { label: "1st count", value: 9 },
+    { label: "2nd", value: 13 },
+    { label: "3rd", value: 29 },
+    { label: "To the end", value: 33, note: "The oldest ones were from August." },
+  ]}
+  caption="Survey of Dec 31, 2026."
+/>
+
+There were 33 routines and about 110 runs per weekday. Just three of them, running hourly, made up 72. I turned off three, for three reasons you'll probably find at home too:
+
+| The routine | What I found |
+|---|---|
+| Reviewed code 24 times a day | It watched a repository archived two weeks earlier and one library. That day's 8 runs found nothing. |
+| Wrote a daily overview | It had no access to its source of errors. It said so in 64 editions and kept coming out. |
+| Cleaned up code | A newer routine already did the same. |
+
+That's 26 fewer runs a day, from 110 to about 85. I disabled them without deleting, so I can go back.
+
+None of those reasons makes a routine stop. **A broken routine tells you; a useless one comes back tomorrow.**
+
+### The list I use now
+
+For each routine, with the list read to the last page:
+
+1. **What was the last thing it changed?** A PR, a warning, a decision. If there's no answer in the last two weeks, turn it off.
+2. **Does what it watches still exist?** Repositories, channels and dashboards move. The routine doesn't notice.
+3. **Can it read everything it needs?** Search its old reports for "no access" and "could not".
+4. **Does another one already do this?**
+5. **Does the frequency match the news?** Hourly only makes sense if something changes hourly.
+6. **Who reads the result?** A name, not "the team".
+
+### And turning the measurement into a routine?
+
+That's the next step, and **I haven't done it yet**. The plan is to run it once a week, with a short request:
+
+Weekly routine prompt:
+
+```text
+Run waits.py and compare it with last week's result, in waits-history.csv.
+Append this week's line.
+List only what changed: calls over 1 minute, hours in them, and the top 5 causes.
+If no cause grew more than 20%, answer "no change" and stop.
+If one did, show 3 real examples and propose ONE fix. Change nothing.
+Also list the scheduled routines with no result in the last 14 days.
+Say what you could not read.
+```
+
+It has to run on the machine that holds the logs, so it needs a local schedule, not a cloud one. The last two lines are the answer to the routines I turned off. The very last is the most important: it makes the routine say when it has gone blind.
+
+A routine that changes code needs more brakes than one that only measures. That's the other post: [One agent cleans, the other tries to prove it broke](/en/writing/cleaning-code-with-agents).
+
+## What I still don't know
+
+- **How much time came back.** I measured each fix on its own, not the day. Since the check with memory went in, on Dec 28, I saw 42 commands using it, with a median of 30 seconds. That's well above the 4 in the test, because it includes a busy machine and other steps in the same command.
+- **Whether the turnstile saves time or just moves it.** After the rewrite there were 126 refusals, 104 because a check was already running. And the new Mac has 8 GB more than the old one, so I can't separate the turnstile's effect from the machine's.
+- **Whether the causes are right to the decimal.** I sorted them by the text of the command. Trust the order, not the decimals.
+- **How much of the weekly usage limit the disabled routines save.** I counted runs, not consumption.
+
+If you do only one thing, run the script. Your list of causes will be different from mine, and it's the list that tells you which of these fixes is worth it for you.

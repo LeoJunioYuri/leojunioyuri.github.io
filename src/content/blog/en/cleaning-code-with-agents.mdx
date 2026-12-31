@@ -1,0 +1,249 @@
+---
+title: "One agent cleans, the other tries to prove it broke"
+description: "Agents read 888 thousand lines of our code and marked about 43 thousand that could go. What counted as leftover, how to rank by risk, what never enters a cleanup, and rules you can copy. The work is still going on, now with routines that have brakes."
+date: 2026-12-31T12:30:00-03:00
+lang: "en"
+category: "ia"
+draft: true
+tags: ["AI", "Agents", "Engineering", "Quality", "Refactoring", "Automation"]
+translationOf: "pt/limpar-codigo-com-agentes"
+---
+import SlopTipos from "@/components/charts/SlopTipos.astro";
+import SlopOuNao from "@/components/diagrams/SlopOuNao.astro";
+import ItemDaLimpeza from "@/components/diagrams/ItemDaLimpeza.astro";
+import FreiosRotina from "@/components/diagrams/FreiosRotina.astro";
+import LeituraTecnica from "@/components/LeituraTecnica.astro";
+
+<LeituraTecnica lang="en" />
+
+## Summary
+
+- **The problem:** agents write code fast, and some of it is left over: copies, tests that test nothing, protection against things that don't happen. Nobody asked for it, and somebody will have to read it.
+- **What we did:** agents read 888,730 lines in full. About 43 thousand could go, 4.9%.
+- **What held the risk down:** whoever cleans doesn't approve their own work. A second agent gets the change with a single order: prove it broke.
+- **What was worth more than the lines:** 274 bugs confirmed by reading, some of them in copies that were only fixed on one side.
+- **Where it stands:** nine cleanup PRs are in, with 14,609 fewer lines. The fourth round finished today and isn't a PR yet. Almost half of the list remains, and routines now look after the rest.
+
+> **Work in progress.** The numbers are from Dec 31, 2026, 3:40 pm in Brazil. The fourth round has just been cleaned and still has to become PRs. The automatic cleanup hasn't done its first run yet.
+
+### Words you'll see in the text
+
+- **Agent:** an AI model that reads files, runs commands and changes code on its own.
+- **Leftover (*slop*):** code that looks like work but isn't needed. If it vanished, nothing would change for anyone.
+- **PR:** a set of changes waiting for review.
+- **CI:** the server that tests every PR.
+- **Production:** the real system, the one customers use.
+- **Round:** a batch of items cleaned together, which becomes a few PRs.
+
+## What counts as leftover
+
+"Bad code" doesn't work as a criterion. Two agents disagree, and both have arguments. Before reading anything, we put together a catalog of 20 types, each with three parts: how to recognize it, an example, and **when it is not leftover**. The third one prevents the most damage.
+
+Try six:
+
+<SlopOuNao lang="en" />
+
+There was little dead code, because CI already blocks what nobody imports. What weighed the most was the same logic written again, slightly different. A three-line function that asks "is this an object?" existed in 18 files.
+
+<SlopTipos lang="en" />
+
+It makes sense. An agent starting a task doesn't know the function already exists, and writing another one is faster than looking. **Agent leftovers come from missing memory more than from missing care.**
+
+## Read everything, then doubt it
+
+It took 149 batches, one reader per batch, each file from start to end. Searching for words finds leads, not leftovers. And we checked coverage in the agents' logs, not by taking their word for it: 100% of the lines were opened.
+
+Then a second agent got each batch with the opposite task: prove that each marked piece **is needed**. Only what survived stayed on the list.
+
+To know how far to trust that list, a third one checked part of it blind:
+
+| Sample | Hold | Hold in part | Don't hold |
+|---|---|---|---|
+| The 78 biggest items | 73 | 5 | 0 |
+| 100 small items, drawn at random | 87 | 12 | 1 |
+
+Read the second row carefully. After two agents, 13 in every 100 small items were still wrong in some detail. The list says where to look. It doesn't authorize deleting.
+
+## Rank by risk, not by size
+
+Each item got a risk before anyone touched it. A scale you can use on yours:
+
+- **Low:** if it goes wrong, a test or the screen shows it right away. Here, 34 thousand lines.
+- **Medium:** it changes a path customers use, and the mistake may take a while to show up. Here, 9 thousand.
+- **High:** it needs a person who knows the history. Here, 700 lines, in a few items.
+
+The rounds only took low risk. It sounds timid, but it's almost 80% of the lines.
+
+And size misleads at the other end: 471 items of 20 lines or more added up to 27 thousand lines. The other 3,500 were small, and each one costs almost the same review as a big one. It pays to group them by folder and do them together.
+
+## Whoever cleans doesn't approve
+
+Ask an agent whether the change it just made is safe, and it will explain why it is. Its context is full of the reasons that led it there.
+
+**Concept:** the second agent starts from zero, wrote nothing, and gets the question upside down. Instead of "is this right?", it's "prove it broke". If it can't point to an input and a line, it doesn't count as a problem.
+
+<ItemDaLimpeza lang="en" />
+
+The request, for you to adapt:
+
+```text
+Try to prove that this cleanup changes behavior. You did not write it.
+Read-only: do not edit, do not commit.
+
+- Read every changed hunk.
+- Merged copies: compare the two originals case by case. Empty, null, order,
+  rounding, time zone, error type, log text.
+- Deleted code: search for the name as TEXT across the whole repository.
+  Scripts, CI, deploy configuration, names built at run time.
+- Deleted tests: name the remaining test that catches the same defect. No name, it goes back.
+- Also flag anything that became longer or harder to read than the original.
+
+Report only what you can trace to a concrete input and a line.
+Any doubt about money or permissions is a problem.
+```
+
+The report goes to a third step: it fixes what was proven, rejects with evidence what wasn't and, **when in doubt, undoes**. Undoing costs a few lines of savings. Arguing costs an afternoon.
+
+### The score so far
+
+| Round | Items | Done | Set aside |
+|---|---|---|---|
+| 1 | 284 | 269 | 15 |
+| 2 | 423 | 412 | 11 |
+| 3 | 751 | 739 | 12 |
+| 4 (no PR yet) | 689 | 624 | 65 |
+| **Total** | **2,147** | **2,044** | **103** |
+
+The first three became nine PRs, all merged into the main code: 25,787 lines removed, 11,178 written, a balance of **14,609 fewer**. The middle number matters. Merging copies means writing the single version, and counting only what left would nearly double the result.
+
+The ones set aside are the most useful part of the table. In the first three rounds, 24 of the 38 had the same reason: the change would alter something, because the "copy" did something slightly different.
+
+In the fourth, which works close to money, the share rose from 3% to 9%, and the reason changed. Of 65, 24 were stuck on a file open in another PR or held by another agent, 18 were already gone from the code, and 14 would change behavior. Four of those were undone after the review for loosening an input check, the same case as the "unused fields" above.
+
+## What never goes in
+
+Some things stay out even when they look repeated:
+
+- **Money:** amounts, rounding, cents or whole units, time zones, order of charging, locks against charging twice. Two copies that differ in any of these remain two.
+- **Permissions and input:** nothing that loosens who can see or what can get in.
+- **Old data and other people's data:** a record written by an old version, a response from someone else's API. The type in the code says one thing, the database may say another.
+- **Text that somebody reads:** the customer, the alarm that looks for a phrase in the log, or another agent. Changing a word in an agent's instructions is changing the product.
+- **Any doubt.** Skipping is a valid result, as long as the reason is written down.
+
+That last one makes the list better. With the reason recorded, the next agent doesn't propose the same idea.
+
+## The bugs were worth more than the lines
+
+The reading was looking for leftovers and found **274 bugs confirmed by at least two agents**: 7 severe, 93 medium, 174 minor. Another 12 were knocked down in the check.
+
+The copies explain part of it. Someone fixes one side, the other stays wrong, and nothing warns you. To find bugs, compare the copies before merging them: **the difference between them is either on purpose, or a fix that never arrived.**
+
+These were bugs from reading, not from complaints, so each fix needed a test that fails before and passes after. Of 258 handled in one go, 248 were fixed, 6 were already solved, 3 depended on a product decision and 1 wasn't a bug.
+
+Bugs don't get fixed inside the cleanup. A cleanup PR promises "nothing changed", and the reviewer reads it looking for that. A fix in the middle breaks the promise.
+
+## Where we got it wrong
+
+- **"Nobody imports it" doesn't mean "nobody uses it".** One script on the list lent functions to a CI check. Now the search is for the name as text, across the whole repository.
+- **One severe fix needed three reviews.** Each correction created a new case. In another bug, the review saw that the fix would turn off an ad that was fine. When the second review still finds a problem, the design is wrong, not the detail.
+- **Severity came inflated.** On the third reading, two "severe" bugs became medium, and one didn't hold up. An agent looking for problems tends to find big ones.
+- **The list ages in days.** The code moved, and one cleanup PR hit conflicts three times. Every item is located again in today's code before anyone touches it.
+- **Many PRs at once fight each other.** Ours shared a test store, and one canceled the other's tests. One per area, opened gradually.
+- **I overestimated the cost.** I projected close to half of the weekly limit for the reading. With it done, the week stood at 21%, counting all the rest of my work.
+
+## Turning it into a routine, with brakes
+
+Cleaning once settles the past. The code keeps arriving, written by the same agents. So on December 31 we created two routines in the cloud:
+
+- **Scan, once a day.** It reads what came in since last time, adds new leftovers to the list, and fixes up to 4 confirmed bugs, one per PR.
+- **Cleanup, twice a day.** It takes up to 120 low-risk items, goes through the second agent, and opens one PR.
+
+Both only propose. **Neither merges a PR into the main code.** And both have brakes:
+
+<FreiosRotina lang="en" />
+
+The queue brake matters the most. An agent produces PRs faster than a team reviews them. Without a limit, the routine turns leftover code into leftover PRs.
+
+### The first run already taught us something
+
+I ran the scan by hand this afternoon, to see if it worked. In about half an hour it:
+
+- recorded **33 new leftovers**;
+- opened **4 fix PRs**, still open as I write;
+- knocked down **12 bugs noted** by the earlier rounds: some already solved, others that were never bugs;
+- set apart **9 cases** that need a person's decision;
+- stopped before the end and said how much was left: 53 changes, 579 files.
+
+And it told me something I wouldn't have seen: **it couldn't read the weekly usage.** The tool that gives that number didn't exist in that session. The rule said "if you can't find it, go on", and it went on. The brake was written down and connected to nothing.
+
+**Concept:** every brake needs an answer to "what if I can't measure?". Going on and stopping are both valid choices, but they have to be choices. For something that runs alone at dawn, I'd rather it stopped.
+
+We only know this because the report has a required field: what was **not** done. Without it, the run would have looked perfect.
+
+The automatic cleanup hasn't run yet. The first one is set for tonight at 10:20 pm, so I have no result from it to show.
+
+## To copy
+
+The rules, without what's only ours. Save them to a file and point the agent at it:
+
+```markdown
+# Cleanup rules
+
+## Behavior does not change
+- Same outputs, side effects, errors, contracts and stored data.
+- Out: money, time zones, locks, permissions, input checks,
+  text read by a customer, an alarm or a model. In doubt, skip and write why.
+- Prefer deleting to moving. No abstraction bigger than the repetition.
+- Nothing beyond the items on the list. Bugs you find go to a separate list.
+
+## Before touching anything
+- Locate each item again in today's code. The list ages.
+- Dead code: search for the name as text across the whole repository.
+- Delete a test only when you name the one that catches the same defect.
+- Skip files that are already in another open PR.
+
+## Before the PR
+- Another agent, which did not write the change, tries to prove it broke.
+- Proven problem: fix or undo. Doubt: undo.
+
+## Brakes
+- Never merge, force-push, deploy or write to production.
+- 6 open PRs: do not open another. Look after the ones that exist.
+- One run per slot. Usage limit at 85%: stop.
+- Could not read a brake? Stop and say which one.
+
+## At the end, record
+- done, skipped (with the reason), bugs seen, what was not checked, what is left.
+```
+
+And the shape of each item. The most valuable field is `secondReading`, because it limits what the first agent proposed:
+
+```json
+{
+  "id": "a042",
+  "risk": "low",
+  "type": "repeated-logic",
+  "files": ["src/orders/format.ts", "src/panel/util.ts"],
+  "title": "Two functions format phone numbers the same way",
+  "whatToDo": "Keep the one in orders/format.ts and point the panel at it.",
+  "secondReading": "Equal for mobile numbers. For landlines, the panel one leaves out the area code. Merge only with a landline test."
+}
+```
+
+**To start tomorrow:** pick a folder, not the repository. Ask for 20 low-risk items, check 10 by hand, and only then let an agent clean. Our pilot was like that, with 8 batches and 50 thousand lines, before the other 141.
+
+### When it doesn't apply
+
+- **A folder without tests.** Without tests, the second agent only has an opinion. Write the test first.
+- **Code that's leaving soon.** Don't tidy up what will be deleted.
+- **A small repository with one person.** An afternoon of reading does it, no catalog or routine needed.
+- **Reviews already running late.** If today's PRs wait for days, cleanup only makes the line longer.
+
+## What I still don't know
+
+- **Whether some cleanup broke something nobody noticed.** The PRs went in between December 29 and 31. It's too soon to say.
+- **Whether the code got better to work on.** I counted lines, which is the easy part. What matters is whether the next change comes out faster, and I haven't measured that.
+- **Whether the routines outpace what arrives.** There are 1,852 items left, including the 33 new ones. The scan found 33 reading only part of one day. If the cleanup doesn't beat that by a good margin, the list never ends.
+- **How much of the fourth round survives.** The changes still have to be read, tested and reviewed. The number done may drop.
+
+This post is about the agent that writes. The other half is the time it spends standing still, and it's in [1.6% of the calls, 58% of the waiting](/en/writing/where-coding-agents-lose-time). To keep leftovers from getting in, instead of taking them out later, see [Break little, warn right, recover on your own](/en/writing/break-little-warn-right).

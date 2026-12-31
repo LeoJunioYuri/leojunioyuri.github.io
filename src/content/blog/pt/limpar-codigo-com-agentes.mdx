@@ -1,0 +1,249 @@
+---
+title: "Um agente limpa, o outro tenta provar que quebrou"
+description: "Agentes leram 888 mil linhas do nosso código e marcaram cerca de 43 mil que podiam sair. O que contou como sobra, como ordenar por risco, o que nunca entra na limpeza e as regras para copiar. O trabalho ainda está em andamento, agora com rotinas que têm freio."
+date: 2026-12-31T12:30:00-03:00
+lang: "pt"
+category: "ia"
+draft: true
+tags: ["IA", "Agentes", "Engenharia", "Qualidade", "Refatoração", "Automação"]
+translationOf: "en/cleaning-code-with-agents"
+---
+import SlopTipos from "@/components/charts/SlopTipos.astro";
+import SlopOuNao from "@/components/diagrams/SlopOuNao.astro";
+import ItemDaLimpeza from "@/components/diagrams/ItemDaLimpeza.astro";
+import FreiosRotina from "@/components/diagrams/FreiosRotina.astro";
+import LeituraTecnica from "@/components/LeituraTecnica.astro";
+
+<LeituraTecnica lang="pt" />
+
+## Resumo
+
+- **O problema:** agente escreve código rápido, e parte dele sobra: cópia, teste que não testa, proteção contra o que não acontece. Ninguém pediu, e alguém vai ter que ler.
+- **O que fizemos:** agentes leram 888.730 linhas inteiras. Cerca de 43 mil podiam sair, 4,9%.
+- **O que segurou o risco:** quem limpa não aprova o próprio trabalho. Um segundo agente recebe a mudança com uma ordem só: prove que quebrou.
+- **O que valeu mais que as linhas:** 274 bugs confirmados na leitura, parte deles em cópias que só foram corrigidas de um lado.
+- **Onde está:** nove PRs de limpeza entraram, com 14.609 linhas a menos. A quarta leva terminou hoje e ainda não virou PR. Falta quase metade da lista, e agora há rotinas cuidando do resto.
+
+> **Trabalho em andamento.** Os números são de 31/12/2026, às 15h40. A quarta leva acabou de ser limpa e ainda vai virar PR. A limpeza automática ainda não fez a primeira rodada.
+
+### Palavras que aparecem no texto
+
+- **Agente:** um modelo de IA que lê arquivos, roda comandos e muda código sozinho.
+- **Sobra (*slop*):** código que parece trabalho, mas não faz falta. Se sumisse, nada mudaria para ninguém.
+- **PR:** um pacote de mudanças esperando revisão.
+- **CI:** o servidor que testa cada PR.
+- **Produção:** o sistema de verdade, que os clientes usam.
+- **Leva:** um lote de itens limpos juntos, que vira algumas PRs.
+
+## O que conta como sobra
+
+"Código ruim" não serve de critério. Dois agentes discordam, e os dois têm argumento. Antes de ler qualquer coisa, montamos um catálogo de 20 tipos, cada um com três partes: como reconhecer, um exemplo e **quando não é sobra**. A terceira é a que mais evita estrago.
+
+Tente seis:
+
+<SlopOuNao lang="pt" />
+
+Código morto havia pouco, porque o CI já barra o que ninguém importa. O que mais pesava era a mesma lógica escrita de novo, um pouco diferente. Uma função de três linhas que pergunta "isto é um objeto?" existia em 18 arquivos.
+
+<SlopTipos lang="pt" />
+
+Faz sentido. O agente que começa uma tarefa não sabe que a função já existe, e escrever outra é mais rápido que procurar. **A sobra de agente é falta de memória, mais que falta de capricho.**
+
+## Ler tudo, e depois duvidar
+
+Foram 149 lotes, um leitor por lote, cada arquivo do começo ao fim. Procurar por palavra acha pistas, não sobras. E conferimos a cobertura nos registros dos agentes, não na palavra deles: 100% das linhas foram abertas.
+
+Depois, um segundo agente recebeu cada lote com a tarefa oposta: provar que cada trecho marcado **é necessário**. Só ficou na lista o que sobreviveu.
+
+Para saber o quanto confiar nela, um terceiro conferiu às cegas uma parte:
+
+| Amostra | Valem | Valem em parte | Não valem |
+|---|---|---|---|
+| Os 78 maiores itens | 73 | 5 | 0 |
+| 100 itens pequenos, sorteados | 87 | 12 | 1 |
+
+Leia a segunda linha com cuidado. Depois de dois agentes, 13 em cada 100 itens pequenos ainda estavam errados em algum detalhe. A lista diz onde olhar. Ela não autoriza a apagar.
+
+## Ordenar por risco, não por tamanho
+
+Cada item recebeu um risco antes de alguém mexer nele. Uma régua para usar no seu:
+
+- **Baixo:** se der errado, o teste ou a tela mostram na hora. Aqui, 34 mil linhas.
+- **Médio:** muda um caminho que o cliente usa, e o erro pode demorar a aparecer. Aqui, 9 mil.
+- **Alto:** precisa de uma pessoa que conheça a história. Aqui, 700 linhas, em poucos itens.
+
+As levas pegaram só risco baixo. Parece tímido, mas são quase 80% das linhas.
+
+E o tamanho engana na outra ponta: 471 itens de 20 linhas ou mais somavam 27 mil linhas. Os outros 3.500 eram pequenos, e cada um custa quase a mesma revisão que um grande. Vale agrupar por pasta e fazer junto.
+
+## Quem limpa não aprova
+
+Pergunte a um agente se a mudança que ele acabou de fazer é segura, e ele vai explicar por que é. O contexto dele está cheio dos motivos que o levaram até ali.
+
+**Conceito:** o segundo agente começa do zero, não escreveu nada e recebe a pergunta invertida. Em vez de "está certo?", é "prove que quebrou". Se não consegue apontar uma entrada e uma linha, não vale como problema.
+
+<ItemDaLimpeza lang="pt" />
+
+O pedido, para adaptar:
+
+```text
+Tente provar que esta limpeza muda o comportamento. Você não a escreveu.
+Só leitura: não edite, não faça commit.
+
+- Leia cada trecho alterado.
+- Cópias juntadas: compare as duas originais caso a caso. Vazio, nulo, ordem,
+  arredondamento, fuso, tipo de erro, texto de log.
+- Código apagado: procure quem usa o nome como TEXTO no repositório inteiro.
+  Scripts, CI, configuração de deploy, nomes montados em tempo de execução.
+- Teste apagado: diga qual teste que ficou pega o mesmo defeito. Sem nome, volta.
+- Aponte também o que ficou mais comprido ou difícil de ler que o original.
+
+Relate só o que você ligar a uma entrada concreta e a uma linha.
+Na dúvida sobre dinheiro ou permissão, é problema.
+```
+
+Quem recebe o relatório é um terceiro passo: corrige o que foi provado, recusa com evidência o que não foi e, **na dúvida, desfaz**. Desfazer custa algumas linhas de economia. Discutir custa uma tarde.
+
+### O placar até agora
+
+| Leva | Itens | Feitos | Deixados de lado |
+|---|---|---|---|
+| 1 | 284 | 269 | 15 |
+| 2 | 423 | 412 | 11 |
+| 3 | 751 | 739 | 12 |
+| 4 (ainda sem PR) | 689 | 624 | 65 |
+| **Total** | **2.147** | **2.044** | **103** |
+
+As três primeiras viraram nove PRs, todas já no código principal: 25.787 linhas removidas, 11.178 escritas, saldo de **14.609 a menos**. O número do meio importa. Juntar cópias exige escrever a versão única, e contar só o que saiu quase dobraria o resultado.
+
+Os deixados de lado são a parte mais útil da tabela. Nas três primeiras levas, 24 dos 38 tinham o mesmo motivo: a mudança alteraria alguma coisa, porque a "cópia" fazia algo um pouco diferente.
+
+Na quarta, que mexe perto de dinheiro, a proporção subiu de 3% para 9%, e o motivo mudou. De 65, 24 estavam presos a um arquivo aberto em outra PR ou com outro agente, 18 já tinham sumido do código e 14 mudariam o comportamento. Quatro dessas foram desfeitas depois da revisão por afrouxar uma conferência de entrada, o mesmo caso dos "campos sem uso" ali em cima.
+
+## O que nunca entra
+
+Algumas coisas ficam fora mesmo quando parecem repetidas:
+
+- **Dinheiro:** valores, arredondamento, centavos ou reais, fuso, ordem da cobrança, travas contra cobrar duas vezes. Duas cópias que diferem em qualquer um desses pontos continuam duas.
+- **Permissão e entrada:** nada que afrouxe quem pode ver ou o que pode entrar.
+- **Dado antigo e dado dos outros:** registro gravado por uma versão velha, resposta de API alheia. O tipo no código diz uma coisa, o banco pode dizer outra.
+- **Texto que alguém lê:** o cliente, o alarme que procura uma frase no log ou outro agente. Trocar uma palavra nas instruções de um agente é mudar o produto.
+- **Qualquer dúvida.** Pular é um resultado válido, desde que o motivo fique escrito.
+
+O último item faz a lista melhorar. Com o motivo gravado, o próximo agente não propõe a mesma ideia.
+
+## Os bugs valeram mais que as linhas
+
+A leitura procurava sobra e achou **274 bugs confirmados por pelo menos dois agentes**: 7 graves, 93 médios, 174 leves. Outros 12 foram derrubados na conferência.
+
+As cópias explicam uma parte. Alguém corrige um lado, o outro continua errado, e nada avisa. Para achar bug, compare as cópias antes de juntá-las: **a diferença entre elas ou é de propósito, ou é um conserto que não chegou.**
+
+Eram bugs de leitura, não de reclamação, então cada conserto precisava de um teste que falha antes e passa depois. De 258 tratados de uma vez, 248 foram corrigidos, 6 já estavam resolvidos, 3 dependiam de uma decisão de produto e 1 não era bug.
+
+Bug não se conserta dentro da limpeza. A PR de limpeza promete "nada mudou", e o revisor lê procurando isso. Um conserto ali no meio quebra a promessa.
+
+## Onde a gente errou
+
+- **"Ninguém importa" não quer dizer "ninguém usa".** Um script da lista emprestava funções para uma checagem do CI. Agora a busca é pelo nome como texto, no repositório inteiro.
+- **Um conserto grave precisou de três revisões.** Cada correção criava um caso novo. Em outro bug, a revisão viu que o conserto desligaria um anúncio que estava bom. Quando a segunda revisão ainda acha problema, o desenho está errado, não o detalhe.
+- **A gravidade veio inflada.** Na terceira leitura, dois bugs "graves" viraram médios, e um não se sustentou. Agente que procura problema tende a achar problema grande.
+- **A lista envelhece em dias.** O código andou, e uma PR de limpeza entrou em conflito três vezes. Cada item é procurado de novo no código de hoje antes de mexer.
+- **Muitas PRs juntas brigam entre si.** As nossas dividiam uma loja de teste, e uma cancelava os testes da outra. Uma por área, abertas aos poucos.
+- **Errei o custo para mais.** Projetei perto de metade do limite semanal para a leitura. Com ela pronta, a semana marcava 21%, contando todo o resto do meu trabalho.
+
+## Virar rotina, com freio
+
+Limpar uma vez resolve o passado. O código continua chegando, escrito pelos mesmos agentes. Por isso, em 31/12, criamos duas rotinas na nuvem:
+
+- **Varredura, uma vez por dia.** Lê o que entrou desde a última vez, anota a sobra nova na lista e corrige até 4 bugs confirmados, um por PR.
+- **Limpeza, duas vezes por dia.** Pega até 120 itens de risco baixo, passa pelo segundo agente e abre uma PR.
+
+As duas só propõem. **Nenhuma junta PR no código principal.** E as duas têm freio:
+
+<FreiosRotina lang="pt" />
+
+O freio da fila é o que mais importa. Um agente produz PR mais rápido do que um time revisa. Sem limite, a rotina transforma sobra de código em sobra de PR.
+
+### A primeira rodada já ensinou
+
+Rodei a varredura à mão hoje à tarde, para ver se funcionava. Em cerca de meia hora:
+
+- anotou **33 sobras novas**;
+- abriu **4 PRs de correção**, ainda abertas enquanto escrevo;
+- derrubou **12 bugs anotados** pelas levas anteriores: uns já resolvidos, outros que nunca foram bugs;
+- separou **9 casos** que dependem de decisão de uma pessoa;
+- parou antes do fim e disse quanto faltou: 53 mudanças, 579 arquivos.
+
+E contou uma coisa que eu não teria visto: **ela não conseguiu ler o uso semanal.** A ferramenta que dá esse número não existia naquela sessão. A regra dizia "se não achar, siga em frente", e ela seguiu. O freio estava escrito e não estava ligado em nada.
+
+**Conceito:** todo freio precisa de uma resposta para "e se eu não conseguir medir?". Seguir ou parar são escolhas válidas, mas têm que ser escolhas. Para algo que roda de madrugada, sozinho, eu prefiro parar.
+
+Só sabemos disso porque o relatório tem um campo obrigatório: o que **não** foi feito. Sem ele, a rodada pareceria perfeita.
+
+A limpeza automática ainda não rodou. A primeira está marcada para hoje, às 22h20, então não tenho resultado dela para mostrar.
+
+## Para copiar
+
+As regras, sem o que é só nosso. Salve num arquivo e aponte o agente para ele:
+
+```markdown
+# Regras da limpeza
+
+## O comportamento não muda
+- Mesmas saídas, efeitos, erros, contratos e dados gravados.
+- Fora: dinheiro, fuso, travas, permissões, conferência de entrada,
+  texto lido por cliente, alarme ou modelo. Na dúvida, pule e escreva o motivo.
+- Prefira apagar a mover. Não crie abstração maior que a repetição.
+- Nada além dos itens da lista. Bug encontrado vai para uma lista separada.
+
+## Antes de mexer
+- Procure cada item de novo no código de hoje. A lista envelhece.
+- Código morto: busque o nome como texto no repositório inteiro.
+- Só apague um teste dizendo qual outro pega o mesmo defeito.
+- Pule arquivos que já estão em outra PR aberta.
+
+## Antes da PR
+- Outro agente, que não escreveu a mudança, tenta provar que quebrou.
+- Problema provado: corrija ou desfaça. Dúvida: desfaça.
+
+## Freios
+- Nunca junte PR, force push, deploy ou escrita em produção.
+- 6 PRs abertas: não abra outra. Cuide das que existem.
+- Uma rodada por horário. Limite de uso em 85%: pare.
+- Não conseguiu ler um freio? Pare e diga qual.
+
+## No fim, grave
+- feitos, pulados (com motivo), bugs vistos, o que não foi conferido, o que falta.
+```
+
+E o formato de cada item. O campo que mais vale é o `segundaLeitura`, porque limita o que o primeiro agente propôs:
+
+```json
+{
+  "id": "a042",
+  "risco": "baixo",
+  "tipo": "logica-repetida",
+  "arquivos": ["src/pedidos/formato.ts", "src/painel/util.ts"],
+  "titulo": "Duas funções formatam telefone do mesmo jeito",
+  "oQueFazer": "Manter a de pedidos/formato.ts e apontar o painel para ela.",
+  "segundaLeitura": "Iguais para celular. Para fixo, a do painel não põe o DDD. Só juntar com um teste de telefone fixo."
+}
+```
+
+**Para começar amanhã:** escolha uma pasta, não o repositório. Peça 20 itens de risco baixo, confira 10 à mão e só então deixe um agente limpar. O nosso piloto foi assim, com 8 lotes e 50 mil linhas, antes dos outros 141.
+
+### Quando não vale
+
+- **Pasta sem teste.** Sem teste, o segundo agente só tem opinião. Escreva o teste primeiro.
+- **Código que vai sair em breve.** Não arrume o que será apagado.
+- **Repositório pequeno, de uma pessoa.** Uma tarde lendo resolve, sem catálogo nem rotina.
+- **Revisão já atrasada.** Se as PRs de hoje esperam dias, a limpeza só aumenta a fila.
+
+## O que eu ainda não sei
+
+- **Se alguma limpeza quebrou algo que ninguém percebeu.** As PRs entraram entre 29 e 31 de dezembro. É pouco tempo para afirmar.
+- **Se o código ficou melhor de trabalhar.** Contei linhas, que é o fácil. O que interessa é se a próxima mudança sai mais rápida, e isso não medi.
+- **Se as rotinas vencem a chegada.** Restam 1.852 itens, já com os 33 novos. A varredura achou 33 lendo só parte de um dia. Se a limpeza não passar disso por boa margem, a lista nunca acaba.
+- **Quanto da quarta leva sobrevive.** Falta ler as mudanças, rodar os testes e passar pela revisão. O número de feitos pode cair.
+
+Este post fala do agente que escreve. A outra metade é o tempo que ele passa parado, e está em [1,6% das chamadas, 58% da espera](/writing/onde-os-agentes-perdem-tempo). Para impedir que a sobra entre, em vez de tirar depois, veja [Quebrar pouco, avisar certo, se recuperar sozinho](/writing/quebrar-pouco-avisar-certo).

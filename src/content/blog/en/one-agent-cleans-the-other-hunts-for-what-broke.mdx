@@ -1,10 +1,10 @@
 ---
 title: "One agent cleans the code, the other hunts for what broke"
-description: "Agents write fast and leave leftovers. We put one to clean and another to hunt for what the cleanup broke. So far: 14,609 fewer lines, 274 bugs along the way, one brake that didn't work, and a job that isn't finished."
+description: "Agents write fast and leave leftovers. We put one to clean and another to hunt for what the cleanup broke. So far: 19,190 fewer lines, 274 bugs along the way, one brake that didn't work, and a job that isn't finished."
 date: 2026-12-31T12:30:00-03:00
 lang: "en"
 category: "ia"
-draft: true
+draft: false
 tags: ["AI", "Agents", "Engineering", "Quality", "Refactoring", "Automation"]
 translationOf: "pt/um-agente-limpa-o-outro-procura-o-que-quebrou"
 ---
@@ -37,7 +37,7 @@ A second agent got the same change with the opposite mission: **find a case wher
 
 Why not just ask "is this right?" Because the question already carries its answer. The work is done, it looks good, and agreeing is the shortest path. Whoever has to find a concrete case must read both versions and try odd inputs: empty, zero, text that's too long. And when it finds nothing, the risk went down, but nothing was proven. It may simply not have thought of the right case, so tests and a person's review still apply, just the same.
 
-This is how we've been cleaning our code since late December. **The work isn't finished**: the numbers here are from December 31, 2026, at 3:40 pm (Brazil time).
+This is how we've been cleaning our code since late December. **The work isn't finished**: the numbers here are from December 31, 2026, at 4:10 pm (Brazil time).
 
 ## What counts as leftover, anyway
 
@@ -104,10 +104,10 @@ We went in rounds, batches of items cleaned together that then become a few PRs,
 | 1 | 284 | 269 | 15 |
 | 2 | 423 | 412 | 11 |
 | 3 | 751 | 739 | 12 |
-| 4 (no PR yet) | 689 | 624 | 65 |
+| 4 | 689 | 624 | 65 |
 | **Total** | **2,147** | **2,044** | **103** |
 
-The first three became nine PRs, all already in the main code: 25,787 lines removed, 11,178 written, a balance of **14,609 fewer**. The number in the middle matters, because merging copies means writing the single version. Counting only what came out would almost double the result.
+The four became twelve PRs, all already in the main code: 35,048 lines removed, 15,858 written, a balance of **19,190 fewer**. The number in the middle matters, because merging copies means writing the single version. Counting only what came out would almost double the result.
 
 The last column is the most useful one. In the first three rounds, 24 of the 38 items set aside had the same reason: the "copy" did something slightly different, and merging would change something. In the fourth, which works close to money, the share went from 3% to 9%. Of the 65, 24 were stuck on a file open in another PR or with another agent, 18 were already gone from the code and 14 would change behavior. Four of those were undone after review, and the nickname from the beginning is one of them.
 
@@ -141,11 +141,11 @@ The scan runs once a day, reads what came in since the last time, notes new left
 
 The queue brake is the one I care about most. An agent produces PRs faster than a team reviews them, and without a limit the routine just turns leftover code into leftover PRs. If your PRs already wait for days, don't start here.
 
-This afternoon I ran the scan by hand, to see if it worked. In about half an hour it noted 33 new leftovers, opened 4 fix PRs (still open as I write), rejected 12 bugs noted by the earlier rounds and set apart 9 cases that need a person. It stopped before the end and said how much was missing: 53 changes, 579 files.
+This afternoon I ran the scan by hand, to see if it worked. In about half an hour it noted 33 new leftovers, opened 4 fix PRs (already reviewed and in the main code), rejected 12 bugs noted by the earlier rounds and set apart 9 cases that need a person. It stopped before the end and said how much was missing: 53 changes, 579 files.
 
 And it told me something I wouldn't have seen. **The brake at 85% of the weekly limit didn't work.** The tool that reports usage didn't exist in that session, and the rule said "if you can't find it, go on". It went on. The brake was written down and wasn't connected to anything, so don't count it as something we've proven.
 
-Every brake needs an answer to "what if I can't measure?" Going on or stopping are both valid choices, but they have to be choices. For something that runs at night, alone, I prefer stopping. And we only found out because the report has a required field for what was **not** done. Without it, the run would have looked perfect.
+Every brake needs an answer to "what if I can't measure?" Going on or stopping are both valid choices, but they have to be choices. For something that runs at night, alone, I prefer stopping. **Our own rule hasn't changed yet**: as I write, it still says to go on when it can't read the usage. And we only found out because the report has a required field for what was **not** done. Without it, the run would have looked perfect.
 
 The automatic cleanup hasn't run yet. The first one is set for tonight at 10:20 pm, so I have no result from it to show.
 
@@ -155,7 +155,7 @@ Start with a folder, not the repository. Ask for 20 low-risk items, check 10 by 
 
 Pick a folder with tests. Without them, the second agent only has an opinion, so write the test first. Don't spend this on code that's about to be deleted. And in a small repository with one person, an afternoon of reading does it, with no catalog and no routine.
 
-These are our rules, minus what's only ours. Save them to a file and point the agent to it. The line about a brake that can't be read is the one I wish I had written earlier:
+These are our rules, minus what's only ours. Save them to a file and point the agent to it. One line differs from ours: the one that says to stop when a brake can't be read. Copy the one here:
 
 ```markdown
 # Cleanup rules
@@ -206,7 +206,7 @@ If you open several PRs, open them gradually, one per area. Ours shared a test s
 
 ## Almost half to go
 
-There are 1,852 items left, including today's 33. The fourth round still has to go through tests and review, and the number of done items may drop. The scan found 33 leftovers reading only part of a day; if the cleanup doesn't beat that by a good margin, the list never ends.
+There are 1,852 items left. The math is 3,974 on the original list, minus 2,147 handled, minus 8 the scan found already gone, plus today's 33. The scan found 33 leftovers reading only part of a day; if the cleanup doesn't beat that by a good margin, the list never ends.
 
 I also don't know whether some cleanup broke something nobody noticed. The PRs went in between December 29 and 31, and that's too little time to say. And I counted lines, which is the easy part. What matters is whether the next change ships faster, and I haven't measured that.
 

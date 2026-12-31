@@ -5,7 +5,7 @@ import Footer from "@/components/Footer.astro";
 import ParallaxOverdrive from "@/components/ParallaxOverdrive.astro";
 import ViewCounter from "@/components/ViewCounter.astro";
 import { SITE, type Lang } from "@/consts";
-import { alternatePath } from "@/i18n/utils";
+import { alternatePath, localizedPath } from "@/i18n/utils";
 
 interface Props {
   lang: Lang;
@@ -13,6 +13,13 @@ interface Props {
   description: string;
   /** Current path without origin, e.g. "/writing". */
   path: string;
+  /**
+   * Path of this page in the other language, when it is not the same slug.
+   * `null` means there is no translation: no hreflang, and the toggle goes to `fallbackAlt`.
+   */
+  altPath?: string | null;
+  /** Where the language toggle goes when `altPath` is `null`. */
+  fallbackAlt?: string;
   /** Optional OG image (absolute or root-relative). */
   image?: string;
   type?: "website" | "article";
@@ -23,6 +30,8 @@ const {
   title,
   description,
   path,
+  altPath = alternatePath(lang, path),
+  fallbackAlt = localizedPath(lang === "pt" ? "en" : "pt"),
   image = "/og.jpg",
   type = "website",
 } = Astro.props;
@@ -30,7 +39,7 @@ const {
 const canonical = new URL(path, SITE.url).href;
 const ogImage = new URL(image, SITE.url).href;
 const altLang: Lang = lang === "pt" ? "en" : "pt";
-const altHref = new URL(alternatePath(lang, path), SITE.url).href;
+const altHref = altPath && new URL(altPath, SITE.url).href;
 const fullTitle =
   path === "/" || path === "/en/" ? title : `${title} — ${SITE.name}`;
 ---
@@ -48,8 +57,8 @@ const fullTitle =
     <meta name="description" content={description} />
     <meta name="author" content={SITE.name} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang={altLang} href={altHref} />
-    <link rel="alternate" hreflang={lang} href={canonical} />
+    {altHref && <link rel="alternate" hreflang={altLang} href={altHref} />}
+    {altHref && <link rel="alternate" hreflang={lang} href={canonical} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link
       rel="alternate"
@@ -108,7 +117,7 @@ const fullTitle =
     >
       {lang === "pt" ? "Pular para o conteúdo" : "Skip to content"}
     </a>
-    <Header lang={lang} path={path} />
+    <Header lang={lang} path={path} altPath={altPath ?? fallbackAlt} />
     <main id="main">
       <slot />
     </main>

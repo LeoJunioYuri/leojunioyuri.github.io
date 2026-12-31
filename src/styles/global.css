@@ -166,8 +166,17 @@ p {
   padding: 0.15em 0.4em;
   border-radius: 6px;
 }
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark);
+}
 .prose pre {
-  background: var(--surface) !important;
+  /* Lighter than --surface so code comments keep 4.5:1 contrast in the light theme. */
+  background: color-mix(in srgb, var(--surface) 50%, var(--bg)) !important;
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 1.1rem 1.25rem;

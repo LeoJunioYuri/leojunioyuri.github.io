@@ -1,13 +1,13 @@
 ---
-import { useTranslations, alternatePath } from "@/i18n/utils";
+import { useTranslations } from "@/i18n/utils";
 import type { Lang } from "@/consts";
 interface Props {
   lang: Lang;
-  path: string;
+  /** Path of the page in the other language. */
+  target: string;
 }
-const { lang, path } = Astro.props;
+const { lang, target } = Astro.props;
 const t = useTranslations(lang);
-const target = alternatePath(lang, path);
 const targetLang: Lang = lang === "pt" ? "en" : "pt";
 ---
 

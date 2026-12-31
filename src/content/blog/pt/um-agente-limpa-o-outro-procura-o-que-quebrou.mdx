@@ -1,12 +1,12 @@
 ---
-title: "Um agente limpa, o outro tenta provar que quebrou"
+title: "Um agente limpa o código, o outro procura o que quebrou"
 description: "Agentes leram 888 mil linhas do nosso código e marcaram cerca de 43 mil que podiam sair. O que contou como sobra, como ordenar por risco, o que nunca entra na limpeza e as regras para copiar. O trabalho ainda está em andamento, agora com rotinas que têm freio."
 date: 2026-12-31T12:30:00-03:00
 lang: "pt"
 category: "ia"
 draft: true
 tags: ["IA", "Agentes", "Engenharia", "Qualidade", "Refatoração", "Automação"]
-translationOf: "en/cleaning-code-with-agents"
+translationOf: "en/one-agent-cleans-the-other-hunts-for-what-broke"
 ---
 import SlopTipos from "@/components/charts/SlopTipos.astro";
 import SlopOuNao from "@/components/diagrams/SlopOuNao.astro";
@@ -20,7 +20,7 @@ import LeituraTecnica from "@/components/LeituraTecnica.astro";
 
 - **O problema:** agente escreve código rápido, e parte dele sobra: cópia, teste que não testa, proteção contra o que não acontece. Ninguém pediu, e alguém vai ter que ler.
 - **O que fizemos:** agentes leram 888.730 linhas inteiras. Cerca de 43 mil podiam sair, 4,9%.
-- **O que segurou o risco:** quem limpa não aprova o próprio trabalho. Um segundo agente recebe a mudança com uma ordem só: prove que quebrou.
+- **O que segurou o risco:** quem limpa não aprova o próprio trabalho. Um segundo agente recebe a mudança com a missão oposta: achar um caso em que algo mudou.
 - **O que valeu mais que as linhas:** 274 bugs confirmados na leitura, parte deles em cópias que só foram corrigidas de um lado.
 - **Onde está:** nove PRs de limpeza entraram, com 14.609 linhas a menos. A quarta leva terminou hoje e ainda não virou PR. Falta quase metade da lista, e agora há rotinas cuidando do resto.
 
@@ -34,6 +34,31 @@ import LeituraTecnica from "@/components/LeituraTecnica.astro";
 - **CI:** o servidor que testa cada PR.
 - **Produção:** o sistema de verdade, que os clientes usam.
 - **Leva:** um lote de itens limpos juntos, que vira algumas PRs.
+
+## A ideia em um exemplo
+
+Um agente recebe a missão de limpar: tirar o que sobra sem mudar o que o sistema faz. Quando ele termina, um **segundo agente recebe a missão oposta: achar um caso em que o comportamento mudou.**
+
+Um caso real da quarta leva, com o código simplificado e os nomes trocados. A tela manda um pedido com um apelido, e ninguém usa esse apelido depois:
+
+```ts
+// Antes: o apelido é conferido na entrada e nunca mais lido
+const pedido = z.object({
+  loja: z.string(),
+  apelido: z.string().max(120).optional(),
+}).parse(entrada)
+
+// Depois da limpeza: campo sem uso, removido
+const pedido = z.object({
+  loja: z.string(),
+}).parse(entrada)
+```
+
+A limpeza parece perfeita. O segundo agente achou o caso: um apelido com mais de 120 letras. **Antes, o pedido era recusado. Depois, passa.** O campo não servia para nada, mas a conferência dele servia. É um caso pequeno, e nenhuma tela nossa mandava um apelido assim. Mesmo assim a mudança foi desfeita: a limpeza promete que nada mudou.
+
+**Por que não perguntar só "está certo?"** Porque a pergunta já traz a resposta. O trabalho está pronto, parece bom, e concordar é o caminho mais curto. Quem precisa achar um caso concreto tem que ler as duas versões e testar entradas estranhas: vazio, zero, texto comprido demais.
+
+**E se ele não achar nada?** O risco caiu, mas nada foi provado. Ele pode não ter pensado no caso certo. Por isso os testes e a revisão de uma pessoa continuam valendo, iguais.
 
 ## O que conta como sobra
 
@@ -80,14 +105,16 @@ E o tamanho engana na outra ponta: 471 itens de 20 linhas ou mais somavam 27 mil
 
 Pergunte a um agente se a mudança que ele acabou de fazer é segura, e ele vai explicar por que é. O contexto dele está cheio dos motivos que o levaram até ali.
 
-**Conceito:** o segundo agente começa do zero, não escreveu nada e recebe a pergunta invertida. Em vez de "está certo?", é "prove que quebrou". Se não consegue apontar uma entrada e uma linha, não vale como problema.
+Por isso o segundo agente começa do zero, sem ver essas explicações. E a missão oposta tem uma regra: se ele não consegue apontar uma entrada e uma linha, não vale como problema. Sem ela, viria uma lista de suspeitas.
+
+Quatro casos reais, do começo ao fim:
 
 <ItemDaLimpeza lang="pt" />
 
 O pedido, para adaptar:
 
 ```text
-Tente provar que esta limpeza muda o comportamento. Você não a escreveu.
+Ache um caso em que esta limpeza muda o comportamento. Você não a escreveu.
 Só leitura: não edite, não faça commit.
 
 - Leia cada trecho alterado.
@@ -100,6 +127,7 @@ Só leitura: não edite, não faça commit.
 
 Relate só o que você ligar a uma entrada concreta e a uma linha.
 Na dúvida sobre dinheiro ou permissão, é problema.
+Se não achar nada, diga o que você conferiu e o que não conferiu.
 ```
 
 Quem recebe o relatório é um terceiro passo: corrige o que foi provado, recusa com evidência o que não foi e, **na dúvida, desfaz**. Desfazer custa algumas linhas de economia. Discutir custa uma tarde.
@@ -118,7 +146,7 @@ As três primeiras viraram nove PRs, todas já no código principal: 25.787 linh
 
 Os deixados de lado são a parte mais útil da tabela. Nas três primeiras levas, 24 dos 38 tinham o mesmo motivo: a mudança alteraria alguma coisa, porque a "cópia" fazia algo um pouco diferente.
 
-Na quarta, que mexe perto de dinheiro, a proporção subiu de 3% para 9%, e o motivo mudou. De 65, 24 estavam presos a um arquivo aberto em outra PR ou com outro agente, 18 já tinham sumido do código e 14 mudariam o comportamento. Quatro dessas foram desfeitas depois da revisão por afrouxar uma conferência de entrada, o mesmo caso dos "campos sem uso" ali em cima.
+Na quarta, que mexe perto de dinheiro, a proporção subiu de 3% para 9%, e o motivo mudou. De 65, 24 estavam presos a um arquivo aberto em outra PR ou com outro agente, 18 já tinham sumido do código e 14 mudariam o comportamento. Quatro dessas foram desfeitas depois da revisão por afrouxar uma conferência de entrada, como o apelido do começo do post.
 
 ## O que nunca entra
 
@@ -203,7 +231,8 @@ As regras, sem o que é só nosso. Salve num arquivo e aponte o agente para ele:
 - Pule arquivos que já estão em outra PR aberta.
 
 ## Antes da PR
-- Outro agente, que não escreveu a mudança, tenta provar que quebrou.
+- Outro agente, que não escreveu a mudança, procura um caso em que o comportamento mudou.
+- Não achou nada? Testes e revisão continuam obrigatórios.
 - Problema provado: corrija ou desfaça. Dúvida: desfaça.
 
 ## Freios
@@ -246,4 +275,4 @@ E o formato de cada item. O campo que mais vale é o `segundaLeitura`, porque li
 - **Se as rotinas vencem a chegada.** Restam 1.852 itens, já com os 33 novos. A varredura achou 33 lendo só parte de um dia. Se a limpeza não passar disso por boa margem, a lista nunca acaba.
 - **Quanto da quarta leva sobrevive.** Falta ler as mudanças, rodar os testes e passar pela revisão. O número de feitos pode cair.
 
-Este post fala do agente que escreve. A outra metade é o tempo que ele passa parado, e está em [1,6% das chamadas, 58% da espera](/writing/onde-os-agentes-perdem-tempo). Para impedir que a sobra entre, em vez de tirar depois, veja [Quebrar pouco, avisar certo, se recuperar sozinho](/writing/quebrar-pouco-avisar-certo).
+Este post fala do agente que escreve. A outra metade é o tempo que ele passa parado, e está em [Seu agente não é lento, ele está esperando](/writing/seu-agente-nao-e-lento-ele-esta-esperando). Para impedir que a sobra entre, em vez de tirar depois, veja [Quebrar pouco, avisar certo, se recuperar sozinho](/writing/quebrar-pouco-avisar-certo).

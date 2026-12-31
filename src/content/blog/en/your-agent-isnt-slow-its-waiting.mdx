@@ -1,12 +1,12 @@
 ---
-title: "1.6% of the calls, 58% of the waiting"
-description: "I measured two months of my coding agents from the logs they already keep. Almost all the waiting sat in a few long calls. What I changed, commands you can copy, the turnstile that nearly let through what it should stop, and why scheduled routines need an audit too."
+title: "Your agent isn't slow, it's waiting"
+description: "1.6% of the calls add up to 58% of the waiting on tools. I measured two months of my coding agents from the logs they already keep. What I changed, commands you can copy, the turnstile that nearly let through what it should stop, and why scheduled routines need an audit too."
 date: 2026-12-31T12:00:00-03:00
 lang: "en"
 category: "ia"
 draft: true
 tags: ["AI", "Agents", "Engineering", "Productivity", "Automation", "Claude Code"]
-translationOf: "pt/onde-os-agentes-perdem-tempo"
+translationOf: "pt/seu-agente-nao-e-lento-ele-esta-esperando"
 ---
 import EsperaExplorador from "@/components/charts/EsperaExplorador.astro";
 import BarrasSimples from "@/components/charts/BarrasSimples.astro";
@@ -18,7 +18,8 @@ import LeituraTecnica from "@/components/LeituraTecnica.astro";
 ## Summary
 
 - **The problem:** I work with several coding agents at once, and they felt slow. In October they crashed my Mac.
-- **What the measurement showed:** out of 147,908 calls in two months, 1.6% took more than a minute. They add up to 58% of the waiting.
+- **What the measurement showed:** out of 147,908 calls in two months, 1.6% took more than a minute. They add up to 58% of the waiting on tools.
+- **What the title leaves out:** the model thinking weighs a lot too: about 252 hours in the main conversations. The waiting adds up to about 296. This post only touches the second part.
 - **What I changed:** a local copy of what was downloaded every time, one question instead of 24, a check that remembers the previous one, and a turnstile that lets one heavy job through at a time.
 - **What nearly went wrong:** the first rewrite of the turnstile would have let heavy jobs through unseen. I found out by running 106 thousand past commands through it before installing it.
 - **What I still don't know:** how much of this became a shorter day. That's at the end, with what's left to measure.
@@ -52,6 +53,27 @@ I read 62.8 days of those files, from October 27 to December 28: 2,775 files, 4.
 <EsperaExplorador lang="en" />
 
 More than half of the calls finish in under a second. Making a file read twice as fast changes nobody's day. The waiting lives in the 2,405 calls longer than a minute.
+
+### But isn't the agent slow too?
+
+Partly, yes. In the main conversations, leaving out helper agents, the time split like this:
+
+<BarrasSimples
+  title="Hours in the main conversations, Oct 27 to Dec 28, 2026"
+  lang="en"
+  bars={[
+    { label: "Thinking", value: 252, note: "The model reading and writing. Only gaps of up to 10 minutes counted." },
+    { label: "Tools", value: 161, note: "A command, a read or a page that hasn't answered yet." },
+    { label: "Background", value: 135, note: "A background task that hasn't finished. Only gaps of up to 30 minutes counted." },
+  ]}
+  caption="Approximate values, taken from the gaps between one step and the next. Tap the bars."
+/>
+
+The model thinking is the biggest single slice. Together, the two kinds of waiting beat it by a little: 296 hours against 252. So this is how far the title goes: **for more than half of the time, the agent wasn't thinking slowly, it was waiting.**
+
+The model's part only changes if you switch models or ask for less. The waiting is ours, and it can be fixed.
+
+### Waiting for what
 
 Splitting the terminal commands by what they were doing:
 
@@ -128,7 +150,7 @@ Using another agent? The idea is the same: find the log with the start and end t
 - **Computers sleep.** In the last 7 days of the measurement, the Mac was asleep for 3.4 of the 7.1 tool hours. Lid closed, command frozen, clock running.
 - **A sum isn't a clock.** Five agents waiting one minute side by side add up to five minutes in the total and one in your life. Use it to find the culprit, not to promise hours back.
 
-**When it doesn't apply:** if you run one agent at a time and almost nothing passes a minute, your bottleneck is somewhere else. I have another one too: in the main conversations, the model thinking added up to about 252 hours, against 161 for tools. Nothing in this post touches that.
+**When it doesn't apply:** if you run one agent at a time and almost nothing passes a minute, your bottleneck is the model thinking, and nothing in this post touches that.
 
 ## Fix 1: stop downloading the same thing
 
@@ -385,12 +407,13 @@ Say what you could not read.
 
 It has to run on the machine that holds the logs, so it needs a local schedule, not a cloud one. The last two lines are the answer to the routines I turned off. The very last is the most important: it makes the routine say when it has gone blind.
 
-A routine that changes code needs more brakes than one that only measures. That's the other post: [One agent cleans, the other tries to prove it broke](/en/writing/cleaning-code-with-agents).
+A routine that changes code needs more brakes than one that only measures. That's the other post: [One agent cleans the code, the other hunts for what broke](/en/writing/one-agent-cleans-the-other-hunts-for-what-broke).
 
 ## What I still don't know
 
 - **How much time came back.** I measured each fix on its own, not the day. Since the check with memory went in, on Dec 28, I saw 42 commands using it, with a median of 30 seconds. That's well above the 4 in the test, because it includes a busy machine and other steps in the same command.
 - **Whether the turnstile saves time or just moves it.** After the rewrite there were 126 refusals, 104 because a check was already running. And the new Mac has 8 GB more than the old one, so I can't separate the turnstile's effect from the machine's.
+- **The exact size of the model's part.** The 252 hours are gaps between steps, not a stopwatch inside the model. They may include network and queueing on the service side.
 - **Whether the causes are right to the decimal.** I sorted them by the text of the command. Trust the order, not the decimals.
 - **How much of the weekly usage limit the disabled routines save.** I counted runs, not consumption.
 

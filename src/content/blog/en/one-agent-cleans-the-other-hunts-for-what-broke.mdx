@@ -1,12 +1,12 @@
 ---
-title: "One agent cleans, the other tries to prove it broke"
+title: "One agent cleans the code, the other hunts for what broke"
 description: "Agents read 888 thousand lines of our code and marked about 43 thousand that could go. What counted as leftover, how to rank by risk, what never enters a cleanup, and rules you can copy. The work is still going on, now with routines that have brakes."
 date: 2026-12-31T12:30:00-03:00
 lang: "en"
 category: "ia"
 draft: true
 tags: ["AI", "Agents", "Engineering", "Quality", "Refactoring", "Automation"]
-translationOf: "pt/limpar-codigo-com-agentes"
+translationOf: "pt/um-agente-limpa-o-outro-procura-o-que-quebrou"
 ---
 import SlopTipos from "@/components/charts/SlopTipos.astro";
 import SlopOuNao from "@/components/diagrams/SlopOuNao.astro";
@@ -20,7 +20,7 @@ import LeituraTecnica from "@/components/LeituraTecnica.astro";
 
 - **The problem:** agents write code fast, and some of it is left over: copies, tests that test nothing, protection against things that don't happen. Nobody asked for it, and somebody will have to read it.
 - **What we did:** agents read 888,730 lines in full. About 43 thousand could go, 4.9%.
-- **What held the risk down:** whoever cleans doesn't approve their own work. A second agent gets the change with a single order: prove it broke.
+- **What held the risk down:** whoever cleans doesn't approve their own work. A second agent gets the change with the opposite mission: find a case where something changed.
 - **What was worth more than the lines:** 274 bugs confirmed by reading, some of them in copies that were only fixed on one side.
 - **Where it stands:** nine cleanup PRs are in, with 14,609 fewer lines. The fourth round finished today and isn't a PR yet. Almost half of the list remains, and routines now look after the rest.
 
@@ -34,6 +34,31 @@ import LeituraTecnica from "@/components/LeituraTecnica.astro";
 - **CI:** the server that tests every PR.
 - **Production:** the real system, the one customers use.
 - **Round:** a batch of items cleaned together, which becomes a few PRs.
+
+## The idea in one example
+
+One agent gets the mission to clean: take out what's left over without changing what the system does. When it finishes, a **second agent gets the opposite mission: find a case where the behavior changed.**
+
+A real case from the fourth round, with simplified code and changed names. The screen sends a request with a nickname, and nobody uses that nickname afterwards:
+
+```ts
+// Before: the nickname is checked on the way in and never read again
+const request = z.object({
+  store: z.string(),
+  nickname: z.string().max(120).optional(),
+}).parse(input)
+
+// After the cleanup: unused field, removed
+const request = z.object({
+  store: z.string(),
+}).parse(input)
+```
+
+The cleanup looks perfect. The second agent found the case: a nickname longer than 120 characters. **Before, the request was refused. After, it gets in.** The field was useless, but its check wasn't. It's a small case, and none of our screens sent a nickname like that. The change was undone anyway: a cleanup promises that nothing changed.
+
+**Why not just ask "is this right?"** Because the question already carries its answer. The work is done, it looks good, and agreeing is the shortest path. Whoever has to find a concrete case must read both versions and try odd inputs: empty, zero, text that's too long.
+
+**And if it finds nothing?** The risk went down, but nothing was proven. It may not have thought of the right case. That's why tests and a person's review still apply, just the same.
 
 ## What counts as leftover
 
@@ -80,14 +105,16 @@ And size misleads at the other end: 471 items of 20 lines or more added up to 27
 
 Ask an agent whether the change it just made is safe, and it will explain why it is. Its context is full of the reasons that led it there.
 
-**Concept:** the second agent starts from zero, wrote nothing, and gets the question upside down. Instead of "is this right?", it's "prove it broke". If it can't point to an input and a line, it doesn't count as a problem.
+That's why the second agent starts from zero, without seeing those explanations. And the opposite mission has one rule: if it can't point to an input and a line, it doesn't count as a problem. Without that, you'd get a list of suspicions.
+
+Four real cases, from start to finish:
 
 <ItemDaLimpeza lang="en" />
 
 The request, for you to adapt:
 
 ```text
-Try to prove that this cleanup changes behavior. You did not write it.
+Find a case where this cleanup changes behavior. You did not write it.
 Read-only: do not edit, do not commit.
 
 - Read every changed hunk.
@@ -100,6 +127,7 @@ Read-only: do not edit, do not commit.
 
 Report only what you can trace to a concrete input and a line.
 Any doubt about money or permissions is a problem.
+If you find nothing, say what you checked and what you did not.
 ```
 
 The report goes to a third step: it fixes what was proven, rejects with evidence what wasn't and, **when in doubt, undoes**. Undoing costs a few lines of savings. Arguing costs an afternoon.
@@ -118,7 +146,7 @@ The first three became nine PRs, all merged into the main code: 25,787 lines rem
 
 The ones set aside are the most useful part of the table. In the first three rounds, 24 of the 38 had the same reason: the change would alter something, because the "copy" did something slightly different.
 
-In the fourth, which works close to money, the share rose from 3% to 9%, and the reason changed. Of 65, 24 were stuck on a file open in another PR or held by another agent, 18 were already gone from the code, and 14 would change behavior. Four of those were undone after the review for loosening an input check, the same case as the "unused fields" above.
+In the fourth, which works close to money, the share rose from 3% to 9%, and the reason changed. Of 65, 24 were stuck on a file open in another PR or held by another agent, 18 were already gone from the code, and 14 would change behavior. Four of those were undone after the review for loosening an input check, like the nickname at the start of this post.
 
 ## What never goes in
 
@@ -203,7 +231,8 @@ The rules, without what's only ours. Save them to a file and point the agent at 
 - Skip files that are already in another open PR.
 
 ## Before the PR
-- Another agent, which did not write the change, tries to prove it broke.
+- Another agent, which did not write the change, looks for a case where behavior changed.
+- Found nothing? Tests and review are still required.
 - Proven problem: fix or undo. Doubt: undo.
 
 ## Brakes
@@ -246,4 +275,4 @@ And the shape of each item. The most valuable field is `secondReading`, because 
 - **Whether the routines outpace what arrives.** There are 1,852 items left, including the 33 new ones. The scan found 33 reading only part of one day. If the cleanup doesn't beat that by a good margin, the list never ends.
 - **How much of the fourth round survives.** The changes still have to be read, tested and reviewed. The number done may drop.
 
-This post is about the agent that writes. The other half is the time it spends standing still, and it's in [1.6% of the calls, 58% of the waiting](/en/writing/where-coding-agents-lose-time). To keep leftovers from getting in, instead of taking them out later, see [Break little, warn right, recover on your own](/en/writing/break-little-warn-right).
+This post is about the agent that writes. The other half is the time it spends standing still, and it's in [Your agent isn't slow, it's waiting](/en/writing/your-agent-isnt-slow-its-waiting). To keep leftovers from getting in, instead of taking them out later, see [Break little, warn right, recover on your own](/en/writing/break-little-warn-right).

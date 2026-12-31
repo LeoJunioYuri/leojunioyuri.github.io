@@ -2,6 +2,7 @@
 title: "Quebrar pouco, avisar certo, se recuperar sozinho"
 description: "Um dia inteiro mexendo na saúde das APIs do time de Ads: severidade de log, um alerta por problema, retentar sem gritar, disjuntor, mensagens que explicam e cache que não faz o dono esperar. Cada dor, a solução e o conceito por trás."
 date: 2026-11-27
+updated: 2026-12-31T16:00:00-03:00
 lang: "pt"
 category: "engenharia"
 draft: false
@@ -9,11 +10,13 @@ tags: ["Engenharia", "System Design", "Observabilidade", "Cache", "Confiabilidad
 translationOf: "en/break-little-warn-right"
 ---
 
+import BarrasSimples from "@/components/charts/BarrasSimples.astro";
+
 Saúde de um sistema não é "não quebrar". Tudo quebra: a API da Meta recusa, o banco pisca, um serviço de terceiro demora. Saúde é **quebrar pouco, avisar certo e se recuperar sozinho**.
 
 Na Brendi, temos uma nota interna de saúde por time. Ela olha quatro coisas na última semana: bugs reportados, grupos de erro novos, a fração de linhas de log que são erro, e alertas. A do time de Ads estava baixa, e no dia 27 de novembro decidimos atacar de uma vez. Este post é o resumo do que mudamos, contado do jeito que eu gostaria de ter aprendido: cada dor, a solução e o conceito por trás.
 
-Um aviso antes: tudo aqui entrou em produção nesse mesmo dia. Os números abaixo vêm das próprias medições que fizemos para decidir cada mudança, não do efeito delas. Volto em 4 de dezembro com os números de uma semana depois.
+Um aviso antes: tudo aqui entrou em produção nesse mesmo dia. Os números abaixo vêm das próprias medições que fizemos para decidir cada mudança, não do efeito delas. Volto em 4 de dezembro com os números de uma semana depois. (Voltei no dia 31. Estão [no fim do post](#voltei-atrasado).)
 
 ## 1. Medir antes de agir
 
@@ -139,3 +142,36 @@ Volto aqui em 4 de dezembro com esses números.
 - Lint impede o código novo de trazer os problemas de volta.
 - Cache: entenda quando ele falha antes de escolher single-flight, stale-while-revalidate, refresh-ahead ou instância quente. E meça o que não fazer.
 - Vigie todo dia.
+
+## Voltei, atrasado
+
+_31 de dezembro de 2026. Eu tinha prometido para o dia 4._
+
+O que mais mudou foram os alertas. Antes daquele dia, os nossos serviços abriam de 6 a 29 por semana. Depois, foram 3 por semana, quatro semanas seguidas.
+
+<BarrasSimples
+  lang="pt"
+  title="Alertas abertos por semana nos serviços do time"
+  bars={[
+    { label: "26/10", value: 16 },
+    { label: "02/11", value: 24 },
+    { label: "09/11", value: 14 },
+    { label: "16/11", value: 6 },
+    { label: "23/11", value: 29, note: "A semana da queda do banco e das mudanças deste post." },
+    { label: "30/11", value: 3 },
+    { label: "07/12", value: 3 },
+    { label: "14/12", value: 3 },
+    { label: "21/12", value: 3, note: "Semana do Natal." },
+  ]}
+  caption="A data é a segunda-feira de cada semana."
+/>
+
+Não é tudo mérito nosso. No resto da empresa os alertas também caíram, uns 40% entre a semana da queda do banco e a de 14 de dezembro. E ainda não sei quantos alertas uma queda como aquela abriria hoje.
+
+Com os erros novos, o resultado é mais morno. Nas três semanas até o dia 29 de novembro, apareceram 25, 23 e 15 grupos novos. Nas três seguintes, 15, 13 e 19. No Natal foram só 4, mas no Natal quase ninguém sobe código, e nesta semana já são 9.
+
+Eu esperava mais. O que diminuiu foi o erro que não era erro. O código novo continua trazendo problema novo, e em dezembro entrou muito código novo. A nota do time, que foi o que começou tudo isso, subiu só um pouco em dezembro. A primeira seção já explicava por quê: com mais de dez grupos novos por semana, aquela parte da nota continua perto de zero.
+
+Uma coisa eu acrescentaria à lista daquele dia. Desde 8 de dezembro, o CI recusa um log de ERROR novo que não traga, do lado, o motivo de alguém precisar olhar para ele. Parece burocracia. Na prática, obriga a fazer a pergunta da seção 2 na hora de escrever a linha, e não quando o alerta toca.
+
+As outras duas perguntas ficaram sem resposta. Não medi se as filas continuam retentando como antes, nem quanto a espera dos donos caiu com o cache.

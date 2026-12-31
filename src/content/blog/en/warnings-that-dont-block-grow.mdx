@@ -2,6 +2,7 @@
 title: "Warnings that don't block grow"
 description: "We turned on a linter in three of the Ads team's domains with zero errors and almost 2,900 inherited warnings. In under two weeks, the warnings grew by up to 43%. What we did to make the linter block, and what it couldn't see."
 date: 2026-11-27
+updated: 2026-12-31T16:00:00-03:00
 lang: "en"
 category: "engenharia"
 draft: false
@@ -104,3 +105,31 @@ What can be measured is whether the number of new errors in production goes down
 - A linter that doesn't understand types can say "zero" where there are 292.
 - `console.error` may never reach your logs. It's worth checking where your lines end up.
 - What is mechanical becomes a rule; what needs judgment stays with review.
+
+## A month later
+
+_December 31, 2026._
+
+I promised to be back in two weeks and it took me almost five. And I nearly came back with the wrong conclusion.
+
+I counted the warnings in the three domains and got a scare. At the end of that November 27 there were 1,466. Today there are 2,351. It looked like the same movie all over again.
+
+Then I checked how much code had landed in between. Production code grew 74% in a month. And of the 885 extra warnings, 806 were in test files. Looking only at what runs in production, the story is different:
+
+| Domain | Nov 27 | Dec 14 | Dec 31 | Lines of code over the period |
+|---|---|---|---|---|
+| Ads | 250 | 275 | 244 | +49% |
+| Traffic manager | 14 | 16 | 12 | +137% |
+| Social Media | 132 | 172 | 219 | +121% |
+
+(The November numbers don't match the table further up because I recounted them after that day's four clean-ups, with the same yardstick I used today.)
+
+The middle column is there for a reason. On the night of December 14, in Ads and the traffic manager, CI started comparing each changed file with its version before the change, and the file can't come out with more warnings than it had. If you touch an old file, you don't have to pay off other people's debt. You just can't add to it. In both, the warnings had been climbing until that night and fell afterwards. In Social, the gate only landed yesterday, and there they climbed all month.
+
+It's tempting to say the gate did it and leave it there. Some of it probably was the gate, but I can't separate the two: in the last days of December we also did a [big code clean-up](/en/writing/one-agent-cleans-the-other-hunts-for-what-broke).
+
+The gate was also born wrong, by the way. It compared each change with an old version of the main code. A PR that didn't touch Ads showed up with 31 changed Ads files and took the blame for what other people had done in the meantime. It's the same flaw as the November 16 counter, which punished whoever came next. I had written about it right here and still fell for it again.
+
+As for new errors in production, which I had also promised to count, the numbers are at the end of [Break little, warn right](/en/writing/break-little-warn-right). They went down a little. I can't tell how much of that is the linter.
+
+And the gate doesn't look at test files, which hold 1,876 warnings today. For them, the title of this post still holds.

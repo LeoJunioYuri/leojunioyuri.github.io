@@ -88,7 +88,6 @@ async function load() {
     api_host: POSTHOG.host,
     cookieless_mode: "always",
     person_profiles: "never",
-    respect_dnt: true,
     autocapture: false,
     disable_session_recording: true,
     disable_surveys: true,
@@ -102,8 +101,9 @@ async function load() {
   for (const [event, props] of queue.splice(0)) client.capture(event, props);
 }
 
-// Preview and local builds stay out of the numbers.
-if (location.origin === SITE.url) {
+// Preview and local builds stay out of the numbers. Do Not Track is checked here because
+// cookieless mode "always" ignores PostHog's own opt-out.
+if (location.origin === SITE.url && navigator.doNotTrack !== "1") {
   const body = article?.querySelector<HTMLElement>("[data-post-body]");
   if (body) trackReading(body);
   trackLinks();

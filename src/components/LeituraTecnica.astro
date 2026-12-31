@@ -40,6 +40,7 @@ const t = lang === "en" ? { copy: "Copy", done: "Copied", fail: "Select and copy
 
 <style is:global>
   .copy-wrap{position:relative}
+  .prose .copy-wrap pre{padding-top:2.6rem}
   .prose:has(.copy-wrap) table{display:block;overflow-x:auto;border-collapse:collapse;font-size:.94em;line-height:1.5}
   .prose:has(.copy-wrap) :is(th,td){padding:8px 20px 8px 0;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
   .copy-btn{position:absolute;top:8px;right:8px;z-index:1;font:600 11px var(--font-sans);padding:5px 9px;border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:4px;cursor:pointer}

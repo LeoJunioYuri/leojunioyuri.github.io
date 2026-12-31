@@ -7,8 +7,10 @@ import LangToggle from "@/components/LangToggle.astro";
 interface Props {
   lang: Lang;
   path: string;
+  /** Where the language toggle goes. */
+  altPath: string;
 }
-const { lang, path } = Astro.props;
+const { lang, path, altPath } = Astro.props;
 const t = useTranslations(lang);
 
 const home = localizedPath(lang);
@@ -67,7 +69,7 @@ const links = [
         }
       </ul>
       <div class="flex items-center gap-1">
-        <LangToggle lang={lang} path={path} />
+        <LangToggle lang={lang} target={altPath} />
         <ThemeToggle lang={lang} />
         <button
           id="menu-btn"

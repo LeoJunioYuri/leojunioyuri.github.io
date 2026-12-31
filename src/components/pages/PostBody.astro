@@ -9,7 +9,7 @@ import {
   formatDate,
   readingTime,
 } from "@/i18n/utils";
-import { slugOf } from "@/content-utils";
+import { slugOf, translationPath } from "@/content-utils";
 import type { Lang } from "@/consts";
 
 interface Props {
@@ -24,6 +24,7 @@ const slug = slugOf(entry.id);
 const minutes = readingTime(entry.body ?? "");
 const color = categoryColor[entry.data.category];
 const path = `${lang === "pt" ? "/writing" : "/en/writing"}/${slug}`;
+const altPath = await translationPath(entry);
 ---
 
 <BaseLayout
@@ -31,6 +32,8 @@ const path = `${lang === "pt" ? "/writing" : "/en/writing"}/${slug}`;
   title={entry.data.title}
   description={entry.data.description}
   path={path}
+  altPath={altPath}
+  fallbackAlt={localizedPath(lang === "pt" ? "en" : "pt", "writing")}
   image={`/og/${lang}-${slug}.png`}
   type="article"
 >

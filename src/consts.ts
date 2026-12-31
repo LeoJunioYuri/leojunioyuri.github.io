@@ -29,5 +29,14 @@ export const SITE = {
 /** GoatCounter site URL. Empty turns the view counter off. */
 export const GOATCOUNTER_URL = "https://leojunioyuri.goatcounter.com";
 
+/**
+ * PostHog project (personal account). The key is the public "phc_" one, safe to commit.
+ * Empty turns reading and click analytics off.
+ */
+export const POSTHOG = {
+  key: "",
+  host: "https://us.i.posthog.com",
+};
+
 export type Lang = "pt" | "en";
 export const LANGS: Lang[] = ["pt", "en"];

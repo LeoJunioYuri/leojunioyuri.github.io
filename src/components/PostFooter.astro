@@ -1,0 +1,68 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { SITE, type Lang } from "@/consts";
+import { slugOf } from "@/content-utils";
+import { localizedPath, readingTime, useTranslations } from "@/i18n/utils";
+
+interface Props {
+  lang: Lang;
+  next: CollectionEntry<"blog"> | null;
+}
+const { lang, next } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<footer
+  data-place="post_footer"
+  class="mt-16 border-t border-[var(--border)] pt-10"
+>
+  <section class="flex flex-col gap-5 sm:flex-row sm:items-start">
+    <img
+      src="/foto-perfil-180.jpg"
+      alt={SITE.name}
+      width="72"
+      height="72"
+      loading="lazy"
+      decoding="async"
+      class="h-18 w-18 shrink-0 rounded-full object-cover object-top"
+    />
+    <div>
+      <h2 class="text-xl font-bold tracking-tight">{SITE.name}</h2>
+      <p class="mt-2 text-[var(--muted)]">{t("postFooter.bio")}</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a
+          href={SITE.socials.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] transition-transform hover:-translate-y-0.5"
+        >
+          {t("postFooter.linkedin")}
+        </a>
+        <a
+          href={lang === "pt" ? "/curriculo" : "/en/resume"}
+          class="rounded-lg border border-[var(--border)] px-5 py-2.5 text-sm font-semibold text-[var(--fg)] transition-colors hover:bg-[var(--surface)]"
+        >
+          {t("postFooter.resume")}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {
+    next && (
+      <a
+        href={localizedPath(lang, `writing/${slugOf(next.id)}`)}
+        data-link="next_post"
+        class="group mt-10 block rounded-xl border border-[var(--border)] p-5 transition-colors hover:bg-[var(--surface)] sm:p-6"
+      >
+        <span class="text-sm text-[var(--muted)]">
+          {t("postFooter.next")} · {readingTime(next.body ?? "")}{" "}
+          {t("writing.readingTime")}
+        </span>
+        <h2 class="mt-2 text-xl font-semibold tracking-tight transition-colors group-hover:text-[var(--accent)]">
+          {next.data.title} <span aria-hidden="true">→</span>
+        </h2>
+      </a>
+    )
+  }
+</footer>

@@ -9,7 +9,8 @@ import {
   formatDate,
   readingTime,
 } from "@/i18n/utils";
-import { slugOf, translationPath } from "@/content-utils";
+import PostFooter from "@/components/PostFooter.astro";
+import { nextPost, postKey, slugOf, translationPath } from "@/content-utils";
 import type { Lang } from "@/consts";
 
 interface Props {
@@ -25,6 +26,7 @@ const minutes = readingTime(entry.body ?? "");
 const color = categoryColor[entry.data.category];
 const path = `${lang === "pt" ? "/writing" : "/en/writing"}/${slug}`;
 const altPath = await translationPath(entry);
+const next = await nextPost(entry);
 ---
 
 <BaseLayout
@@ -44,7 +46,11 @@ const altPath = await translationPath(entry);
   >
   </div>
 
-  <article class="mx-auto max-w-3xl px-5 py-16 sm:px-6 sm:py-20">
+  <article
+    data-post-key={postKey(entry)}
+    data-place="post"
+    class="mx-auto max-w-3xl px-5 py-16 sm:px-6 sm:py-20"
+  >
     <a
       href={localizedPath(lang, "writing")}
       class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
@@ -101,9 +107,11 @@ const altPath = await translationPath(entry);
 
     <hr class="my-10 border-[var(--border)]" />
 
-    <div class="prose">
+    <div class="prose" data-post-body>
       <Content />
     </div>
+
+    <PostFooter lang={lang} next={next} />
   </article>
 
   <button

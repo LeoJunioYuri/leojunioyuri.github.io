@@ -1,7 +1,8 @@
 ---
 title: "Um agente limpa o código, o outro procura o que quebrou"
-description: "Agentes escrevem rápido e deixam sobra. Pusemos um para limpar e outro para procurar o que a limpeza quebrou. São 19.190 linhas a menos até aqui, 274 bugs no caminho, um freio que não funcionou e um trabalho que ainda não acabou."
+description: "Agentes escrevem rápido e deixam sobra. Pusemos um para limpar e outro para procurar o que a limpeza quebrou. São 19.529 linhas a menos até aqui, 274 bugs no caminho, um freio que não funcionou e um trabalho que ainda não acabou."
 date: 2026-12-31T12:30:00-03:00
+updated: 2026-12-31T23:55:00-03:00
 lang: "pt"
 category: "ia"
 draft: false
@@ -37,7 +38,7 @@ Um segundo agente recebeu a mesma mudança com a missão oposta: **achar um caso
 
 Por que não perguntar só "está certo?"? Porque a pergunta já traz a resposta. O trabalho está pronto, parece bom, e concordar é o caminho mais curto. Quem precisa achar um caso concreto tem que ler as duas versões e tentar entradas estranhas: vazio, zero, texto comprido demais. E quando ele não acha nada, o risco caiu, mas nada foi provado. Ele pode só não ter pensado no caso certo, então os testes e a revisão de uma pessoa continuam valendo, iguais.
 
-É assim que estamos limpando o nosso código desde o fim de dezembro. **O trabalho não acabou**: os números daqui são de 31/12/2026, às 16h10.
+É assim que estamos limpando o nosso código desde o fim de dezembro. **O trabalho não acabou**: os números daqui são de 31/12/2026, às 22h53. Atualizei o texto com a primeira limpeza automática, que rodou naquela noite.
 
 ## O que é sobra, afinal
 
@@ -133,7 +134,7 @@ Nem todo conserto foi tranquilo. Um dos graves precisou de três revisões, porq
 
 ## O código não para de chegar
 
-Limpar uma vez resolve o passado. Os mesmos agentes continuam escrevendo, e a lista envelhece em dias: uma das nossas PRs de limpeza entrou em conflito três vezes. Por isso criamos hoje duas rotinas na nuvem, agentes que rodam sozinhos com hora marcada.
+Limpar uma vez resolve o passado. Os mesmos agentes continuam escrevendo, e a lista envelhece em dias: uma das nossas PRs de limpeza entrou em conflito três vezes. Por isso criamos, em 31 de dezembro, duas rotinas na nuvem, agentes que rodam sozinhos com hora marcada.
 
 A varredura roda uma vez por dia, lê o que entrou desde a última vez, anota a sobra nova e corrige até 4 bugs confirmados, um por PR. A limpeza roda duas vezes por dia, pega até 120 itens de risco baixo, passa pelo segundo agente e abre uma PR. **Nenhuma das duas junta nada no código principal.** E as duas têm freios, pelo menos no papel. Mexa para ver quando elas deveriam parar:
 
@@ -141,13 +142,17 @@ A varredura roda uma vez por dia, lê o que entrou desde a última vez, anota a 
 
 O freio da fila é o que mais me importa. Um agente produz PR mais rápido do que um time revisa, e sem limite a rotina só transforma sobra de código em sobra de PR. Se as suas PRs de hoje já esperam dias, nem comece por aqui.
 
-Hoje à tarde rodei a varredura à mão, para ver se funcionava. Em cerca de meia hora ela anotou 33 sobras novas, abriu 4 PRs de correção (já revisadas e no código principal), derrubou 12 bugs anotados pelas levas anteriores e separou 9 casos que dependem de uma pessoa. Parou antes do fim e disse quanto faltou: 53 mudanças, 579 arquivos.
+Na mesma tarde rodei a varredura à mão, para ver se funcionava. Em cerca de meia hora ela anotou 33 sobras novas, abriu 4 PRs de correção (já revisadas e no código principal), derrubou 12 bugs anotados pelas levas anteriores e separou 9 casos que dependem de uma pessoa. Parou antes do fim e disse quanto faltou: 53 mudanças, 579 arquivos.
 
 E contou uma coisa que eu não teria visto. **O freio de 85% do limite semanal não funcionou.** A ferramenta que informa o uso não existia naquela sessão, e a regra dizia "se não achar, siga em frente". Ela seguiu. O freio estava escrito e não estava ligado em nada, então não conte com ele como algo que já provamos.
 
-Todo freio precisa de uma resposta para "e se eu não conseguir medir?". Seguir ou parar são escolhas válidas, mas têm que ser escolhas. Para algo que roda de madrugada, sozinho, eu prefiro parar. **A nossa regra ainda não mudou**: enquanto escrevo, ela continua mandando seguir quando não consegue ler o uso. E só descobrimos isso porque o relatório tem um campo obrigatório com o que **não** foi feito. Sem ele, a rodada pareceria perfeita.
+Todo freio precisa de uma resposta para "e se eu não conseguir medir?". Seguir ou parar são escolhas válidas, mas têm que ser escolhas. Para algo que roda de madrugada, sozinho, eu prefiro parar. **A nossa regra ainda não mudou**: até esta atualização, ela continua mandando seguir quando não consegue ler o uso. E só descobrimos isso porque o relatório tem um campo obrigatório com o que **não** foi feito. Sem ele, a rodada pareceria perfeita.
 
-A limpeza automática ainda não rodou. A primeira está marcada para hoje, às 22h20, então não tenho resultado dela para mostrar.
+A limpeza automática rodou pela primeira vez na mesma noite, marcada para as 22h20. Às 22h42 a PR estava aberta: 603 linhas removidas, 264 escritas, saldo de 339 a menos. Ela foi aprovada e entrou no código principal às 22h53. A rotina podia pegar até 120 itens e tratou 52, porque trabalha numa área por vez, e a da vez era um aplicativo de celular. Fez 49 e deixou 3 de lado: um identificador de teste que parecia sem uso e agora é usado, e duas conferências que nenhum outro teste fazia.
+
+Essas duas já tinham sido apagadas. Voltaram num último ajuste, minutos antes de a PR abrir. É o tipo de falha que o segundo agente procura, mas o registro da rodada não diz se foi ele que achou, nem o que mais ele olhou. A rodada também anotou dois defeitos que viu no caminho, sem mexer neles. Os testes automáticos passaram, e ninguém abriu o aplicativo num celular para conferir. Isso também está escrito no relatório.
+
+E o freio do limite semanal falhou de novo. A ferramenta que informa o uso não estava lá outra vez, e a limpeza seguiu sem saber o número. Os outros dois não tiveram o que segurar: não havia PR da rotina na fila, e era a primeira rodada do horário. Então esta rodada mostra que a limpeza chega até a PR sozinha. Não mostra que ela para quando deve.
 
 ## Se quiser fazer no seu
 
@@ -206,7 +211,7 @@ Se abrir várias PRs, abra aos poucos, uma por área. As nossas dividiam uma loj
 
 ## Falta quase metade
 
-Restam 1.852 itens. A conta é 3.974 na lista original, menos 2.147 tratados, menos 8 que a varredura viu que já tinham sumido, mais os 33 de hoje. A varredura achou 33 sobras lendo só parte de um dia; se a limpeza não passar disso por boa margem, a lista nunca acaba.
+Restam 1.800 itens. A conta é 3.974 na lista original, menos 2.147 tratados nas quatro levas, menos 52 da primeira rodada automática, menos 8 que a varredura viu que já tinham sumido, mais os 33 que ela anotou. Somando tudo, são treze PRs e 19.529 linhas a menos. A varredura achou 33 sobras lendo só parte de um dia, e a limpeza tratou 52 numa rodada. Com uma rodada de cada, ainda não dá para dizer se a lista acaba.
 
 Também não sei se alguma limpeza quebrou algo que ninguém percebeu. As PRs entraram entre 29 e 31 de dezembro, e é pouco tempo para afirmar. E contei linhas, que é o fácil. O que interessa é se a próxima mudança sai mais rápida, e isso eu não medi.
 
